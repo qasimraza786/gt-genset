@@ -151,9 +151,9 @@ const FuelCostAnalytics = () => (
             <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
             <XAxis dataKey="month" tick={{ fill: 'rgba(255,255,255,0.35)', fontSize: 10 }} axisLine={false} tickLine={false} />
             <YAxis tick={{ fill: 'rgba(255,255,255,0.35)', fontSize: 9 }} axisLine={false} tickLine={false} width={45}
-              tickFormatter={(v: number) => `${(v / 1000).toFixed(0)}k`} />
+              tickFormatter={(v: number) => `$${v.toLocaleString()}`} />
             <Tooltip contentStyle={chartTooltipStyle}
-              formatter={(value: number) => [`${value.toLocaleString()}`, '']} />
+              formatter={(value: number) => [`$${value.toLocaleString()}`, '']} />
             <Bar dataKey="budget" name="Budget" fill="#378ADD" opacity={0.4} radius={[3, 3, 0, 0]} />
             <Bar dataKey="actual" name="Actual" fill="#F5A623" opacity={0.75} radius={[3, 3, 0, 0]} />
           </BarChart>
