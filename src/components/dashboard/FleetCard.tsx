@@ -5,6 +5,7 @@ interface FleetCardProps {
   unit: GensetUnit;
   isActive: boolean;
   onClick: () => void;
+  onDetailClick?: () => void;
 }
 
 const statusBarTop: Record<string, string> = {
