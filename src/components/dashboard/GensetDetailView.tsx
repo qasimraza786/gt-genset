@@ -75,7 +75,7 @@ const MaintenanceRow = ({ record }: { record: MaintenanceRecord }) => {
           )}
           {record.cost > 0 && (
             <div className="flex items-center gap-1.5 text-[12px] text-muted-foreground">
-              <DollarSign size={12} /> Cost: PKR {record.cost.toLocaleString()}
+              <DollarSign size={12} /> Cost: ${record.cost.toLocaleString()}
             </div>
           )}
         </div>
@@ -231,7 +231,7 @@ const GensetDetailView = ({ unit, onBack }: GensetDetailViewProps) => {
             </div>
             <div className="card-inner p-3 text-center">
               <div className="text-[10px] text-muted-foreground">Total cost</div>
-              <div className="text-[16px] font-medium text-foreground">PKR {(totalCost / 1000).toFixed(0)}k</div>
+              <div className="text-[16px] font-medium text-foreground">${totalCost}</div>
             </div>
             <div className="card-inner p-3 text-center">
               <div className="text-[10px] text-muted-foreground">Hrs to service</div>
