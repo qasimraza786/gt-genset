@@ -181,7 +181,7 @@ const FuelCostAnalytics = () => (
           </div>
           <div className="text-right">
             <div className="text-[18px] font-medium" style={{ color: costTrend > 0 ? '#F5A623' : '#00C896' }}>
-              $ {currentCostPerKwh}
+              ${currentCostPerKwh.toFixed(3)}
             </div>
             <div className="text-[10px] text-muted-foreground">per kWh</div>
           </div>
