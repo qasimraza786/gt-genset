@@ -68,24 +68,24 @@ export const getMaintenanceRecords = (unitId: string): MaintenanceRecord[] => {
       id: 'm1', unitId: 'GEN-101', type: 'Scheduled', description: 'Oil & filter change — 500-hour service',
       technician: 'Bilal Hussain', date: '2024-12-18', duration: '2.5 hrs',
       parts: ['Oil filter (Fleetguard LF16015)', 'Engine oil 15W-40 (18L)', 'Drain plug gasket'],
-      cost: 12400, status: 'Completed',
+      cost: 44, status: 'Completed',
     },
     {
       id: 'm2', unitId: 'GEN-101', type: 'Corrective', description: 'Coolant thermostat replacement — high temp alarm',
       technician: 'Asad Raza', date: '2024-11-29', duration: '4 hrs',
       parts: ['Thermostat assembly (Cummins 3928639)', 'Coolant 5L', 'Gasket set'],
-      cost: 28500, status: 'Completed',
+      cost: 102, status: 'Completed',
     },
     {
       id: 'm3', unitId: 'GEN-101', type: 'Inspection', description: 'Annual load bank test & AVR calibration',
       technician: 'Kamran Ali', date: '2024-10-05', duration: '6 hrs',
-      parts: [], cost: 8000, status: 'Completed',
+      parts: [], cost: 29, status: 'Completed',
     },
     {
       id: 'm4', unitId: 'GEN-101', type: 'Scheduled', description: 'Air filter replacement — 1000-hour service',
       technician: 'Bilal Hussain', date: '2024-08-14', duration: '1 hr',
       parts: ['Air filter (Fleetguard AF25708)', 'Pre-filter element'],
-      cost: 6200, status: 'Completed',
+      cost: 22, status: 'Completed',
     },
     {
       id: 'm5', unitId: 'GEN-309', type: 'Scheduled', description: 'Full 5000-hour major overhaul — OVERDUE',
@@ -97,25 +97,25 @@ export const getMaintenanceRecords = (unitId: string): MaintenanceRecord[] => {
       id: 'm6', unitId: 'GEN-309', type: 'Emergency', description: 'Turbo boost leak repair — shutdown event',
       technician: 'Asad Raza', date: '2024-12-10', duration: '8 hrs',
       parts: ['Turbo hose clamp set', 'Boost pipe gasket', 'Intercooler hose'],
-      cost: 18900, status: 'Completed',
+      cost: 68, status: 'Completed',
     },
     {
       id: 'm7', unitId: 'GEN-204', type: 'Scheduled', description: 'Battery replacement & charging system check',
       technician: 'Kamran Ali', date: '2024-12-22', duration: '1.5 hrs',
       parts: ['Battery 12V 200Ah (x2)', 'Battery terminals', 'Cable lugs'],
-      cost: 34000, status: 'Completed',
+      cost: 121, status: 'Completed',
     },
     {
       id: 'm8', unitId: 'GEN-412', type: 'Inspection', description: 'Fuel system inspection — injector spray test',
       technician: 'Bilal Hussain', date: '2024-12-30', duration: '3 hrs',
       parts: ['Fuel filter (primary)', 'Fuel filter (secondary)'],
-      cost: 9800, status: 'Completed',
+      cost: 35, status: 'Completed',
     },
     {
       id: 'm9', unitId: 'GEN-412', type: 'Scheduled', description: 'Coolant flush & refill — antifreeze top-up',
       technician: 'Asad Raza', date: '2024-11-15', duration: '2 hrs',
       parts: ['Coolant 20L (ELC)', 'Radiator cap', 'Hose clamps'],
-      cost: 7600, status: 'Completed',
+      cost: 27, status: 'Completed',
     },
   ];
   return allRecords.filter(r => r.unitId === unitId);
