@@ -20,13 +20,13 @@ const fleetConsumptionData = Array.from({ length: 24 }, (_, h) => {
 
 // Weekly fuel summary
 const weeklyFuelData = [
-  { day: 'Mon', consumed: 890, refilled: 0, cost: 267000 },
-  { day: 'Tue', consumed: 1020, refilled: 2000, cost: 306000 },
-  { day: 'Wed', consumed: 780, refilled: 0, cost: 234000 },
-  { day: 'Thu', consumed: 1150, refilled: 1500, cost: 345000 },
-  { day: 'Fri', consumed: 960, refilled: 0, cost: 288000 },
-  { day: 'Sat', consumed: 1080, refilled: 0, cost: 324000 },
-  { day: 'Sun', consumed: 1200, refilled: 2500, cost: 360000 },
+  { day: 'Mon', consumed: 890, refilled: 0, cost: 952 },
+  { day: 'Tue', consumed: 1020, refilled: 2000, cost: 1091 },
+  { day: 'Wed', consumed: 780, refilled: 0, cost: 835 },
+  { day: 'Thu', consumed: 1150, refilled: 1500, cost: 1231 },
+  { day: 'Fri', consumed: 960, refilled: 0, cost: 1027 },
+  { day: 'Sat', consumed: 1080, refilled: 0, cost: 1156 },
+  { day: 'Sun', consumed: 1200, refilled: 2500, cost: 1284 },
 ];
 
 const totalWeekConsumed = weeklyFuelData.reduce((s, d) => s + d.consumed, 0);
