@@ -53,8 +53,16 @@ const FleetCard = ({ unit, isActive, onClick, onDetailClick }: FleetCardProps) =
           ))}
         </div>
 
-        <div className="text-[11px]" style={{ color: unit.status === 'Service' ? '#EF4444' : 'hsl(215 15% 55%)' }}>
-          {unit.lastSeen}
+        <div className="flex items-center justify-between">
+          <div className="text-[11px]" style={{ color: unit.status === 'Service' ? '#EF4444' : 'hsl(215 15% 55%)' }}>
+            {unit.lastSeen}
+          </div>
+          {onDetailClick && (
+            <button onClick={(e) => { e.stopPropagation(); onDetailClick(); }}
+              className="text-teal text-[11px] hover:underline">
+              View details →
+            </button>
+          )}
         </div>
       </div>
     </div>
