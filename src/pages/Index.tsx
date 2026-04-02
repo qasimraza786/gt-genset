@@ -52,7 +52,10 @@ const Index = () => {
                 <WeeklyFuelSummaryChart />
               </div>
 
-              {/* 4. Telemetry + Alarms — secondary */}
+              {/* 4. Fuel Cost Analytics */}
+              <FuelCostAnalytics />
+
+              {/* 5. Telemetry + Alarms — secondary */}
               <div className="grid grid-cols-3 gap-4">
                 <div className="col-span-2">
                   <TelemetryPanel units={gensets} activeId={activeUnit} onSelectUnit={setActiveUnit} />
