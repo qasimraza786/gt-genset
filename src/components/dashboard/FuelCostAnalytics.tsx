@@ -135,7 +135,7 @@ const FuelCostAnalytics = () => (
         <div className="flex items-center justify-between mb-4">
           <div>
             <div className="text-[13px] font-medium text-foreground">Budget vs. actual</div>
-            <div className="text-[11px] text-muted-foreground">Last 6 months · $</div>
+            <div className="text-[11px] text-muted-foreground">Last 6 months · USD</div>
           </div>
         </div>
         <div className="flex items-center gap-3 mb-3">
