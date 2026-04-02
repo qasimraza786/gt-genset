@@ -73,32 +73,32 @@ const FuelCostAnalytics = () => (
     <div className="grid grid-cols-6 gap-3">
       {[
         {
-          label: 'MTD spend', value: `$ ${(currentMonthSpend / 1000).toFixed(0)}k`,
+          label: 'MTD spend', value: `${(currentMonthSpend / 1000).toFixed(0)}k`,
           sub: `of ${(currentMonthBudget / 1000).toFixed(0)}k budget`,
           color: currentMonthSpend > currentMonthBudget * (daysPassed / daysInMonth) * 1.1 ? '#F5A623' : '#00C896',
           icon: DollarSign,
           progress: (currentMonthSpend / currentMonthBudget) * 100,
         },
         {
-          label: 'Projected month', value: `$ ${(projectedMonthly / 1000).toFixed(0)}k`,
+          label: 'Projected month', value: `${(projectedMonthly / 1000).toFixed(0)}k`,
           sub: projectedVariance > 0 ? `${projectedVariancePct}% over budget` : `${Math.abs(Number(projectedVariancePct))}% under`,
           color: projectedVariance > 0 ? '#EF4444' : '#00C896',
           icon: Target,
         },
         {
-          label: 'Avg daily cost', value: `$ ${avgDailyCost.toLocaleString()}`,
+          label: 'Avg daily cost', value: `${avgDailyCost.toLocaleString()}`,
           sub: `${daysPassed} days tracked`,
           color: '#378ADD',
           icon: BarChart3,
         },
         {
-          label: 'Cost per kWh', value: `$ ${currentCostPerKwh}`,
+          label: 'Cost per kWh', value: `${currentCostPerKwh}`,
           sub: costTrend > 0 ? `↑ ${costTrend.toFixed(1)} vs last week` : `↓ ${Math.abs(costTrend).toFixed(1)} vs last week`,
           color: costTrend > 0 ? '#F5A623' : '#00C896',
           icon: costTrend > 0 ? TrendingUp : TrendingDown,
         },
         {
-          label: 'Fuel rate', value: `$ ${FUEL_PRICE_USD}/L`,
+          label: 'Fuel rate', value: `${FUEL_PRICE_USD}/L`,
           sub: 'Current procurement rate',
           color: '#7C6DED',
           icon: Fuel,
@@ -153,7 +153,7 @@ const FuelCostAnalytics = () => (
             <YAxis tick={{ fill: 'rgba(255,255,255,0.35)', fontSize: 9 }} axisLine={false} tickLine={false} width={45}
               tickFormatter={(v: number) => `${(v / 1000).toFixed(0)}k`} />
             <Tooltip contentStyle={chartTooltipStyle}
-              formatter={(value: number) => [`$ ${value.toLocaleString()}`, '']} />
+              formatter={(value: number) => [`${value.toLocaleString()}`, '']} />
             <Bar dataKey="budget" name="Budget" fill="#378ADD" opacity={0.4} radius={[3, 3, 0, 0]} />
             <Bar dataKey="actual" name="Actual" fill="#F5A623" opacity={0.75} radius={[3, 3, 0, 0]} />
           </BarChart>
@@ -234,7 +234,7 @@ const FuelCostAnalytics = () => (
             <YAxis tick={{ fill: 'rgba(255,255,255,0.35)', fontSize: 9 }} axisLine={false} tickLine={false} width={40}
               tickFormatter={(v: number) => `${(v / 1000).toFixed(0)}k`} />
             <Tooltip contentStyle={chartTooltipStyle}
-              formatter={(value: number, name: string) => [name === 'cost' ? `$ ${value.toLocaleString()}` : `${value} L`, name === 'cost' ? 'Cost' : 'Litres']} />
+              formatter={(value: number, name: string) => [name === 'cost' ? `${value.toLocaleString()}` : `${value} L`, name === 'cost' ? 'Cost' : 'Litres']} />
             <ReferenceLine y={currentMonthBudget / daysInMonth} stroke="rgba(239,68,68,0.4)" strokeDasharray="4 3"
               label={{ value: 'Budget/day', fill: 'rgba(255,255,255,0.25)', fontSize: 9, position: 'right' }} />
             <Bar dataKey="cost" name="cost" fill="#00C896" opacity={0.6} radius={[3, 3, 0, 0]} animationDuration={1000} />
@@ -246,7 +246,7 @@ const FuelCostAnalytics = () => (
           <div className="flex items-center gap-2 mb-1">
             <Target size={12} style={{ color: projectedVariance > 0 ? '#EF4444' : '#00C896' }} />
             <span className="text-[11px] font-medium" style={{ color: projectedVariance > 0 ? '#EF4444' : '#00C896' }}>
-              Projected: $ {(projectedMonthly / 1000).toFixed(0)}k
+              Projected: ${(projectedMonthly / 1000).toFixed(0)}k
             </span>
           </div>
           <div className="text-[10px] text-muted-foreground">
