@@ -80,7 +80,7 @@ const FuelCostAnalytics = () => (
           progress: (currentMonthSpend / currentMonthBudget) * 100,
         },
         {
-          label: 'Projected month', value: `${(projectedMonthly / 1000).toFixed(0)}k`,
+          label: 'Projected month', value: `$${projectedMonthly.toLocaleString()}`,
           sub: projectedVariance > 0 ? `${projectedVariancePct}% over budget` : `${Math.abs(Number(projectedVariancePct))}% under`,
           color: projectedVariance > 0 ? '#EF4444' : '#00C896',
           icon: Target,
