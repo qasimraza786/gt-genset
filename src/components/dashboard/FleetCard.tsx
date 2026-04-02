@@ -5,13 +5,14 @@ interface FleetCardProps {
   unit: GensetUnit;
   isActive: boolean;
   onClick: () => void;
+  onDetailClick?: () => void;
 }
 
 const statusBarTop: Record<string, string> = {
   Running: '#00C896', Standby: '#F5A623', Service: '#EF4444',
 };
 
-const FleetCard = ({ unit, isActive, onClick }: FleetCardProps) => {
+const FleetCard = ({ unit, isActive, onClick, onDetailClick }: FleetCardProps) => {
   const fuelColor = unit.fuelPct > 50 ? '#00C896' : unit.fuelPct > 25 ? '#F5A623' : '#EF4444';
   const isOff = unit.status === 'Service';
 
@@ -52,8 +53,16 @@ const FleetCard = ({ unit, isActive, onClick }: FleetCardProps) => {
           ))}
         </div>
 
-        <div className="text-[11px]" style={{ color: unit.status === 'Service' ? '#EF4444' : 'hsl(215 15% 55%)' }}>
-          {unit.lastSeen}
+        <div className="flex items-center justify-between">
+          <div className="text-[11px]" style={{ color: unit.status === 'Service' ? '#EF4444' : 'hsl(215 15% 55%)' }}>
+            {unit.lastSeen}
+          </div>
+          {onDetailClick && (
+            <button onClick={(e) => { e.stopPropagation(); onDetailClick(); }}
+              className="text-teal text-[11px] hover:underline">
+              View details →
+            </button>
+          )}
         </div>
       </div>
     </div>
