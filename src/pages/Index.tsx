@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import Sidebar from '@/components/dashboard/Sidebar';
 import Topbar from '@/components/dashboard/Topbar';
-import KpiBar from '@/components/dashboard/KpiBar';
+import FuelKpiBar from '@/components/dashboard/FuelKpiBar';
+import FuelCommandCenter from '@/components/dashboard/FuelCommandCenter';
+import { FleetFuelConsumptionChart, WeeklyFuelSummaryChart } from '@/components/dashboard/FuelCharts';
 import TelemetryPanel from '@/components/dashboard/TelemetryPanel';
-import LoadRing from '@/components/dashboard/LoadRing';
-import FuelTank from '@/components/dashboard/FuelTank';
 import AlarmLog from '@/components/dashboard/AlarmLog';
-import { LoadProfileChart, WeeklyEnergyChart } from '@/components/dashboard/Charts';
+import { LoadProfileChart } from '@/components/dashboard/Charts';
 import FleetCard from '@/components/dashboard/FleetCard';
 import GensetDetailView from '@/components/dashboard/GensetDetailView';
 import { gensets } from '@/data/gensets';
@@ -39,17 +39,30 @@ const Index = () => {
             <GensetDetailView unit={unit} onBack={() => setView('dashboard')} />
           ) : (
             <>
-              <KpiBar />
-              <TelemetryPanel units={gensets} activeId={activeUnit} onSelectUnit={setActiveUnit} />
+              {/* 1. Fuel-first KPI bar */}
+              <FuelKpiBar />
+
+              {/* 2. Fuel Command Center — the hero section */}
+              <FuelCommandCenter onSelectUnit={setActiveUnit} activeUnit={activeUnit} />
+
+              {/* 3. Fuel consumption charts — prominent */}
+              <div className="grid grid-cols-2 gap-4">
+                <FleetFuelConsumptionChart />
+                <WeeklyFuelSummaryChart />
+              </div>
+
+              {/* 4. Telemetry + Alarms — secondary */}
               <div className="grid grid-cols-3 gap-4">
-                <LoadRing unit={unit} />
-                <FuelTank unit={unit} />
+                <div className="col-span-2">
+                  <TelemetryPanel units={gensets} activeId={activeUnit} onSelectUnit={setActiveUnit} />
+                </div>
                 <AlarmLog />
               </div>
-              <div className="grid grid-cols-3 gap-4">
-                <div className="col-span-2"><LoadProfileChart /></div>
-                <WeeklyEnergyChart />
-              </div>
+
+              {/* 5. Load profile — supporting data */}
+              <LoadProfileChart />
+
+              {/* 6. Fleet overview */}
               <div>
                 <div className="flex items-center justify-between mb-4">
                   <div className="text-[15px] font-medium text-foreground">Fleet overview</div>
