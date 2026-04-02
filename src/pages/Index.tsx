@@ -9,6 +9,7 @@ import AlarmLog from '@/components/dashboard/AlarmLog';
 import { LoadProfileChart } from '@/components/dashboard/Charts';
 import FleetCard from '@/components/dashboard/FleetCard';
 import GensetDetailView from '@/components/dashboard/GensetDetailView';
+import FuelCostAnalytics from '@/components/dashboard/FuelCostAnalytics';
 import { gensets } from '@/data/gensets';
 
 type FilterTab = 'All' | 'Running' | 'Standby' | 'Service';
@@ -51,7 +52,10 @@ const Index = () => {
                 <WeeklyFuelSummaryChart />
               </div>
 
-              {/* 4. Telemetry + Alarms — secondary */}
+              {/* 4. Fuel Cost Analytics */}
+              <FuelCostAnalytics />
+
+              {/* 5. Telemetry + Alarms — secondary */}
               <div className="grid grid-cols-3 gap-4">
                 <div className="col-span-2">
                   <TelemetryPanel units={gensets} activeId={activeUnit} onSelectUnit={setActiveUnit} />
