@@ -73,8 +73,8 @@ const FuelCostAnalytics = () => (
     <div className="grid grid-cols-6 gap-3">
       {[
         {
-          label: 'MTD spend', value: `${(currentMonthSpend / 1000).toFixed(0)}k`,
-          sub: `of ${(currentMonthBudget / 1000).toFixed(0)}k budget`,
+          label: 'MTD spend', value: `$${currentMonthSpend.toLocaleString()}`,
+          sub: `of $${currentMonthBudget.toLocaleString()} budget`,
           color: currentMonthSpend > currentMonthBudget * (daysPassed / daysInMonth) * 1.1 ? '#F5A623' : '#00C896',
           icon: DollarSign,
           progress: (currentMonthSpend / currentMonthBudget) * 100,
