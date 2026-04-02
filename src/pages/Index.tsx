@@ -10,7 +10,7 @@ import { LoadProfileChart } from '@/components/dashboard/Charts';
 import GensetListItem from '@/components/dashboard/GensetListItem';
 import GensetDetailView from '@/components/dashboard/GensetDetailView';
 import FuelCostAnalytics from '@/components/dashboard/FuelCostAnalytics';
-import { useRealtimeGensets } from '@/hooks/useRealtimeGensets';
+import { gensets } from '@/data/gensets';
 import { Fuel, DollarSign, Activity, Truck, Search } from 'lucide-react';
 
 type FilterTab = 'All' | 'Running' | 'Standby' | 'Service';
@@ -24,12 +24,10 @@ const tabs: { id: DashTab; label: string; icon: typeof Fuel }[] = [
 ];
 
 const Index = () => {
-  const { units: gensets, liveLabel } = useRealtimeGensets(4000);
   const [activeUnit, setActiveUnit] = useState('GEN-101');
   const [filterTab, setFilterTab] = useState<FilterTab>('All');
   const [dashTab, setDashTab] = useState<DashTab>('fleet');
   const [searchQuery, setSearchQuery] = useState('');
-  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const unit = gensets.find(g => g.id === activeUnit) || gensets[0];
   const filteredGensets = gensets
@@ -45,23 +43,23 @@ const Index = () => {
 
   return (
     <div className="flex min-h-screen bg-background">
-      <Sidebar open={sidebarOpen} onToggle={() => setSidebarOpen(o => !o)} />
-      <main className="flex-1 lg:ml-[240px] flex flex-col">
-        <Topbar liveLabel={liveLabel} />
-        <div className="flex-1 p-3 sm:p-4 lg:p-6 space-y-4 lg:space-y-5 overflow-y-auto">
+      <Sidebar />
+      <main className="flex-1 ml-[240px] flex flex-col">
+        <Topbar />
+        <div className="flex-1 p-6 space-y-5 overflow-y-auto">
           {/* KPI Summary */}
           <FuelKpiBar />
 
           {/* Tab Navigation */}
-          <div className="flex items-center gap-1 p-1 rounded-xl bg-secondary/50 w-full sm:w-fit overflow-x-auto">
+          <div className="flex items-center gap-1 p-1 rounded-xl bg-secondary/50 w-fit">
             {tabs.map(t => (
               <button key={t.id} onClick={() => setDashTab(t.id)}
-                className={`flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-[11px] sm:text-[12px] font-medium transition-all whitespace-nowrap
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-[12px] font-medium transition-all
                   ${t.id === dashTab
                     ? 'bg-primary/10 text-primary shadow-sm'
                     : 'text-muted-foreground hover:text-foreground'}`}>
                 <t.icon size={14} />
-                <span className="hidden xs:inline">{t.label}</span>
+                {t.label}
               </button>
             ))}
           </div>
@@ -70,7 +68,7 @@ const Index = () => {
           {dashTab === 'fuel' && (
             <div className="space-y-4 animate-fade-up">
               <FuelCommandCenter onSelectUnit={setActiveUnit} activeUnit={activeUnit} />
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div className="grid grid-cols-2 gap-4">
                 <FleetFuelConsumptionChart />
                 <WeeklyFuelSummaryChart />
               </div>
@@ -85,8 +83,8 @@ const Index = () => {
 
           {dashTab === 'telemetry' && (
             <div className="space-y-4 animate-fade-up">
-              <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
-                <div className="xl:col-span-2">
+              <div className="grid grid-cols-3 gap-4">
+                <div className="col-span-2">
                   <TelemetryPanel units={gensets} activeId={activeUnit} onSelectUnit={setActiveUnit} />
                 </div>
                 <AlarmLog />
@@ -96,9 +94,9 @@ const Index = () => {
           )}
 
           {dashTab === 'fleet' && (
-            <div className="animate-fade-up flex flex-col lg:flex-row gap-0 lg:h-[calc(100vh-220px)]">
+            <div className="animate-fade-up flex gap-0 h-[calc(100vh-220px)]">
               {/* Left panel — genset list */}
-              <div className="w-full lg:w-[380px] shrink-0 card-surface lg:rounded-r-none lg:border-r-0 flex flex-col overflow-hidden max-h-[50vh] lg:max-h-none">
+              <div className="w-[380px] shrink-0 card-surface rounded-r-none border-r-0 flex flex-col overflow-hidden">
                 {/* Search + filter bar */}
                 <div className="p-3 border-b border-border space-y-2.5">
                   <div className="relative">
@@ -139,7 +137,7 @@ const Index = () => {
               </div>
 
               {/* Right panel — detail view */}
-              <div className="flex-1 card-surface lg:rounded-l-none overflow-y-auto p-4 lg:p-5" style={{ scrollbarWidth: 'thin', scrollbarColor: 'hsl(var(--muted)) transparent' }}>
+              <div className="flex-1 card-surface rounded-l-none overflow-y-auto p-5" style={{ scrollbarWidth: 'thin', scrollbarColor: 'hsl(var(--muted)) transparent' }}>
                 <GensetDetailView unit={unit} onBack={() => setDashTab('fuel')} />
               </div>
             </div>

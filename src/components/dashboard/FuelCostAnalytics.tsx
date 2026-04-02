@@ -2,8 +2,9 @@ import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
   BarChart, Bar, ComposedChart, Line, ReferenceLine, Legend } from 'recharts';
 import { DollarSign, TrendingUp, TrendingDown, Target, AlertTriangle, Fuel, BarChart3 } from 'lucide-react';
 
-const FUEL_PRICE_USD = 1.07;
+const FUEL_PRICE_USD = 1.07; // $ per litre
 
+// Monthly budget vs actual (last 6 months)
 const monthlyBudgetData = [
   { month: 'Aug', budget: 3035, actual: 2900 },
   { month: 'Sep', budget: 3035, actual: 3139 },
@@ -13,6 +14,7 @@ const monthlyBudgetData = [
   { month: 'Jan', budget: 3393, actual: 3364 },
 ];
 
+// Cost per kWh trend (weekly over 8 weeks)
 const costPerKwhData = [
   { week: 'W48', costPerKwh: 0.065, fuelPrice: 1.02 },
   { week: 'W49', costPerKwh: 0.064, fuelPrice: 1.03 },
@@ -24,6 +26,7 @@ const costPerKwhData = [
   { week: 'W3', costPerKwh: 0.069, fuelPrice: 1.07 },
 ];
 
+// Daily cost breakdown for current month (first 15 days)
 const dailyCostData = Array.from({ length: 15 }, (_, i) => ({
   day: `${i + 1}`,
   cost: Math.round(100 + Math.random() * 43),
@@ -41,6 +44,8 @@ const avgDailyCost = Math.round(currentMonthSpend / daysPassed);
 const currentCostPerKwh = costPerKwhData[costPerKwhData.length - 1].costPerKwh;
 const prevCostPerKwh = costPerKwhData[costPerKwhData.length - 2].costPerKwh;
 const costTrend = currentCostPerKwh - prevCostPerKwh;
+
+const lastMonthActual = monthlyBudgetData[monthlyBudgetData.length - 1].actual;
 const overBudgetMonths = monthlyBudgetData.filter(m => m.actual > m.budget).length;
 
 const chartTooltipStyle = {
@@ -64,8 +69,8 @@ const FuelCostAnalytics = () => (
       </div>
     </div>
 
-    {/* KPI row */}
-    <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3">
+    {/* KPI row — 6 cards */}
+    <div className="grid grid-cols-6 gap-3">
       {[
         {
           label: 'MTD spend', value: `$${currentMonthSpend.toLocaleString()}`,
@@ -105,14 +110,14 @@ const FuelCostAnalytics = () => (
           icon: AlertTriangle,
         },
       ].map((c, i) => (
-        <div key={i} className="card-surface p-3 sm:p-4">
+        <div key={i} className="card-surface p-4">
           <div className="flex items-center gap-2 mb-2">
             <div className="w-6 h-6 rounded-md flex items-center justify-center" style={{ background: `${c.color}15` }}>
               <c.icon size={12} style={{ color: c.color }} />
             </div>
             <span className="text-[9px] text-muted-foreground uppercase tracking-wider">{c.label}</span>
           </div>
-          <div className="text-[16px] sm:text-[18px] font-medium" style={{ color: c.color }}>{c.value}</div>
+          <div className="text-[18px] font-medium" style={{ color: c.color }}>{c.value}</div>
           {c.progress !== undefined && (
             <div className="w-full h-1.5 rounded-full mt-1.5 mb-1" style={{ background: 'rgba(255,255,255,0.06)' }}>
               <div className="h-full rounded-full" style={{ width: `${Math.min(c.progress, 100)}%`, background: c.color, transition: 'width 1s' }} />
@@ -124,9 +129,9 @@ const FuelCostAnalytics = () => (
     </div>
 
     {/* Charts row */}
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-      {/* Budget vs Actual */}
-      <div className="card-surface p-4 sm:p-5">
+    <div className="grid grid-cols-3 gap-4">
+      {/* Budget vs Actual — 6 months */}
+      <div className="card-surface p-5">
         <div className="flex items-center justify-between mb-4">
           <div>
             <div className="text-[13px] font-medium text-foreground">Budget vs. actual</div>
@@ -153,6 +158,7 @@ const FuelCostAnalytics = () => (
             <Bar dataKey="actual" name="Actual" fill="#F5A623" opacity={0.75} radius={[3, 3, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
+        {/* Over/under badges */}
         <div className="flex gap-1.5 mt-3 flex-wrap">
           {monthlyBudgetData.map(m => {
             const over = m.actual > m.budget;
@@ -167,7 +173,7 @@ const FuelCostAnalytics = () => (
       </div>
 
       {/* Cost per kWh trend */}
-      <div className="card-surface p-4 sm:p-5">
+      <div className="card-surface p-5">
         <div className="flex items-center justify-between mb-4">
           <div>
             <div className="text-[13px] font-medium text-foreground">Cost per kWh trend</div>
@@ -209,8 +215,8 @@ const FuelCostAnalytics = () => (
         </div>
       </div>
 
-      {/* Daily cost */}
-      <div className="card-surface p-4 sm:p-5">
+      {/* Daily cost — current month */}
+      <div className="card-surface p-5">
         <div className="flex items-center justify-between mb-4">
           <div>
             <div className="text-[13px] font-medium text-foreground">Daily fuel cost</div>
@@ -235,11 +241,12 @@ const FuelCostAnalytics = () => (
           </BarChart>
         </ResponsiveContainer>
 
+        {/* Projected month summary */}
         <div className="mt-3 p-3 rounded-lg" style={{ background: projectedVariance > 0 ? 'rgba(239,68,68,0.08)' : 'rgba(0,200,150,0.08)', border: `1px solid ${projectedVariance > 0 ? 'rgba(239,68,68,0.15)' : 'rgba(0,200,150,0.15)'}` }}>
           <div className="flex items-center gap-2 mb-1">
             <Target size={12} style={{ color: projectedVariance > 0 ? '#EF4444' : '#00C896' }} />
             <span className="text-[11px] font-medium" style={{ color: projectedVariance > 0 ? '#EF4444' : '#00C896' }}>
-              Projected: ${projectedMonthly.toLocaleString()}
+              Projected: ${`$${projectedMonthly.toLocaleString()}`}
             </span>
           </div>
           <div className="text-[10px] text-muted-foreground">

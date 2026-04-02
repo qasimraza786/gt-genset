@@ -38,7 +38,7 @@ const FuelKpiBar = () => {
   ];
 
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+    <div className="grid grid-cols-4 gap-3">
       {kpis.map((k, i) => (
         <div key={i} className="card-surface px-4 py-3 flex items-center gap-3 animate-fade-up" style={{ animationDelay: `${i * 50}ms` }}>
           <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style={{ background: `${k.color}15` }}>
@@ -46,8 +46,8 @@ const FuelKpiBar = () => {
           </div>
           <div className="min-w-0">
             <div className="text-[10px] uppercase tracking-wider text-muted-foreground">{k.label}</div>
-            <div className="text-[16px] lg:text-[18px] font-medium leading-tight" style={{ color: k.color }}>{k.value}</div>
-            <div className="text-[10px] text-muted-foreground truncate">{k.sub}</div>
+            <div className="text-[18px] font-medium leading-tight" style={{ color: k.color }}>{k.value}</div>
+            <div className="text-[10px] text-muted-foreground">{k.sub}</div>
           </div>
         </div>
       ))}
