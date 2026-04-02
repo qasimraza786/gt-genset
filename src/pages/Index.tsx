@@ -11,14 +11,24 @@ import FleetCard from '@/components/dashboard/FleetCard';
 import GensetDetailView from '@/components/dashboard/GensetDetailView';
 import FuelCostAnalytics from '@/components/dashboard/FuelCostAnalytics';
 import { gensets } from '@/data/gensets';
+import { Fuel, DollarSign, Activity, Truck } from 'lucide-react';
 
 type FilterTab = 'All' | 'Running' | 'Standby' | 'Service';
 type View = 'dashboard' | 'detail';
+type DashTab = 'fuel' | 'costs' | 'telemetry' | 'fleet';
+
+const tabs: { id: DashTab; label: string; icon: typeof Fuel }[] = [
+  { id: 'fuel', label: 'Fuel Overview', icon: Fuel },
+  { id: 'costs', label: 'Cost Analytics', icon: DollarSign },
+  { id: 'telemetry', label: 'Telemetry', icon: Activity },
+  { id: 'fleet', label: 'Fleet', icon: Truck },
+];
 
 const Index = () => {
   const [activeUnit, setActiveUnit] = useState('GEN-101');
   const [filterTab, setFilterTab] = useState<FilterTab>('All');
   const [view, setView] = useState<View>('dashboard');
+  const [dashTab, setDashTab] = useState<DashTab>('fuel');
 
   const unit = gensets.find(g => g.id === activeUnit) || gensets[0];
   const filteredGensets = filterTab === 'All' ? gensets : gensets.filter(g => g.status === filterTab);
@@ -31,63 +41,83 @@ const Index = () => {
   };
 
   return (
-    <div className="flex min-h-screen" style={{ background: '#0F1117' }}>
+    <div className="flex min-h-screen bg-background">
       <Sidebar />
       <main className="flex-1 ml-[240px] flex flex-col">
         <Topbar />
-        <div className="flex-1 p-6 space-y-4 overflow-y-auto">
+        <div className="flex-1 p-6 space-y-5 overflow-y-auto">
           {view === 'detail' ? (
             <GensetDetailView unit={unit} onBack={() => setView('dashboard')} />
           ) : (
             <>
-              {/* 1. Fuel-first KPI bar */}
+              {/* KPI Summary */}
               <FuelKpiBar />
 
-              {/* 2. Fuel Command Center — the hero section */}
-              <FuelCommandCenter onSelectUnit={setActiveUnit} activeUnit={activeUnit} />
-
-              {/* 3. Fuel consumption charts — prominent */}
-              <div className="grid grid-cols-2 gap-4">
-                <FleetFuelConsumptionChart />
-                <WeeklyFuelSummaryChart />
+              {/* Tab Navigation */}
+              <div className="flex items-center gap-1 p-1 rounded-xl bg-secondary/50 w-fit">
+                {tabs.map(t => (
+                  <button key={t.id} onClick={() => setDashTab(t.id)}
+                    className={`flex items-center gap-2 px-4 py-2 rounded-lg text-[12px] font-medium transition-all
+                      ${t.id === dashTab
+                        ? 'bg-primary/10 text-primary shadow-sm'
+                        : 'text-muted-foreground hover:text-foreground'}`}>
+                    <t.icon size={14} />
+                    {t.label}
+                  </button>
+                ))}
               </div>
 
-              {/* 4. Fuel Cost Analytics */}
-              <FuelCostAnalytics />
-
-              {/* 5. Telemetry + Alarms — secondary */}
-              <div className="grid grid-cols-3 gap-4">
-                <div className="col-span-2">
-                  <TelemetryPanel units={gensets} activeId={activeUnit} onSelectUnit={setActiveUnit} />
+              {/* Tab Content */}
+              {dashTab === 'fuel' && (
+                <div className="space-y-4 animate-fade-up">
+                  <FuelCommandCenter onSelectUnit={setActiveUnit} activeUnit={activeUnit} />
+                  <div className="grid grid-cols-2 gap-4">
+                    <FleetFuelConsumptionChart />
+                    <WeeklyFuelSummaryChart />
+                  </div>
                 </div>
-                <AlarmLog />
-              </div>
+              )}
 
-              {/* 5. Load profile — supporting data */}
-              <LoadProfileChart />
+              {dashTab === 'costs' && (
+                <div className="animate-fade-up">
+                  <FuelCostAnalytics />
+                </div>
+              )}
 
-              {/* 6. Fleet overview */}
-              <div>
-                <div className="flex items-center justify-between mb-4">
-                  <div className="text-[15px] font-medium text-foreground">Fleet overview</div>
-                  <div className="flex gap-1">
-                    {filters.map(f => (
-                      <button key={f} onClick={() => setFilterTab(f)}
-                        className={`px-3 py-1.5 rounded-lg text-[12px] font-medium transition-colors
-                          ${f === filterTab ? 'text-teal' : 'text-muted-foreground hover:text-foreground'}`}
-                        style={f === filterTab ? { background: 'rgba(0,200,150,0.1)' } : {}}>
-                        {f}
-                      </button>
+              {dashTab === 'telemetry' && (
+                <div className="space-y-4 animate-fade-up">
+                  <div className="grid grid-cols-3 gap-4">
+                    <div className="col-span-2">
+                      <TelemetryPanel units={gensets} activeId={activeUnit} onSelectUnit={setActiveUnit} />
+                    </div>
+                    <AlarmLog />
+                  </div>
+                  <LoadProfileChart />
+                </div>
+              )}
+
+              {dashTab === 'fleet' && (
+                <div className="animate-fade-up">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="text-[15px] font-medium text-foreground">Fleet overview</div>
+                    <div className="flex gap-1">
+                      {filters.map(f => (
+                        <button key={f} onClick={() => setFilterTab(f)}
+                          className={`px-3 py-1.5 rounded-lg text-[12px] font-medium transition-colors
+                            ${f === filterTab ? 'text-primary bg-primary/10' : 'text-muted-foreground hover:text-foreground'}`}>
+                          {f}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-4 gap-4">
+                    {filteredGensets.map(g => (
+                      <FleetCard key={g.id} unit={g} isActive={g.id === activeUnit}
+                        onClick={() => setActiveUnit(g.id)} onDetailClick={() => openDetail(g.id)} />
                     ))}
                   </div>
                 </div>
-                <div className="grid grid-cols-4 gap-4">
-                  {filteredGensets.map(g => (
-                    <FleetCard key={g.id} unit={g} isActive={g.id === activeUnit}
-                      onClick={() => setActiveUnit(g.id)} onDetailClick={() => openDetail(g.id)} />
-                  ))}
-                </div>
-              </div>
+              )}
             </>
           )}
         </div>
