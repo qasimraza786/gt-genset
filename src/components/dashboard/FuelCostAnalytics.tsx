@@ -92,8 +92,8 @@ const FuelCostAnalytics = () => (
           icon: BarChart3,
         },
         {
-          label: 'Cost per kWh', value: `${currentCostPerKwh}`,
-          sub: costTrend > 0 ? `↑ ${costTrend.toFixed(1)} vs last week` : `↓ ${Math.abs(costTrend).toFixed(1)} vs last week`,
+          label: 'Cost per kWh', value: `$${currentCostPerKwh.toFixed(3)}`,
+          sub: costTrend > 0 ? `↑ $${costTrend.toFixed(3)} vs last week` : `↓ $${Math.abs(costTrend).toFixed(3)} vs last week`,
           color: costTrend > 0 ? '#F5A623' : '#00C896',
           icon: costTrend > 0 ? TrendingUp : TrendingDown,
         },
