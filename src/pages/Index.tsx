@@ -10,7 +10,7 @@ import { LoadProfileChart } from '@/components/dashboard/Charts';
 import GensetListItem from '@/components/dashboard/GensetListItem';
 import GensetDetailView from '@/components/dashboard/GensetDetailView';
 import FuelCostAnalytics from '@/components/dashboard/FuelCostAnalytics';
-import { gensets } from '@/data/gensets';
+import { useSimulatedGensets } from '@/hooks/useSimulatedGensets';
 import { Fuel, DollarSign, Activity, Truck, Search } from 'lucide-react';
 
 type FilterTab = 'All' | 'Running' | 'Standby' | 'Service';
@@ -24,6 +24,7 @@ const tabs: { id: DashTab; label: string; icon: typeof Fuel }[] = [
 ];
 
 const Index = () => {
+  const gensets = useSimulatedGensets(3000);
   const [activeUnit, setActiveUnit] = useState('GEN-101');
   const [filterTab, setFilterTab] = useState<FilterTab>('All');
   const [dashTab, setDashTab] = useState<DashTab>('fleet');
