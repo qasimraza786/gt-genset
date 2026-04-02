@@ -86,7 +86,7 @@ const FuelCostAnalytics = () => (
           icon: Target,
         },
         {
-          label: 'Avg daily cost', value: `${avgDailyCost.toLocaleString()}`,
+          label: 'Avg daily cost', value: `$${avgDailyCost.toLocaleString()}`,
           sub: `${daysPassed} days tracked`,
           color: '#378ADD',
           icon: BarChart3,
