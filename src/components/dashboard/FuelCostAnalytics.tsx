@@ -196,11 +196,11 @@ const FuelCostAnalytics = () => (
             </defs>
             <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
             <XAxis dataKey="week" tick={{ fill: 'rgba(255,255,255,0.35)', fontSize: 10 }} axisLine={false} tickLine={false} />
-            <YAxis yAxisId="left" domain={[16, 22]} tick={{ fill: 'rgba(255,255,255,0.35)', fontSize: 10 }} axisLine={false} tickLine={false} width={30} />
-            <YAxis yAxisId="right" orientation="right" domain={[280, 310]} tick={{ fill: 'rgba(255,255,255,0.25)', fontSize: 9 }} axisLine={false} tickLine={false} width={30} />
+            <YAxis yAxisId="left" domain={[0.05, 0.08]} tick={{ fill: 'rgba(255,255,255,0.35)', fontSize: 10 }} axisLine={false} tickLine={false} width={40} />
+            <YAxis yAxisId="right" orientation="right" domain={[0.95, 1.15]} tick={{ fill: 'rgba(255,255,255,0.25)', fontSize: 9 }} axisLine={false} tickLine={false} width={35} />
             <Tooltip contentStyle={chartTooltipStyle} />
-            <ReferenceLine yAxisId="left" y={18} stroke="rgba(0,200,150,0.3)" strokeDasharray="4 3"
-              label={{ value: 'Target: 18', fill: 'rgba(255,255,255,0.25)', fontSize: 9, position: 'left' }} />
+            <ReferenceLine yAxisId="left" y={0.065} stroke="rgba(0,200,150,0.3)" strokeDasharray="4 3"
+              label={{ value: 'Target: $0.065', fill: 'rgba(255,255,255,0.25)', fontSize: 9, position: 'left' }} />
             <Area yAxisId="left" type="monotone" dataKey="costPerKwh" name="Cost/kWh" stroke="#F5A623" strokeWidth={2} fill="url(#costGrad)" animationDuration={1000} />
             <Line yAxisId="right" type="monotone" dataKey="fuelPrice" name="Fuel price/L" stroke="#7C6DED" strokeWidth={1.5} strokeDasharray="4 3" dot={false} animationDuration={1000} />
           </ComposedChart>
