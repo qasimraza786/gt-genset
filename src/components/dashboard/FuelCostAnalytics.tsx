@@ -246,7 +246,7 @@ const FuelCostAnalytics = () => (
           <div className="flex items-center gap-2 mb-1">
             <Target size={12} style={{ color: projectedVariance > 0 ? '#EF4444' : '#00C896' }} />
             <span className="text-[11px] font-medium" style={{ color: projectedVariance > 0 ? '#EF4444' : '#00C896' }}>
-              Projected: ${(projectedMonthly / 1000).toFixed(0)}k
+              Projected: ${`$${projectedMonthly.toLocaleString()}`}
             </span>
           </div>
           <div className="text-[10px] text-muted-foreground">
