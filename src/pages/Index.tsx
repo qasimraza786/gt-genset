@@ -24,6 +24,7 @@ const tabs: { id: DashTab; label: string; icon: typeof Fuel }[] = [
 ];
 
 const Index = () => {
+  const gensets = useSimulatedGensets(3000);
   const [activeUnit, setActiveUnit] = useState('GEN-101');
   const [filterTab, setFilterTab] = useState<FilterTab>('All');
   const [dashTab, setDashTab] = useState<DashTab>('fleet');
