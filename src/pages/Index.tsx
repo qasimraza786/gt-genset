@@ -7,14 +7,13 @@ import { FleetFuelConsumptionChart, WeeklyFuelSummaryChart } from '@/components/
 import TelemetryPanel from '@/components/dashboard/TelemetryPanel';
 import AlarmLog from '@/components/dashboard/AlarmLog';
 import { LoadProfileChart } from '@/components/dashboard/Charts';
-import FleetCard from '@/components/dashboard/FleetCard';
+import GensetListItem from '@/components/dashboard/GensetListItem';
 import GensetDetailView from '@/components/dashboard/GensetDetailView';
 import FuelCostAnalytics from '@/components/dashboard/FuelCostAnalytics';
 import { gensets } from '@/data/gensets';
-import { Fuel, DollarSign, Activity, Truck } from 'lucide-react';
+import { Fuel, DollarSign, Activity, Truck, Search } from 'lucide-react';
 
 type FilterTab = 'All' | 'Running' | 'Standby' | 'Service';
-type View = 'dashboard' | 'detail';
 type DashTab = 'fuel' | 'costs' | 'telemetry' | 'fleet';
 
 const tabs: { id: DashTab; label: string; icon: typeof Fuel }[] = [
@@ -27,17 +26,19 @@ const tabs: { id: DashTab; label: string; icon: typeof Fuel }[] = [
 const Index = () => {
   const [activeUnit, setActiveUnit] = useState('GEN-101');
   const [filterTab, setFilterTab] = useState<FilterTab>('All');
-  const [view, setView] = useState<View>('dashboard');
-  const [dashTab, setDashTab] = useState<DashTab>('fuel');
+  const [dashTab, setDashTab] = useState<DashTab>('fleet');
+  const [searchQuery, setSearchQuery] = useState('');
 
   const unit = gensets.find(g => g.id === activeUnit) || gensets[0];
-  const filteredGensets = filterTab === 'All' ? gensets : gensets.filter(g => g.status === filterTab);
+  const filteredGensets = gensets
+    .filter(g => filterTab === 'All' || g.status === filterTab)
+    .filter(g => searchQuery === '' || g.id.toLowerCase().includes(searchQuery.toLowerCase()) || g.site.toLowerCase().includes(searchQuery.toLowerCase()));
   const filters: FilterTab[] = ['All', 'Running', 'Standby', 'Service'];
-
-  const openDetail = (id: string) => {
-    setActiveUnit(id);
-    setView('detail');
-    window.scrollTo(0, 0);
+  const statusCounts = {
+    All: gensets.length,
+    Running: gensets.filter(g => g.status === 'Running').length,
+    Standby: gensets.filter(g => g.status === 'Standby').length,
+    Service: gensets.filter(g => g.status === 'Service').length,
   };
 
   return (
@@ -46,12 +47,8 @@ const Index = () => {
       <main className="flex-1 ml-[240px] flex flex-col">
         <Topbar />
         <div className="flex-1 p-6 space-y-5 overflow-y-auto">
-          {view === 'detail' ? (
-            <GensetDetailView unit={unit} onBack={() => setView('dashboard')} />
-          ) : (
-            <>
-              {/* KPI Summary */}
-              <FuelKpiBar />
+          {/* KPI Summary */}
+          <FuelKpiBar />
 
               {/* Tab Navigation */}
               <div className="flex items-center gap-1 p-1 rounded-xl bg-secondary/50 w-fit">
