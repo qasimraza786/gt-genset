@@ -231,7 +231,7 @@ const GensetDetailView = ({ unit, onBack }: GensetDetailViewProps) => {
             </div>
             <div className="card-inner p-3 text-center">
               <div className="text-[10px] text-muted-foreground">Total cost</div>
-              <div className="text-[16px] font-medium text-foreground">${(totalCost / 1000).toFixed(0)}k</div>
+              <div className="text-[16px] font-medium text-foreground">${totalCost}</div>
             </div>
             <div className="card-inner p-3 text-center">
               <div className="text-[10px] text-muted-foreground">Hrs to service</div>
