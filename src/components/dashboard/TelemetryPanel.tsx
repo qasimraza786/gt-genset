@@ -14,9 +14,9 @@ const TelemetryPanel = ({ units, activeId, onSelectUnit }: TelemetryPanelProps) 
   const isOff = unit.status === 'Standby' || unit.status === 'Service';
 
   return (
-    <div className="card-surface p-5 animate-fade-up" style={{ animationDelay: '300ms' }}>
+    <div className="card-surface p-4 sm:p-5 animate-fade-up" style={{ animationDelay: '300ms' }}>
       {/* Header */}
-      <div className="flex items-start justify-between mb-4">
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between mb-4 gap-2">
         <div>
           <div className="text-[15px] font-medium text-foreground">{unit.id} — Live telemetry</div>
           <div className="text-[12px] text-muted-foreground">{unit.site} · {unit.controller} · {unit.engine}</div>
@@ -28,10 +28,10 @@ const TelemetryPanel = ({ units, activeId, onSelectUnit }: TelemetryPanelProps) 
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-0 border-b border-border mb-6">
+      <div className="flex gap-0 border-b border-border mb-6 overflow-x-auto">
         {units.map(u => (
           <button key={u.id} onClick={() => onSelectUnit(u.id)}
-            className={`px-4 py-2.5 text-[13px] font-medium transition-colors border-b-2 -mb-px
+            className={`px-3 sm:px-4 py-2.5 text-[12px] sm:text-[13px] font-medium transition-colors border-b-2 -mb-px whitespace-nowrap
               ${u.id === activeId ? 'text-teal border-teal' : 'text-muted-foreground border-transparent hover:text-foreground'}`}>
             {u.id}
           </button>
@@ -39,7 +39,7 @@ const TelemetryPanel = ({ units, activeId, onSelectUnit }: TelemetryPanelProps) 
       </div>
 
       {/* Gauges row */}
-      <div className="grid grid-cols-3 gap-6 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 mb-6">
         <ArcGauge value={isOff ? 0 : unit.rpm} min={0} max={2000} label="Engine speed" unit="rpm"
           subtitle="Nominal: 1,500 rpm" ticks={[0, 500, 1000, 1500, 2000]} />
         <ArcGauge value={isOff ? 0 : unit.frequency} min={48} max={52} label="Frequency" unit="Hz"
@@ -51,7 +51,7 @@ const TelemetryPanel = ({ units, activeId, onSelectUnit }: TelemetryPanelProps) 
       </div>
 
       {/* Tiles row */}
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
         <TelemetryTile label="Oil Pressure" value={isOff && unit.oilPressure === 0 ? '— bar' : `${unit.oilPressure} bar`}
           badge="Normal" barValue={unit.oilPressure} barMax={7} annotation="Range: 3.5–6.0 bar" />
         <TelemetryTile label="Coolant Temperature" value={isOff && unit.coolantTemp === 0 ? '— °C' : `${unit.coolantTemp} °C`}

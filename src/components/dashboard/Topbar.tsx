@@ -2,18 +2,22 @@ import { Search, Bell } from 'lucide-react';
 import { useState } from 'react';
 import { alarms } from '@/data/gensets';
 
-const Topbar = () => {
+interface TopbarProps {
+  liveLabel?: string;
+}
+
+const Topbar = ({ liveLabel = 'Live · 2 min ago' }: TopbarProps) => {
   const [showNotif, setShowNotif] = useState(false);
   const activeAlarms = alarms.filter(a => a.status === 'Active');
 
   return (
-    <header className="flex items-center justify-between px-6 py-4 border-b border-border">
-      <div>
+    <header className="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-border gap-3">
+      <div className="hidden sm:block shrink-0">
         <h1 className="text-[18px] font-medium text-foreground">Dashboard</h1>
         <p className="text-[12px] text-muted-foreground">Global Tracking / Dashboard</p>
       </div>
 
-      <div className="flex-1 max-w-md mx-8">
+      <div className="flex-1 max-w-md">
         <div className="relative">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <input type="text" placeholder="Search genset, site, alarm..."
@@ -21,11 +25,11 @@ const Topbar = () => {
         </div>
       </div>
 
-      <div className="flex items-center gap-4">
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-full text-[12px] text-teal"
+      <div className="flex items-center gap-2 sm:gap-4 shrink-0">
+        <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full text-[12px] text-teal"
           style={{ background: 'rgba(0,200,150,0.1)' }}>
           <span className="w-2 h-2 rounded-full bg-teal animate-pulse-dot inline-block" />
-          Live · 2 min ago
+          {liveLabel}
         </div>
 
         <div className="relative">

@@ -107,8 +107,8 @@ const GensetDetailView = ({ unit, onBack }: GensetDetailViewProps) => {
   return (
     <div className="space-y-4 animate-fade-up">
       {/* Header */}
-      <div className="flex items-center gap-4">
-        <button onClick={onBack} className="p-2 rounded-lg hover:bg-secondary/50 transition-colors text-muted-foreground hover:text-foreground">
+      <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
+        <button onClick={onBack} className="p-2 rounded-lg hover:bg-secondary/50 transition-colors text-muted-foreground hover:text-foreground self-start">
           <ArrowLeft size={20} />
         </button>
         <div className="flex-1">
@@ -118,33 +118,33 @@ const GensetDetailView = ({ unit, onBack }: GensetDetailViewProps) => {
           </div>
           <div className="text-[12px] text-muted-foreground">{unit.site} · {unit.controller} · {unit.engine}</div>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-2 flex-wrap">
           {[
             { label: 'Run hours', value: `${unit.runHours.toLocaleString()} hrs`, icon: Clock },
             { label: 'Power', value: `${unit.powerKW} kW`, icon: TrendingUp },
             { label: 'Fuel', value: `${unit.fuelPct}%`, icon: Fuel },
           ].map(s => (
-            <div key={s.label} className="card-surface px-4 py-2.5 flex items-center gap-2.5">
+            <div key={s.label} className="card-surface px-3 sm:px-4 py-2 sm:py-2.5 flex items-center gap-2.5">
               <s.icon size={16} className="text-muted-foreground" />
               <div>
                 <div className="text-[10px] text-muted-foreground">{s.label}</div>
-                <div className="text-[14px] font-medium text-foreground">{s.value}</div>
+                <div className="text-[13px] sm:text-[14px] font-medium text-foreground">{s.value}</div>
               </div>
             </div>
           ))}
         </div>
       </div>
 
-      {/* Section 1: Historical Trends */}
-      <div className="card-surface p-5">
-        <div className="flex items-center justify-between mb-4">
+      {/* Historical Trends */}
+      <div className="card-surface p-4 sm:p-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-2">
           <div>
             <div className="text-[15px] font-medium text-foreground flex items-center gap-2">
               <TrendingUp size={16} className="text-teal" /> Historical trends — 7 days
             </div>
             <div className="text-[11px] text-muted-foreground mt-0.5">Select up to 3 parameters to overlay</div>
           </div>
-          <div className="flex gap-1">
+          <div className="flex gap-1 flex-wrap">
             {(['multi', 'rpm', 'voltage', 'frequency'] as const).map(t => (
               <button key={t} onClick={() => setTrendTab(t)}
                 className={`px-3 py-1.5 rounded-lg text-[11px] font-medium transition-colors
@@ -205,10 +205,10 @@ const GensetDetailView = ({ unit, onBack }: GensetDetailViewProps) => {
         </ResponsiveContainer>
       </div>
 
-      {/* Section 2: Two columns — Maintenance Log + Fuel Analytics */}
-      <div className="grid grid-cols-2 gap-4">
+      {/* Maintenance + Fuel Analytics */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Maintenance Log */}
-        <div className="card-surface p-5">
+        <div className="card-surface p-4 sm:p-5">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <Wrench size={16} className="text-amber" />
@@ -223,7 +223,6 @@ const GensetDetailView = ({ unit, onBack }: GensetDetailViewProps) => {
             </div>
           </div>
 
-          {/* Summary tiles */}
           <div className="grid grid-cols-3 gap-2 mb-4">
             <div className="card-inner p-3 text-center">
               <div className="text-[10px] text-muted-foreground">Total records</div>
@@ -241,7 +240,6 @@ const GensetDetailView = ({ unit, onBack }: GensetDetailViewProps) => {
             </div>
           </div>
 
-          {/* Records list */}
           <div className="max-h-[380px] overflow-y-auto pr-1" style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(255,255,255,0.1) transparent' }}>
             {maintenanceRecords.length > 0 ? maintenanceRecords.map(r => (
               <MaintenanceRow key={r.id} record={r} />
@@ -252,7 +250,7 @@ const GensetDetailView = ({ unit, onBack }: GensetDetailViewProps) => {
         </div>
 
         {/* Fuel Analytics */}
-        <div className="card-surface p-5">
+        <div className="card-surface p-4 sm:p-5">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <Fuel size={16} className="text-teal" />
@@ -261,8 +259,7 @@ const GensetDetailView = ({ unit, onBack }: GensetDetailViewProps) => {
             <div className="text-[11px] text-muted-foreground">This week</div>
           </div>
 
-          {/* KPI tiles */}
-          <div className="grid grid-cols-4 gap-2 mb-4">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
             {[
               { label: 'Total consumed', value: `${totalConsumed} L`, color: '#00C896' },
               { label: 'Avg rate', value: `${avgConsumption} L/hr`, color: '#378ADD' },
@@ -276,7 +273,6 @@ const GensetDetailView = ({ unit, onBack }: GensetDetailViewProps) => {
             ))}
           </div>
 
-          {/* Consumption bar chart */}
           <div className="mb-4">
             <div className="label-upper mb-2">Daily consumption & refills</div>
             <ResponsiveContainer width="100%" height={180}>
@@ -291,7 +287,6 @@ const GensetDetailView = ({ unit, onBack }: GensetDetailViewProps) => {
             </ResponsiveContainer>
           </div>
 
-          {/* Fuel level trend */}
           <div>
             <div className="label-upper mb-2">Tank level trend (%)</div>
             <ResponsiveContainer width="100%" height={140}>

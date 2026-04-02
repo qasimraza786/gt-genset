@@ -17,34 +17,27 @@ const TankMini = ({ unit, isActive, onClick }: { unit: GensetUnit; isActive: boo
   return (
     <div onClick={onClick}
       className={`card-surface p-0 overflow-hidden cursor-pointer transition-all duration-200 hover:shadow-[0_0_0_1px_hsl(var(--primary)/0.3)] ${isActive ? 'ring-1 ring-primary/40' : ''}`}>
-      {/* Fuel level header band */}
       <div className="relative h-2 w-full bg-secondary">
         <div className="h-full transition-all duration-1000" style={{ width: `${unit.fuelPct}%`, background: color, opacity: 0.7 }} />
       </div>
-
-      <div className="p-3.5">
-        {/* Unit ID + fuel % */}
+      <div className="p-3 sm:p-3.5">
         <div className="flex items-center justify-between mb-2.5">
-          <span className="text-[13px] font-medium text-purple">{unit.id}</span>
+          <span className="text-[12px] sm:text-[13px] font-medium text-purple">{unit.id}</span>
           <div className="flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-medium"
             style={{ background: fuelBg(unit.fuelPct), color }}>
             {unit.fuelPct <= 30 && <AlertTriangle size={9} />}
             {unit.fuelPct}%
           </div>
         </div>
-
-        {/* Simple tank visualization */}
-        <div className="w-full h-20 rounded-lg relative overflow-hidden bg-secondary border border-border mb-2.5">
+        <div className="w-full h-16 sm:h-20 rounded-lg relative overflow-hidden bg-secondary border border-border mb-2.5">
           <div className="absolute bottom-0 left-0 right-0 transition-all duration-1000 rounded-b-lg"
             style={{ height: `${unit.fuelPct}%`, background: `linear-gradient(to top, ${color}40, ${color}10)` }}>
             <div className="absolute top-0 left-0 right-0 h-px" style={{ background: color, opacity: 0.5 }} />
           </div>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className="text-[16px] font-medium text-foreground">{unit.fuelLitres} L</span>
+            <span className="text-[14px] sm:text-[16px] font-medium text-foreground">{unit.fuelLitres} L</span>
           </div>
         </div>
-
-        {/* Key metrics only */}
         <div className="space-y-1.5">
           <div className="flex items-center justify-between text-[11px]">
             <span className="flex items-center gap-1 text-muted-foreground"><TrendingDown size={10} /> Burn</span>
@@ -61,8 +54,6 @@ const TankMini = ({ unit, isActive, onClick }: { unit: GensetUnit; isActive: boo
             </span>
           </div>
         </div>
-
-        {/* Refuel alert — only critical */}
         {unit.fuelPct <= 25 && (
           <div className="mt-2.5 p-1.5 rounded-md flex items-center gap-1.5" style={{ background: fuelBg(unit.fuelPct) }}>
             <AlertTriangle size={10} style={{ color }} />
@@ -79,7 +70,7 @@ const FuelCommandCenter = ({ onSelectUnit, activeUnit }: FuelCommandCenterProps)
   const totalCap = gensets.reduce((s, g) => s + g.tankCapacity, 0);
 
   return (
-    <div className="card-surface p-5 animate-fade-up" style={{ animationDelay: '150ms' }}>
+    <div className="card-surface p-4 sm:p-5 animate-fade-up" style={{ animationDelay: '150ms' }}>
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-primary/10">
@@ -94,7 +85,6 @@ const FuelCommandCenter = ({ onSelectUnit, activeUnit }: FuelCommandCenterProps)
         </div>
       </div>
 
-      {/* Fleet fuel bar — compact */}
       <div className="h-2.5 rounded-full overflow-hidden flex gap-px mb-4 bg-secondary">
         {gensets.map(g => (
           <div key={g.id} className="h-full first:rounded-l-full last:rounded-r-full"
@@ -104,8 +94,7 @@ const FuelCommandCenter = ({ onSelectUnit, activeUnit }: FuelCommandCenterProps)
         ))}
       </div>
 
-      {/* Individual tank cards */}
-      <div className="grid grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {gensets.map(g => (
           <TankMini key={g.id} unit={g} isActive={g.id === activeUnit} onClick={() => onSelectUnit(g.id)} />
         ))}
