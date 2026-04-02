@@ -9,6 +9,7 @@ import AlarmLog from '@/components/dashboard/AlarmLog';
 import { LoadProfileChart } from '@/components/dashboard/Charts';
 import FleetCard from '@/components/dashboard/FleetCard';
 import GensetDetailView from '@/components/dashboard/GensetDetailView';
+import FuelCostAnalytics from '@/components/dashboard/FuelCostAnalytics';
 import { gensets } from '@/data/gensets';
 
 type FilterTab = 'All' | 'Running' | 'Standby' | 'Service';
