@@ -92,7 +92,7 @@ export const WeeklyFuelSummaryChart = () => (
       </div>
       <div className="text-right">
         <div className="text-[20px] font-medium text-foreground">{totalWeekConsumed.toLocaleString()} L</div>
-        <div className="text-[11px] text-muted-foreground">$ {(totalWeekCost / 1000).toFixed(0)}k spent</div>
+        <div className="text-[11px] text-muted-foreground">${(totalWeekCost / 1000).toFixed(0)}k spent</div>
       </div>
     </div>
     <div className="flex items-center gap-4 mb-3">
