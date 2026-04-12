@@ -23,21 +23,21 @@ const TelemetryTile = ({ label, value, badge, barValue, barMax, warningZone, ann
         <StatusBadge status={badge} />
       </div>
       {barMax !== undefined && (
-        <div className="relative w-full h-1.5 rounded-full" style={{ background: 'rgba(255,255,255,0.08)' }}>
+        <div className="relative w-full h-1.5 rounded-full bg-muted">
           {warningZone !== undefined && (
             <div className="absolute top-0 h-full rounded-r-full" style={{
               left: `${warnPct}%`, width: `${100 - warnPct}%`,
-              background: badge === 'Service due' ? 'rgba(245,166,35,0.2)' : 'rgba(239,68,68,0.15)'
+              background: badge === 'Service due' ? 'hsl(var(--warning) / 0.2)' : 'hsl(var(--destructive) / 0.15)'
             }} />
           )}
           <div className="h-full rounded-full transition-all duration-1000" style={{
             width: `${Math.min(pct, 100)}%`,
-            background: pct > warnPct ? '#F5A623' : '#00C896'
+            background: pct > warnPct ? 'hsl(var(--warning))' : 'hsl(var(--primary))'
           }} />
         </div>
       )}
       {annotation && (
-        <div className="text-[11px] mt-2" style={{ color: annotationColor || 'hsl(215 15% 55%)' }}>{annotation}</div>
+        <div className="text-[11px] mt-2" style={{ color: annotationColor || 'hsl(var(--muted-foreground))' }}>{annotation}</div>
       )}
     </div>
   );

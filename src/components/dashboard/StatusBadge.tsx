@@ -4,15 +4,15 @@ interface StatusBadgeProps {
 }
 
 const statusStyles: Record<string, { bg: string; color: string }> = {
-  Running: { bg: 'rgba(0,200,150,0.15)', color: '#00C896' },
-  Normal: { bg: 'rgba(0,200,150,0.15)', color: '#00C896' },
-  Cleared: { bg: 'rgba(0,200,150,0.15)', color: '#00C896' },
-  Standby: { bg: 'rgba(245,166,35,0.15)', color: '#F5A623' },
-  'Service due': { bg: 'rgba(245,166,35,0.15)', color: '#F5A623' },
-  Active: { bg: 'rgba(245,166,35,0.15)', color: '#F5A623' },
-  Service: { bg: 'rgba(239,68,68,0.15)', color: '#EF4444' },
-  Info: { bg: 'rgba(55,138,221,0.15)', color: '#378ADD' },
-  Lagging: { bg: 'rgba(55,138,221,0.15)', color: '#378ADD' },
+  Running: { bg: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--primary))' },
+  Normal: { bg: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--primary))' },
+  Cleared: { bg: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--primary))' },
+  Standby: { bg: 'hsl(var(--warning) / 0.15)', color: 'hsl(var(--warning))' },
+  'Service due': { bg: 'hsl(var(--warning) / 0.15)', color: 'hsl(var(--warning))' },
+  Active: { bg: 'hsl(var(--warning) / 0.15)', color: 'hsl(var(--warning))' },
+  Service: { bg: 'hsl(var(--destructive) / 0.15)', color: 'hsl(var(--destructive))' },
+  Info: { bg: 'hsl(var(--info) / 0.15)', color: 'hsl(var(--info))' },
+  Lagging: { bg: 'hsl(var(--info) / 0.15)', color: 'hsl(var(--info))' },
 };
 
 const StatusBadge = ({ status, pulse = false }: StatusBadgeProps) => {

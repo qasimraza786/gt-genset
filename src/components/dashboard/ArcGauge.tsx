@@ -100,7 +100,7 @@ const ArcGauge = ({ value, min, max, label, unit, subtitle, color = '#00C896', t
             <path key={i}
               d={describeArc(segStart, segEnd)}
               fill="none"
-              stroke={isInFill ? color : isInGreen ? `${color}30` : 'rgba(255,255,255,0.06)'}
+              stroke={isInFill ? color : isInGreen ? `${color}50` : 'hsl(var(--muted))'}
               strokeWidth={isInFill ? trackWidth : trackWidth - 2}
               strokeLinecap="round"
               opacity={isInFill ? (0.5 + 0.5 * (i / segmentCount)) : 1}
@@ -131,9 +131,9 @@ const ArcGauge = ({ value, min, max, label, unit, subtitle, color = '#00C896', t
           return (
             <g key={t}>
               <line x1={outerP.x} y1={outerP.y} x2={innerP.x} y2={innerP.y}
-                stroke="rgba(255,255,255,0.25)" strokeWidth="1.5" strokeLinecap="round" />
+                stroke="hsl(var(--muted-foreground))" strokeWidth="1.5" strokeLinecap="round" />
               <text x={labelP.x} y={labelP.y} textAnchor="middle" dominantBaseline="middle"
-                fill="rgba(255,255,255,0.4)" fontSize="8.5" fontWeight="500">{t >= 1000 ? `${t / 1000}k` : t}</text>
+                fill="hsl(var(--muted-foreground))" fontSize="8.5" fontWeight="500">{t >= 1000 ? `${t / 1000}k` : t}</text>
             </g>
           );
         })}
@@ -141,18 +141,18 @@ const ArcGauge = ({ value, min, max, label, unit, subtitle, color = '#00C896', t
         {/* Needle — tapered triangle */}
         <polygon
           points={`${needleTip.x},${needleTip.y} ${needleBase1.x},${needleBase1.y} ${needleBase2.x},${needleBase2.y}`}
-          fill="white"
-          opacity={0.9}
+          fill="hsl(var(--foreground))"
+          opacity={0.8}
         />
         {/* Center hub */}
-        <circle cx={cx} cy={cy} r="8" fill="#161B27" stroke="rgba(255,255,255,0.15)" strokeWidth="2" />
+        <circle cx={cx} cy={cy} r="8" fill="hsl(var(--card))" stroke="hsl(var(--border))" strokeWidth="2" />
         <circle cx={cx} cy={cy} r="3" fill={color} opacity={0.8} />
 
         {/* Center value text */}
-        <text x={cx} y={cy + 30} textAnchor="middle" fill="white" fontSize="26" fontWeight="500" fontFamily="Inter, sans-serif">
+        <text x={cx} y={cy + 30} textAnchor="middle" fill="hsl(var(--foreground))" fontSize="26" fontWeight="500" fontFamily="Inter, sans-serif">
           {formatValue(animatedValue)}
         </text>
-        <text x={cx} y={cy + 45} textAnchor="middle" fill="rgba(255,255,255,0.35)" fontSize="12" fontFamily="Inter, sans-serif"
+        <text x={cx} y={cy + 45} textAnchor="middle" fill="hsl(var(--muted-foreground))" fontSize="12" fontFamily="Inter, sans-serif"
           letterSpacing="0.05em">
           {unit}
         </text>
@@ -164,9 +164,9 @@ const ArcGauge = ({ value, min, max, label, unit, subtitle, color = '#00C896', t
           return (
             <>
               <text x={minP.x} y={minP.y} textAnchor="middle" dominantBaseline="middle"
-                fill="rgba(255,255,255,0.25)" fontSize="9">{min}</text>
+                fill="hsl(var(--muted-foreground))" fontSize="9">{min}</text>
               <text x={maxP.x} y={maxP.y} textAnchor="middle" dominantBaseline="middle"
-                fill="rgba(255,255,255,0.25)" fontSize="9">{max >= 1000 ? `${max / 1000}k` : max}</text>
+                fill="hsl(var(--muted-foreground))" fontSize="9">{max >= 1000 ? `${max / 1000}k` : max}</text>
             </>
           );
         })()}

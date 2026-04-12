@@ -3,11 +3,11 @@ import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 import { gensets } from '@/data/gensets';
 
 const chartTooltipStyle = {
-  backgroundColor: '#1E2435',
-  border: '1px solid rgba(255,255,255,0.1)',
+  backgroundColor: 'hsl(var(--card))',
+  border: '1px solid hsl(var(--border))',
   borderRadius: 12,
   fontSize: 12,
-  color: 'white',
+  color: 'hsl(var(--foreground))',
 };
 
 // Fuel consumption comparison across fleet — hourly for today
@@ -49,35 +49,35 @@ export const FleetFuelConsumptionChart = () => (
     </div>
     <div className="flex items-center gap-4 mb-3">
       <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-        <span className="w-3 h-1.5 rounded-full bg-teal inline-block" /> GEN-101
+        <span className="w-3 h-1.5 rounded-full bg-primary inline-block" /> GEN-101
       </span>
       <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-        <span className="w-3 h-1.5 rounded-full inline-block" style={{ background: '#378ADD' }} /> GEN-412
+        <span className="w-3 h-1.5 rounded-full inline-block bg-info" /> GEN-412
       </span>
       <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-        <span className="w-3 h-1.5 rounded-full inline-block" style={{ background: '#F5A623', opacity: 0.5 }} /> Fleet total
+        <span className="w-3 h-1.5 rounded-full inline-block bg-warning" style={{ opacity: 0.5 }} /> Fleet total
       </span>
     </div>
     <ResponsiveContainer width="100%" height={220}>
       <ComposedChart data={fleetConsumptionData}>
         <defs>
           <linearGradient id="fuelGrad101" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#00C896" stopOpacity={0.3} />
-            <stop offset="100%" stopColor="#00C896" stopOpacity={0} />
+            <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.3} />
+            <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0} />
           </linearGradient>
           <linearGradient id="fuelGrad412" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#378ADD" stopOpacity={0.3} />
-            <stop offset="100%" stopColor="#378ADD" stopOpacity={0} />
+            <stop offset="0%" stopColor="hsl(var(--info))" stopOpacity={0.3} />
+            <stop offset="100%" stopColor="hsl(var(--info))" stopOpacity={0} />
           </linearGradient>
         </defs>
-        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-        <XAxis dataKey="hour" tick={{ fill: 'rgba(255,255,255,0.35)', fontSize: 10 }} axisLine={false} tickLine={false} interval={3} />
-        <YAxis tick={{ fill: 'rgba(255,255,255,0.35)', fontSize: 10 }} axisLine={false} tickLine={false} width={30}
-          label={{ value: 'L/hr', angle: -90, position: 'insideLeft', fill: 'rgba(255,255,255,0.25)', fontSize: 10 }} />
+        <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+        <XAxis dataKey="hour" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }} axisLine={false} tickLine={false} interval={3} />
+        <YAxis tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }} axisLine={false} tickLine={false} width={30}
+          label={{ value: 'L/hr', angle: -90, position: 'insideLeft', fill: 'hsl(var(--muted-foreground))', fontSize: 10 }} />
         <Tooltip contentStyle={chartTooltipStyle} />
-        <Area type="monotone" dataKey="GEN-101" stackId="1" stroke="#00C896" strokeWidth={1.5} fill="url(#fuelGrad101)" animationDuration={1000} />
-        <Area type="monotone" dataKey="GEN-412" stackId="1" stroke="#378ADD" strokeWidth={1.5} fill="url(#fuelGrad412)" animationDuration={1000} />
-        <Line type="monotone" dataKey="total" stroke="#F5A623" strokeWidth={1.5} strokeDasharray="4 3" dot={false} animationDuration={1000} />
+        <Area type="monotone" dataKey="GEN-101" stackId="1" stroke="hsl(var(--primary))" strokeWidth={1.5} fill="url(#fuelGrad101)" animationDuration={1000} />
+        <Area type="monotone" dataKey="GEN-412" stackId="1" stroke="hsl(var(--info))" strokeWidth={1.5} fill="url(#fuelGrad412)" animationDuration={1000} />
+        <Line type="monotone" dataKey="total" stroke="hsl(var(--warning))" strokeWidth={1.5} strokeDasharray="4 3" dot={false} animationDuration={1000} />
       </ComposedChart>
     </ResponsiveContainer>
   </div>
@@ -97,20 +97,20 @@ export const WeeklyFuelSummaryChart = () => (
     </div>
     <div className="flex items-center gap-4 mb-3">
       <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-        <span className="w-3 h-1.5 rounded-full inline-block" style={{ background: '#EF4444', opacity: 0.7 }} /> Consumed
+        <span className="w-3 h-1.5 rounded-full inline-block bg-destructive" style={{ opacity: 0.7 }} /> Consumed
       </span>
       <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-        <span className="w-3 h-1.5 rounded-full inline-block bg-teal" /> Refilled
+        <span className="w-3 h-1.5 rounded-full inline-block bg-primary" /> Refilled
       </span>
     </div>
     <ResponsiveContainer width="100%" height={220}>
       <BarChart data={weeklyFuelData} barGap={2}>
-        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
-        <XAxis dataKey="day" tick={{ fill: 'rgba(255,255,255,0.35)', fontSize: 10 }} axisLine={false} tickLine={false} />
-        <YAxis tick={{ fill: 'rgba(255,255,255,0.35)', fontSize: 10 }} axisLine={false} tickLine={false} width={40} />
+        <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
+        <XAxis dataKey="day" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }} axisLine={false} tickLine={false} />
+        <YAxis tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }} axisLine={false} tickLine={false} width={40} />
         <Tooltip contentStyle={chartTooltipStyle} />
-        <Bar dataKey="consumed" name="Consumed (L)" fill="#EF4444" opacity={0.6} radius={[4, 4, 0, 0]} animationDuration={1000} />
-        <Bar dataKey="refilled" name="Refilled (L)" fill="#00C896" opacity={0.7} radius={[4, 4, 0, 0]} animationDuration={1000} />
+        <Bar dataKey="consumed" name="Consumed (L)" fill="hsl(var(--destructive))" opacity={0.6} radius={[4, 4, 0, 0]} animationDuration={1000} />
+        <Bar dataKey="refilled" name="Refilled (L)" fill="hsl(var(--primary))" opacity={0.7} radius={[4, 4, 0, 0]} animationDuration={1000} />
       </BarChart>
     </ResponsiveContainer>
 
@@ -118,15 +118,15 @@ export const WeeklyFuelSummaryChart = () => (
     <div className="grid grid-cols-3 gap-2 mt-4">
       <div className="card-inner p-3 text-center">
         <div className="text-[9px] text-muted-foreground">Total consumed</div>
-        <div className="text-[14px] font-medium" style={{ color: '#EF4444' }}>{totalWeekConsumed.toLocaleString()} L</div>
+        <div className="text-[14px] font-medium text-destructive">{totalWeekConsumed.toLocaleString()} L</div>
       </div>
       <div className="card-inner p-3 text-center">
         <div className="text-[9px] text-muted-foreground">Total refilled</div>
-        <div className="text-[14px] font-medium text-teal">{totalWeekRefilled.toLocaleString()} L</div>
+        <div className="text-[14px] font-medium text-primary">{totalWeekRefilled.toLocaleString()} L</div>
       </div>
       <div className="card-inner p-3 text-center">
         <div className="text-[9px] text-muted-foreground">Net fuel balance</div>
-        <div className="text-[14px] font-medium" style={{ color: totalWeekRefilled - totalWeekConsumed >= 0 ? '#00C896' : '#EF4444' }}>
+        <div className="text-[14px] font-medium" style={{ color: totalWeekRefilled - totalWeekConsumed >= 0 ? 'hsl(var(--primary))' : 'hsl(var(--destructive))' }}>
           {totalWeekRefilled - totalWeekConsumed >= 0 ? '+' : ''}{(totalWeekRefilled - totalWeekConsumed).toLocaleString()} L
         </div>
       </div>

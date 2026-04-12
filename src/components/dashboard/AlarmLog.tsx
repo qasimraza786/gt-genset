@@ -2,9 +2,9 @@ import { alarms } from '@/data/gensets';
 import StatusBadge from './StatusBadge';
 
 const statusBarColor: Record<string, string> = {
-  Active: '#F5A623',
-  Cleared: '#00C896',
-  Info: '#378ADD',
+  Active: 'hsl(var(--warning))',
+  Cleared: 'hsl(var(--primary))',
+  Info: 'hsl(var(--info))',
 };
 
 const AlarmLog = () => {
@@ -17,7 +17,7 @@ const AlarmLog = () => {
           <div className="text-[11px] text-muted-foreground">Last 24 hours · All units</div>
         </div>
         {activeCount > 0 && (
-          <span className="px-2 py-0.5 rounded-full text-[11px] font-medium" style={{ background: 'rgba(245,166,35,0.15)', color: '#F5A623' }}>
+          <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-warning/15 text-warning">
             {activeCount} active
           </span>
         )}
@@ -37,7 +37,7 @@ const AlarmLog = () => {
           </div>
         ))}
       </div>
-      <button className="text-teal text-[12px] mt-4 hover:underline">View full alarm history →</button>
+      <button className="text-primary text-[12px] mt-4 hover:underline">View full alarm history →</button>
     </div>
   );
 };

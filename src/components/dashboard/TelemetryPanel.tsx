@@ -32,7 +32,7 @@ const TelemetryPanel = ({ units, activeId, onSelectUnit }: TelemetryPanelProps) 
         {units.map(u => (
           <button key={u.id} onClick={() => onSelectUnit(u.id)}
             className={`px-4 py-2.5 text-[13px] font-medium transition-colors border-b-2 -mb-px
-              ${u.id === activeId ? 'text-teal border-teal' : 'text-muted-foreground border-transparent hover:text-foreground'}`}>
+              ${u.id === activeId ? 'text-primary border-primary' : 'text-muted-foreground border-transparent hover:text-foreground'}`}>
             {u.id}
           </button>
         ))}
@@ -43,10 +43,10 @@ const TelemetryPanel = ({ units, activeId, onSelectUnit }: TelemetryPanelProps) 
         <ArcGauge value={isOff ? 0 : unit.rpm} min={0} max={2000} label="Engine speed" unit="rpm"
           subtitle="Nominal: 1,500 rpm" ticks={[0, 500, 1000, 1500, 2000]} />
         <ArcGauge value={isOff ? 0 : unit.frequency} min={48} max={52} label="Frequency" unit="Hz"
-          subtitle="Target: 50.0 Hz" color={unit.frequency > 51.5 || unit.frequency < 48.5 ? '#F5A623' : '#00C896'}
+          subtitle="Target: 50.0 Hz" color={unit.frequency > 51.5 || unit.frequency < 48.5 ? 'hsl(var(--warning))' : 'hsl(var(--primary))'}
           ticks={[48, 49, 50, 51, 52]} greenZone={[49.5, 50.5]} />
         <ArcGauge value={isOff ? 0 : unit.voltage} min={380} max={450} label="Generator voltage" unit="V L-L"
-          subtitle="±5% spec = 393–437 V" color="#378ADD"
+          subtitle="±5% spec = 393–437 V" color="hsl(var(--info))"
           ticks={[380, 400, 415, 430, 450]} />
       </div>
 
@@ -59,7 +59,7 @@ const TelemetryPanel = ({ units, activeId, onSelectUnit }: TelemetryPanelProps) 
         <TelemetryTile label="Battery Voltage" value={`${unit.batteryVoltage} V`}
           badge="Normal" barValue={unit.batteryVoltage} barMax={30} annotation="Expected: 24–30 V" />
         <TelemetryTile label="Power Factor" value={isOff ? '—' : String(unit.powerFactor)}
-          badge="Lagging" annotation="Ideal: 0.95–1.00" annotationColor="#378ADD" />
+          badge="Lagging" annotation="Ideal: 0.95–1.00" annotationColor="hsl(var(--info))" />
         <TelemetryTile label="Exhaust Temperature" value={isOff && unit.exhaustTemp === 0 ? '— °C' : `${unit.exhaustTemp} °C`}
           badge="Normal" barValue={unit.exhaustTemp} barMax={600} warningZone={500} annotation="Warning >500 °C" />
         <TelemetryTile label="Run Hours" value={`${unit.runHours.toLocaleString()} hrs`}
@@ -67,7 +67,7 @@ const TelemetryPanel = ({ units, activeId, onSelectUnit }: TelemetryPanelProps) 
           barValue={unit.serviceIntervalHrs - unit.hoursToService} barMax={unit.serviceIntervalHrs}
           warningZone={unit.serviceIntervalHrs - 100}
           annotation={unit.hoursToService > 0 ? `${unit.hoursToService} hrs to service interval` : 'Overdue for service'}
-          annotationColor={unit.hoursToService <= 100 ? '#F5A623' : undefined} />
+          annotationColor={unit.hoursToService <= 100 ? 'hsl(var(--warning))' : undefined} />
       </div>
     </div>
   );
