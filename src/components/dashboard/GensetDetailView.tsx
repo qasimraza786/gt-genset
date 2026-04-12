@@ -161,9 +161,9 @@ const GensetDetailView = ({ unit, onBack }: GensetDetailViewProps) => {
               <button key={m} onClick={() => toggleMetric(m)}
                 className={`px-3 py-1 rounded-full text-[11px] font-medium transition-all border`}
                 style={{
-                  borderColor: selectedMetrics.includes(m) ? metricConfig[m].color : 'rgba(255,255,255,0.1)',
+                  borderColor: selectedMetrics.includes(m) ? metricConfig[m].color : 'hsl(var(--border))',
                   background: selectedMetrics.includes(m) ? `${metricConfig[m].color}15` : 'transparent',
-                  color: selectedMetrics.includes(m) ? metricConfig[m].color : 'rgba(255,255,255,0.4)',
+                  color: selectedMetrics.includes(m) ? metricConfig[m].color : 'hsl(var(--muted-foreground))',
                 }}>
                 {metricConfig[m].label}
               </button>
@@ -185,21 +185,21 @@ const GensetDetailView = ({ unit, onBack }: GensetDetailViewProps) => {
               ))}
             </LineChart>
           ) : (
-            <AreaChart data={historicalData}>
-              <defs>
-                <linearGradient id={`grad-${trendTab}`} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor={metricConfig[trendTab].color} stopOpacity={0.25} />
-                  <stop offset="100%" stopColor={metricConfig[trendTab].color} stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-              <XAxis dataKey="timestamp" tick={{ fill: 'rgba(255,255,255,0.35)', fontSize: 9 }} axisLine={false} tickLine={false} interval={5} />
-              <YAxis domain={metricConfig[trendTab].domain} tick={{ fill: 'rgba(255,255,255,0.35)', fontSize: 10 }} axisLine={false} tickLine={false} width={40} />
-              <Tooltip contentStyle={chartTooltipStyle} />
-              {trendTab === 'frequency' && <ReferenceLine y={50} stroke="rgba(0,200,150,0.3)" strokeDasharray="5 5" label={{ value: '50 Hz target', fill: 'rgba(255,255,255,0.3)', fontSize: 10, position: 'right' }} />}
-              <Area type="monotone" dataKey={trendTab} stroke={metricConfig[trendTab].color}
-                strokeWidth={2} fill={`url(#grad-${trendTab})`} animationDuration={1000} />
-            </AreaChart>
+          <AreaChart data={historicalData}>
+            <defs>
+              <linearGradient id={`grad-${trendTab}`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor={metricConfig[trendTab].color} stopOpacity={0.25} />
+                <stop offset="100%" stopColor={metricConfig[trendTab].color} stopOpacity={0} />
+              </linearGradient>
+            </defs>
+            <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+            <XAxis dataKey="timestamp" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 9 }} axisLine={false} tickLine={false} interval={5} />
+            <YAxis domain={metricConfig[trendTab].domain} tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }} axisLine={false} tickLine={false} width={40} />
+            <Tooltip contentStyle={chartTooltipStyle} />
+            {trendTab === 'frequency' && <ReferenceLine y={50} stroke="hsl(var(--primary) / 0.3)" strokeDasharray="5 5" label={{ value: '50 Hz target', fill: 'hsl(var(--muted-foreground))', fontSize: 10, position: 'right' }} />}
+            <Area type="monotone" dataKey={trendTab} stroke={metricConfig[trendTab].color}
+              strokeWidth={2} fill={`url(#grad-${trendTab})`} animationDuration={1000} />
+          </AreaChart>
           )}
         </ResponsiveContainer>
       </div>
@@ -210,12 +210,12 @@ const GensetDetailView = ({ unit, onBack }: GensetDetailViewProps) => {
         <div className="card-surface p-5">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
-              <Wrench size={16} className="text-amber" />
+              <Wrench size={16} className="text-warning" />
               <div className="text-[15px] font-medium text-foreground">Maintenance log</div>
             </div>
             <div className="flex items-center gap-3">
               {pendingCount > 0 && (
-                <span className="px-2 py-0.5 rounded-full text-[11px] font-medium" style={{ background: 'rgba(245,166,35,0.15)', color: '#F5A623' }}>
+                <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-warning/15 text-warning">
                   {pendingCount} pending
                 </span>
               )}
@@ -241,7 +241,7 @@ const GensetDetailView = ({ unit, onBack }: GensetDetailViewProps) => {
           </div>
 
           {/* Records list */}
-          <div className="max-h-[380px] overflow-y-auto pr-1" style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(255,255,255,0.1) transparent' }}>
+          <div className="max-h-[380px] overflow-y-auto pr-1" style={{ scrollbarWidth: 'thin', scrollbarColor: 'hsl(var(--border)) transparent' }}>
             {maintenanceRecords.length > 0 ? maintenanceRecords.map(r => (
               <MaintenanceRow key={r.id} record={r} />
             )) : (
@@ -254,7 +254,7 @@ const GensetDetailView = ({ unit, onBack }: GensetDetailViewProps) => {
         <div className="card-surface p-5">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
-              <Fuel size={16} className="text-teal" />
+              <Fuel size={16} className="text-primary" />
               <div className="text-[15px] font-medium text-foreground">Fuel consumption analytics</div>
             </div>
             <div className="text-[11px] text-muted-foreground">This week</div>
