@@ -22,9 +22,9 @@ const Topbar = () => {
       </div>
 
       <div className="flex items-center gap-4">
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-full text-[12px] text-teal"
-          style={{ background: 'rgba(0,200,150,0.1)' }}>
-          <span className="w-2 h-2 rounded-full bg-teal animate-pulse-dot inline-block" />
+        <div className="flex items-center gap-2 px-3 py-1.5 rounded-full text-[12px] text-primary"
+          style={{ background: 'hsl(var(--primary) / 0.12)' }}>
+          <span className="w-2 h-2 rounded-full bg-primary animate-pulse-dot inline-block" />
           Live · 2 min ago
         </div>
 
@@ -32,8 +32,7 @@ const Topbar = () => {
           <button onClick={() => setShowNotif(!showNotif)} className="relative p-2 text-muted-foreground hover:text-foreground transition-colors">
             <Bell size={18} />
             {activeAlarms.length > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-amber text-[10px] font-medium flex items-center justify-center"
-                style={{ color: '#0F1117' }}>
+              <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-amber text-[10px] font-medium flex items-center justify-center text-amber-foreground">
                 {activeAlarms.length}
               </span>
             )}
@@ -50,7 +49,7 @@ const Topbar = () => {
                   </div>
                 </div>
               ))}
-              <button className="text-teal text-[12px] mt-3 hover:underline">View all alarms</button>
+              <button className="text-primary text-[12px] mt-3 hover:underline">View all alarms</button>
             </div>
           )}
         </div>
