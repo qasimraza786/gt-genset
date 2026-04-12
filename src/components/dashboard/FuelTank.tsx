@@ -2,7 +2,7 @@ import { GensetUnit } from '@/data/gensets';
 
 const FuelTank = ({ unit }: { unit: GensetUnit }) => {
   const pct = unit.fuelPct;
-  const fillColor = pct > 50 ? '#00C896' : pct > 25 ? '#F5A623' : '#EF4444';
+  const fillColor = pct > 50 ? 'hsl(var(--primary))' : pct > 25 ? 'hsl(var(--warning))' : 'hsl(var(--destructive))';
   const estRuntime = unit.consumptionRate > 0 ? (unit.fuelLitres / unit.consumptionRate).toFixed(1) : '—';
 
   const tankH = 180, tankW = 70, capW = 30, capH = 16, r = 12;
@@ -16,10 +16,10 @@ const FuelTank = ({ unit }: { unit: GensetUnit }) => {
         <svg width={tankW + 40} height={tankH + capH + 20} viewBox={`0 0 ${tankW + 40} ${tankH + capH + 20}`}>
           {/* Cap */}
           <rect x={(tankW + 40 - capW) / 2} y={4} width={capW} height={capH} rx={4}
-            fill="none" stroke="rgba(255,255,255,0.18)" strokeWidth="1.5" />
+            fill="none" stroke="hsl(var(--border))" strokeWidth="1.5" />
           {/* Tank body */}
           <rect x={20} y={capH + 8} width={tankW} height={tankH} rx={r}
-            fill="none" stroke="rgba(255,255,255,0.18)" strokeWidth="1.5" />
+            fill="none" stroke="hsl(var(--border))" strokeWidth="1.5" />
           {/* Fill */}
           <clipPath id="tankClip">
             <rect x={21} y={capH + 9} width={tankW - 2} height={tankH - 2} rx={r - 1} />
@@ -33,8 +33,8 @@ const FuelTank = ({ unit }: { unit: GensetUnit }) => {
             return (
               <g key={level}>
                 <line x1={22} y1={ly} x2={tankW + 18} y2={ly}
-                  stroke="rgba(255,255,255,0.15)" strokeWidth="0.5" strokeDasharray="3 3" />
-                <text x={tankW + 28} y={ly + 3} fill="rgba(255,255,255,0.3)" fontSize="9">{level}%</text>
+                  stroke="hsl(var(--border))" strokeWidth="0.5" strokeDasharray="3 3" />
+                <text x={tankW + 28} y={ly + 3} fill="hsl(var(--muted-foreground))" fontSize="9">{level}%</text>
               </g>
             );
           })}
@@ -50,9 +50,9 @@ const FuelTank = ({ unit }: { unit: GensetUnit }) => {
           <div className="text-[10px] text-muted-foreground">Consumption</div>
           <div className="text-[12px] font-medium text-foreground">{unit.consumptionRate} L/hr</div>
         </div>
-        <div className="card-inner p-2.5 text-center" style={{ background: unit.consumptionRate > 0 ? 'rgba(245,166,35,0.1)' : undefined }}>
+        <div className="card-inner p-2.5 text-center" style={{ background: unit.consumptionRate > 0 ? 'hsl(var(--warning) / 0.1)' : undefined }}>
           <div className="text-[10px] text-muted-foreground">Est. runtime</div>
-          <div className="text-[12px] font-medium" style={{ color: unit.consumptionRate > 0 ? '#F5A623' : undefined }}>~{estRuntime} hrs</div>
+          <div className="text-[12px] font-medium" style={{ color: unit.consumptionRate > 0 ? 'hsl(var(--warning))' : undefined }}>~{estRuntime} hrs</div>
         </div>
         <div className="card-inner p-2.5 text-center">
           <div className="text-[10px] text-muted-foreground">Refuel at</div>
