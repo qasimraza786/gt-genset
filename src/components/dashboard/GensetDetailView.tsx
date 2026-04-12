@@ -35,9 +35,9 @@ const typeColors: Record<string, string> = {
 };
 
 const statusIcons: Record<string, React.ReactNode> = {
-  Completed: <CheckCircle2 size={14} className="text-teal" />,
-  Pending: <AlertTriangle size={14} className="text-amber" />,
-  'In progress': <Loader2 size={14} className="text-blue-info animate-spin" />,
+  Completed: <CheckCircle2 size={14} className="text-primary" />,
+  Pending: <AlertTriangle size={14} className="text-warning" />,
+  'In progress': <Loader2 size={14} className="text-info animate-spin" />,
 };
 
 const MaintenanceRow = ({ record }: { record: MaintenanceRecord }) => {
@@ -68,7 +68,7 @@ const MaintenanceRow = ({ record }: { record: MaintenanceRecord }) => {
               <div className="label-upper mb-1">Parts used</div>
               <div className="flex flex-wrap gap-1.5">
                 {record.parts.map((p, i) => (
-                  <span key={i} className="px-2 py-0.5 rounded-full text-[10px] text-foreground" style={{ background: 'rgba(255,255,255,0.06)' }}>{p}</span>
+                  <span key={i} className="px-2 py-0.5 rounded-full text-[10px] text-foreground bg-muted">{p}</span>
                 ))}
               </div>
             </div>
@@ -140,7 +140,7 @@ const GensetDetailView = ({ unit, onBack }: GensetDetailViewProps) => {
         <div className="flex items-center justify-between mb-4">
           <div>
             <div className="text-[15px] font-medium text-foreground flex items-center gap-2">
-              <TrendingUp size={16} className="text-teal" /> Historical trends — 7 days
+              <TrendingUp size={16} className="text-primary" /> Historical trends — 7 days
             </div>
             <div className="text-[11px] text-muted-foreground mt-0.5">Select up to 3 parameters to overlay</div>
           </div>
@@ -148,8 +148,7 @@ const GensetDetailView = ({ unit, onBack }: GensetDetailViewProps) => {
             {(['multi', 'rpm', 'voltage', 'frequency'] as const).map(t => (
               <button key={t} onClick={() => setTrendTab(t)}
                 className={`px-3 py-1.5 rounded-lg text-[11px] font-medium transition-colors
-                  ${t === trendTab ? 'text-teal' : 'text-muted-foreground hover:text-foreground'}`}
-                style={t === trendTab ? { background: 'rgba(0,200,150,0.1)' } : {}}>
+                  ${t === trendTab ? 'text-primary bg-primary/10' : 'text-muted-foreground hover:text-foreground'}`}>
                 {t === 'multi' ? 'Multi-param' : metricConfig[t]?.label.split(' ')[0]}
               </button>
             ))}
@@ -175,9 +174,9 @@ const GensetDetailView = ({ unit, onBack }: GensetDetailViewProps) => {
         <ResponsiveContainer width="100%" height={280}>
           {trendTab === 'multi' ? (
             <LineChart data={historicalData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-              <XAxis dataKey="timestamp" tick={{ fill: 'rgba(255,255,255,0.35)', fontSize: 9 }} axisLine={false} tickLine={false} interval={5} />
-              <YAxis tick={{ fill: 'rgba(255,255,255,0.35)', fontSize: 10 }} axisLine={false} tickLine={false} width={40} />
+            <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+            <XAxis dataKey="timestamp" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 9 }} axisLine={false} tickLine={false} interval={5} />
+            <YAxis tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }} axisLine={false} tickLine={false} width={40} />
               <Tooltip contentStyle={chartTooltipStyle} />
               <Legend wrapperStyle={{ fontSize: 11 }} />
               {selectedMetrics.map(m => (
