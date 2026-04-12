@@ -113,7 +113,7 @@ const GensetDetailView = ({ unit, onBack }: GensetDetailViewProps) => {
         </button>
         <div className="flex-1">
           <div className="flex items-center gap-3">
-            <span className="text-[18px] font-medium" style={{ color: '#7C6DED' }}>{unit.id}</span>
+            <span className="text-[18px] font-medium text-purple">{unit.id}</span>
             <StatusBadge status={unit.status} pulse={unit.status === 'Running'} />
           </div>
           <div className="text-[12px] text-muted-foreground">{unit.site} · {unit.controller} · {unit.engine}</div>
@@ -234,7 +234,7 @@ const GensetDetailView = ({ unit, onBack }: GensetDetailViewProps) => {
             </div>
             <div className="card-inner p-3 text-center">
               <div className="text-[10px] text-muted-foreground">Hrs to service</div>
-              <div className="text-[16px] font-medium" style={{ color: unit.hoursToService <= 0 ? '#EF4444' : unit.hoursToService <= 100 ? '#F5A623' : '#00C896' }}>
+            <div className="text-[16px] font-medium" style={{ color: unit.hoursToService <= 0 ? 'hsl(var(--destructive))' : unit.hoursToService <= 100 ? 'hsl(var(--warning))' : 'hsl(var(--primary))' }}>
                 {unit.hoursToService <= 0 ? 'Overdue' : unit.hoursToService}
               </div>
             </div>
@@ -263,10 +263,10 @@ const GensetDetailView = ({ unit, onBack }: GensetDetailViewProps) => {
           {/* KPI tiles */}
           <div className="grid grid-cols-4 gap-2 mb-4">
             {[
-              { label: 'Total consumed', value: `${totalConsumed} L`, color: '#00C896' },
-              { label: 'Avg rate', value: `${avgConsumption} L/hr`, color: '#378ADD' },
-              { label: 'Runtime', value: `${totalRuntime.toFixed(0)} hrs`, color: '#F5A623' },
-              { label: 'Current level', value: `${unit.fuelPct}%`, color: unit.fuelPct > 50 ? '#00C896' : unit.fuelPct > 25 ? '#F5A623' : '#EF4444' },
+              { label: 'Total consumed', value: `${totalConsumed} L`, color: 'hsl(var(--primary))' },
+              { label: 'Avg rate', value: `${avgConsumption} L/hr`, color: 'hsl(var(--info))' },
+              { label: 'Runtime', value: `${totalRuntime.toFixed(0)} hrs`, color: 'hsl(var(--warning))' },
+              { label: 'Current level', value: `${unit.fuelPct}%`, color: unit.fuelPct > 50 ? 'hsl(var(--primary))' : unit.fuelPct > 25 ? 'hsl(var(--warning))' : 'hsl(var(--destructive))' },
             ].map(k => (
               <div key={k.label} className="card-inner p-2.5 text-center">
                 <div className="text-[9px] text-muted-foreground">{k.label}</div>
@@ -279,14 +279,14 @@ const GensetDetailView = ({ unit, onBack }: GensetDetailViewProps) => {
           <div className="mb-4">
             <div className="label-upper mb-2">Daily consumption & refills</div>
             <ResponsiveContainer width="100%" height={180}>
-              <ComposedChart data={fuelRecords}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
-                <XAxis dataKey="date" tick={{ fill: 'rgba(255,255,255,0.35)', fontSize: 10 }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fill: 'rgba(255,255,255,0.35)', fontSize: 10 }} axisLine={false} tickLine={false} width={35} />
-                <Tooltip contentStyle={chartTooltipStyle} />
-                <Bar dataKey="consumed" name="Consumed (L)" fill="#EF4444" opacity={0.6} radius={[4, 4, 0, 0]} />
-                <Bar dataKey="refilled" name="Refilled (L)" fill="#00C896" opacity={0.6} radius={[4, 4, 0, 0]} />
-              </ComposedChart>
+            <ComposedChart data={fuelRecords}>
+              <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
+              <XAxis dataKey="date" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }} axisLine={false} tickLine={false} width={35} />
+              <Tooltip contentStyle={chartTooltipStyle} />
+              <Bar dataKey="consumed" name="Consumed (L)" fill="hsl(var(--destructive))" opacity={0.6} radius={[4, 4, 0, 0]} />
+              <Bar dataKey="refilled" name="Refilled (L)" fill="hsl(var(--primary))" opacity={0.6} radius={[4, 4, 0, 0]} />
+            </ComposedChart>
             </ResponsiveContainer>
           </div>
 
@@ -297,16 +297,16 @@ const GensetDetailView = ({ unit, onBack }: GensetDetailViewProps) => {
               <AreaChart data={fuelRecords}>
                 <defs>
                   <linearGradient id="fuelLevelGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#00C896" stopOpacity={0.3} />
-                    <stop offset="100%" stopColor="#00C896" stopOpacity={0} />
+                    <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.3} />
+                    <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-                <XAxis dataKey="date" tick={{ fill: 'rgba(255,255,255,0.35)', fontSize: 10 }} axisLine={false} tickLine={false} />
-                <YAxis domain={[0, 100]} tick={{ fill: 'rgba(255,255,255,0.35)', fontSize: 10 }} axisLine={false} tickLine={false} width={30} />
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                <XAxis dataKey="date" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }} axisLine={false} tickLine={false} />
+                <YAxis domain={[0, 100]} tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }} axisLine={false} tickLine={false} width={30} />
                 <Tooltip contentStyle={chartTooltipStyle} />
-                <ReferenceLine y={25} stroke="#EF4444" strokeDasharray="4 4" label={{ value: 'Refuel threshold', fill: '#EF4444', fontSize: 9, position: 'right' }} />
-                <Area type="monotone" dataKey="level" name="Level (%)" stroke="#00C896" strokeWidth={2} fill="url(#fuelLevelGrad)" animationDuration={1000} />
+                <ReferenceLine y={25} stroke="hsl(var(--destructive))" strokeDasharray="4 4" label={{ value: 'Refuel threshold', fill: 'hsl(var(--destructive))', fontSize: 9, position: 'right' }} />
+                <Area type="monotone" dataKey="level" name="Level (%)" stroke="hsl(var(--primary))" strokeWidth={2} fill="url(#fuelLevelGrad)" animationDuration={1000} />
               </AreaChart>
             </ResponsiveContainer>
           </div>
