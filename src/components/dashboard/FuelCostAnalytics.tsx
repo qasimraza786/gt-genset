@@ -49,19 +49,19 @@ const lastMonthActual = monthlyBudgetData[monthlyBudgetData.length - 1].actual;
 const overBudgetMonths = monthlyBudgetData.filter(m => m.actual > m.budget).length;
 
 const chartTooltipStyle = {
-  backgroundColor: '#1E2435',
-  border: '1px solid rgba(255,255,255,0.1)',
+  backgroundColor: 'hsl(var(--card))',
+  border: '1px solid hsl(var(--border))',
   borderRadius: 12,
   fontSize: 12,
-  color: 'white',
+  color: 'hsl(var(--foreground))',
 };
 
 const FuelCostAnalytics = () => (
   <div className="space-y-4 animate-fade-up" style={{ animationDelay: '350ms' }}>
     {/* Header */}
     <div className="flex items-center gap-3">
-      <div className="w-9 h-9 rounded-lg flex items-center justify-center" style={{ background: 'rgba(245,166,35,0.12)' }}>
-        <DollarSign size={18} className="text-amber" />
+      <div className="w-9 h-9 rounded-lg flex items-center justify-center bg-warning/15">
+        <DollarSign size={18} className="text-warning" />
       </div>
       <div>
         <div className="text-[15px] font-medium text-foreground">Fuel cost analytics</div>
@@ -75,38 +75,38 @@ const FuelCostAnalytics = () => (
         {
           label: 'MTD spend', value: `$${currentMonthSpend.toLocaleString()}`,
           sub: `of $${currentMonthBudget.toLocaleString()} budget`,
-          color: currentMonthSpend > currentMonthBudget * (daysPassed / daysInMonth) * 1.1 ? '#F5A623' : '#00C896',
+          color: currentMonthSpend > currentMonthBudget * (daysPassed / daysInMonth) * 1.1 ? 'hsl(var(--warning))' : 'hsl(var(--primary))',
           icon: DollarSign,
           progress: (currentMonthSpend / currentMonthBudget) * 100,
         },
         {
           label: 'Projected month', value: `$${projectedMonthly.toLocaleString()}`,
           sub: projectedVariance > 0 ? `${projectedVariancePct}% over budget` : `${Math.abs(Number(projectedVariancePct))}% under`,
-          color: projectedVariance > 0 ? '#EF4444' : '#00C896',
+          color: projectedVariance > 0 ? 'hsl(var(--destructive))' : 'hsl(var(--primary))',
           icon: Target,
         },
         {
           label: 'Avg daily cost', value: `$${avgDailyCost.toLocaleString()}`,
           sub: `${daysPassed} days tracked`,
-          color: '#378ADD',
+          color: 'hsl(var(--purple))',
           icon: BarChart3,
         },
         {
           label: 'Cost per kWh', value: `$${currentCostPerKwh.toFixed(3)}`,
           sub: costTrend > 0 ? `↑ $${costTrend.toFixed(3)} vs last week` : `↓ $${Math.abs(costTrend).toFixed(3)} vs last week`,
-          color: costTrend > 0 ? '#F5A623' : '#00C896',
+          color: costTrend > 0 ? 'hsl(var(--warning))' : 'hsl(var(--primary))',
           icon: costTrend > 0 ? TrendingUp : TrendingDown,
         },
         {
           label: 'Fuel rate', value: `${FUEL_PRICE_USD}/L`,
           sub: 'Current procurement rate',
-          color: '#7C6DED',
+          color: 'hsl(var(--purple))',
           icon: Fuel,
         },
         {
           label: 'Budget overruns', value: `${overBudgetMonths} of 6`,
           sub: overBudgetMonths >= 3 ? 'Review required' : 'Acceptable range',
-          color: overBudgetMonths >= 3 ? '#EF4444' : '#00C896',
+          color: overBudgetMonths >= 3 ? 'hsl(var(--destructive))' : 'hsl(var(--primary))',
           icon: AlertTriangle,
         },
       ].map((c, i) => (
@@ -119,7 +119,7 @@ const FuelCostAnalytics = () => (
           </div>
           <div className="text-[18px] font-medium" style={{ color: c.color }}>{c.value}</div>
           {c.progress !== undefined && (
-            <div className="w-full h-1.5 rounded-full mt-1.5 mb-1" style={{ background: 'rgba(255,255,255,0.06)' }}>
+            <div className="w-full h-1.5 rounded-full mt-1.5 mb-1 bg-muted">
               <div className="h-full rounded-full" style={{ width: `${Math.min(c.progress, 100)}%`, background: c.color, transition: 'width 1s' }} />
             </div>
           )}
@@ -140,22 +140,22 @@ const FuelCostAnalytics = () => (
         </div>
         <div className="flex items-center gap-3 mb-3">
           <span className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-            <span className="w-3 h-1.5 rounded-full inline-block" style={{ background: '#378ADD' }} /> Budget
+            <span className="w-3 h-1.5 rounded-full inline-block bg-info" /> Budget
           </span>
           <span className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-            <span className="w-3 h-1.5 rounded-full inline-block" style={{ background: '#F5A623' }} /> Actual
+            <span className="w-3 h-1.5 rounded-full inline-block bg-warning" /> Actual
           </span>
         </div>
         <ResponsiveContainer width="100%" height={200}>
           <BarChart data={monthlyBudgetData} barGap={2}>
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
-            <XAxis dataKey="month" tick={{ fill: 'rgba(255,255,255,0.35)', fontSize: 10 }} axisLine={false} tickLine={false} />
-            <YAxis tick={{ fill: 'rgba(255,255,255,0.35)', fontSize: 9 }} axisLine={false} tickLine={false} width={45}
+            <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
+            <XAxis dataKey="month" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }} axisLine={false} tickLine={false} />
+            <YAxis tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 9 }} axisLine={false} tickLine={false} width={45}
               tickFormatter={(v: number) => `$${v.toLocaleString()}`} />
             <Tooltip contentStyle={chartTooltipStyle}
               formatter={(value: number) => [`$${value.toLocaleString()}`, '']} />
-            <Bar dataKey="budget" name="Budget" fill="#378ADD" opacity={0.4} radius={[3, 3, 0, 0]} />
-            <Bar dataKey="actual" name="Actual" fill="#F5A623" opacity={0.75} radius={[3, 3, 0, 0]} />
+            <Bar dataKey="budget" name="Budget" fill="hsl(var(--info))" opacity={0.4} radius={[3, 3, 0, 0]} />
+            <Bar dataKey="actual" name="Actual" fill="hsl(var(--warning))" opacity={0.75} radius={[3, 3, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
         {/* Over/under badges */}
@@ -163,8 +163,7 @@ const FuelCostAnalytics = () => (
           {monthlyBudgetData.map(m => {
             const over = m.actual > m.budget;
             return (
-              <span key={m.month} className="px-2 py-0.5 rounded-full text-[9px] font-medium"
-                style={{ background: over ? 'rgba(239,68,68,0.12)' : 'rgba(0,200,150,0.12)', color: over ? '#EF4444' : '#00C896' }}>
+              <span key={m.month} className={`px-2 py-0.5 rounded-full text-[9px] font-medium ${over ? 'bg-destructive/15 text-destructive' : 'bg-primary/15 text-primary'}`}>
                 {m.month}: {over ? '+' : ''}{(((m.actual - m.budget) / m.budget) * 100).toFixed(1)}%
               </span>
             );
