@@ -6,39 +6,39 @@
 
 @layer base {
   :root {
-    --background: 222 20% 7%;
-    --foreground: 210 20% 90%;
-    --card: 220 22% 12%;
-    --card-foreground: 210 20% 90%;
-    --popover: 222 25% 11%;
-    --popover-foreground: 210 20% 90%;
-    --primary: 160 100% 39%;
-    --primary-foreground: 222 20% 7%;
-    --secondary: 220 22% 16%;
-    --secondary-foreground: 210 20% 75%;
-    --muted: 220 15% 20%;
-    --muted-foreground: 215 15% 55%;
-    --accent: 160 100% 39%;
-    --accent-foreground: 222 20% 7%;
+    --background: 210 20% 98%;
+    --foreground: 222 25% 12%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 25% 12%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 25% 12%;
+    --primary: 160 90% 35%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 220 15% 94%;
+    --secondary-foreground: 222 25% 25%;
+    --muted: 220 14% 96%;
+    --muted-foreground: 220 10% 45%;
+    --accent: 160 90% 35%;
+    --accent-foreground: 0 0% 100%;
     --destructive: 0 84% 60%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive-foreground: 0 0% 100%;
     --warning: 36 90% 55%;
-    --warning-foreground: 36 90% 20%;
-    --info: 210 65% 54%;
-    --info-foreground: 210 40% 98%;
-    --purple: 252 60% 67%;
-    --border: 220 15% 18%;
-    --input: 220 15% 18%;
-    --ring: 160 100% 39%;
+    --warning-foreground: 36 90% 15%;
+    --info: 210 80% 50%;
+    --info-foreground: 0 0% 100%;
+    --purple: 252 60% 60%;
+    --border: 220 13% 88%;
+    --input: 220 13% 88%;
+    --ring: 160 90% 35%;
     --radius: 14px;
-    --sidebar-background: 222 27% 7%;
-    --sidebar-foreground: 215 15% 55%;
-    --sidebar-primary: 160 100% 39%;
-    --sidebar-primary-foreground: 222 20% 7%;
-    --sidebar-accent: 160 100% 39%;
-    --sidebar-accent-foreground: 222 20% 7%;
-    --sidebar-border: 220 15% 14%;
-    --sidebar-ring: 160 100% 39%;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 220 10% 40%;
+    --sidebar-primary: 160 90% 35%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 160 90% 35%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 220 13% 90%;
+    --sidebar-ring: 160 90% 35%;
   }
 }
 
@@ -54,39 +54,40 @@
 
 @layer utilities {
   .card-surface {
-    background: #161B27;
-    border: 1px solid rgba(255,255,255,0.07);
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
     border-radius: 14px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
   }
   .card-inner {
-    background: rgba(255,255,255,0.04);
+    background: hsl(var(--muted));
     border-radius: 8px;
   }
   .badge-running {
-    background: rgba(0,200,150,0.15);
-    color: #00C896;
+    background: rgba(0,180,120,0.12);
+    color: #059669;
   }
   .badge-standby {
-    background: rgba(245,166,35,0.15);
-    color: #F5A623;
+    background: rgba(245,166,35,0.12);
+    color: #D97706;
   }
   .badge-fault {
-    background: rgba(239,68,68,0.15);
-    color: #EF4444;
+    background: rgba(239,68,68,0.12);
+    color: #DC2626;
   }
   .badge-info {
-    background: rgba(55,138,221,0.15);
-    color: #378ADD;
+    background: rgba(37,99,235,0.12);
+    color: #2563EB;
   }
   .badge-cleared {
-    background: rgba(0,200,150,0.15);
-    color: #00C896;
+    background: rgba(0,180,120,0.12);
+    color: #059669;
   }
   .label-upper {
     font-size: 11px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: hsl(215 15% 55%);
+    color: hsl(var(--muted-foreground));
   }
 }
 

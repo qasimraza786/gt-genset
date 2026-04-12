@@ -11,11 +11,10 @@ const navItems = [
 ];
 
 const Sidebar = () => (
-  <aside className="fixed left-0 top-0 bottom-0 w-[240px] flex flex-col"
-    style={{ background: '#0D1117', borderRight: '1px solid rgba(255,255,255,0.06)' }}>
+  <aside className="fixed left-0 top-0 bottom-0 w-[240px] flex flex-col bg-card border-r border-border">
     <div className="flex items-center gap-2.5 px-5 py-6">
-      <Zap size={22} className="text-teal" />
-      <span className="text-teal text-[15px] font-medium tracking-wide">Global Tracking</span>
+      <Zap size={22} className="text-primary" />
+      <span className="text-primary text-[15px] font-medium tracking-wide">Global Tracking</span>
     </div>
 
     <nav className="flex-1 mt-2 space-y-0.5 px-3">
@@ -23,9 +22,9 @@ const Sidebar = () => (
         <button key={item.label}
           className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] font-medium transition-colors
             ${item.active
-              ? 'text-teal border-l-[3px] border-teal'
+              ? 'text-primary border-l-[3px] border-primary'
               : 'text-muted-foreground hover:text-foreground border-l-[3px] border-transparent'}`}
-          style={item.active ? { background: 'rgba(0,200,150,0.08)' } : {}}>
+          style={item.active ? { background: 'hsl(var(--primary) / 0.08)' } : {}}>
           <item.icon size={18} />
           {item.label}
         </button>
@@ -34,7 +33,7 @@ const Sidebar = () => (
 
     <div className="px-5 py-5 border-t border-border">
       <div className="flex items-center gap-3">
-        <div className="w-8 h-8 rounded-full bg-teal/20 text-teal flex items-center justify-center text-xs font-medium">AK</div>
+        <div className="w-8 h-8 rounded-full bg-primary/20 text-primary flex items-center justify-center text-xs font-medium">AK</div>
         <div>
           <div className="text-[13px] text-foreground font-medium">Ahmed Khan</div>
           <div className="text-[11px] text-muted-foreground">Fleet Manager</div>
