@@ -12,11 +12,11 @@ interface GensetDetailViewProps {
 }
 
 const chartTooltipStyle = {
-  backgroundColor: '#1E2435',
-  border: '1px solid rgba(255,255,255,0.1)',
+  backgroundColor: 'hsl(var(--card))',
+  border: '1px solid hsl(var(--border))',
   borderRadius: 12,
   fontSize: 12,
-  color: 'white',
+  color: 'hsl(var(--foreground))',
 };
 
 type TrendMetric = 'loadKW' | 'rpm' | 'voltage' | 'coolantTemp' | 'oilPressure' | 'frequency';
