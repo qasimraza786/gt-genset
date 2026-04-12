@@ -37,7 +37,7 @@ const TelemetryTile = ({ label, value, badge, barValue, barMax, warningZone, ann
         </div>
       )}
       {annotation && (
-        <div className="text-[11px] mt-2" style={{ color: annotationColor || 'hsl(215 15% 55%)' }}>{annotation}</div>
+        <div className="text-[11px] mt-2" style={{ color: annotationColor || 'hsl(var(--muted-foreground))' }}>{annotation}</div>
       )}
     </div>
   );
