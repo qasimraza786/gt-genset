@@ -10,6 +10,7 @@ export interface Alarm {
 export interface GensetUnit {
   id: string;
   site: string;
+  address: string;
   controller: string;
   engine: string;
   status: 'Running' | 'Standby' | 'Service';
@@ -32,6 +33,10 @@ export interface GensetUnit {
   exhaustTemp: number;
   powerFactor: number;
   lastSeen: string;
+  lastUpdate: string;
+  since: string;
+  lat: number;
+  lng: number;
   alarms: Alarm[];
 }
 
