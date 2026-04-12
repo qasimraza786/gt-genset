@@ -179,7 +179,7 @@ const FuelCostAnalytics = () => (
             <div className="text-[11px] text-muted-foreground">8-week rolling · $/kWh</div>
           </div>
           <div className="text-right">
-            <div className="text-[18px] font-medium" style={{ color: costTrend > 0 ? '#F5A623' : '#00C896' }}>
+            <div className="text-[18px] font-medium" style={{ color: costTrend > 0 ? 'hsl(var(--warning))' : 'hsl(var(--primary))' }}>
               ${currentCostPerKwh.toFixed(3)}
             </div>
             <div className="text-[10px] text-muted-foreground">per kWh</div>
@@ -189,27 +189,27 @@ const FuelCostAnalytics = () => (
           <ComposedChart data={costPerKwhData}>
             <defs>
               <linearGradient id="costGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#F5A623" stopOpacity={0.2} />
-                <stop offset="100%" stopColor="#F5A623" stopOpacity={0} />
+                <stop offset="0%" stopColor="hsl(var(--warning))" stopOpacity={0.2} />
+                <stop offset="100%" stopColor="hsl(var(--warning))" stopOpacity={0} />
               </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-            <XAxis dataKey="week" tick={{ fill: 'rgba(255,255,255,0.35)', fontSize: 10 }} axisLine={false} tickLine={false} />
-            <YAxis yAxisId="left" domain={[0.05, 0.08]} tick={{ fill: 'rgba(255,255,255,0.35)', fontSize: 10 }} axisLine={false} tickLine={false} width={40} />
-            <YAxis yAxisId="right" orientation="right" domain={[0.95, 1.15]} tick={{ fill: 'rgba(255,255,255,0.25)', fontSize: 9 }} axisLine={false} tickLine={false} width={35} />
+            <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+            <XAxis dataKey="week" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }} axisLine={false} tickLine={false} />
+            <YAxis yAxisId="left" domain={[0.05, 0.08]} tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }} axisLine={false} tickLine={false} width={40} />
+            <YAxis yAxisId="right" orientation="right" domain={[0.95, 1.15]} tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 9 }} axisLine={false} tickLine={false} width={35} />
             <Tooltip contentStyle={chartTooltipStyle} />
-            <ReferenceLine yAxisId="left" y={0.065} stroke="rgba(0,200,150,0.3)" strokeDasharray="4 3"
-              label={{ value: 'Target: $0.065', fill: 'rgba(255,255,255,0.25)', fontSize: 9, position: 'left' }} />
-            <Area yAxisId="left" type="monotone" dataKey="costPerKwh" name="Cost/kWh" stroke="#F5A623" strokeWidth={2} fill="url(#costGrad)" animationDuration={1000} />
-            <Line yAxisId="right" type="monotone" dataKey="fuelPrice" name="Fuel price/L" stroke="#7C6DED" strokeWidth={1.5} strokeDasharray="4 3" dot={false} animationDuration={1000} />
+            <ReferenceLine yAxisId="left" y={0.065} stroke="hsl(var(--primary) / 0.3)" strokeDasharray="4 3"
+              label={{ value: 'Target: $0.065', fill: 'hsl(var(--muted-foreground))', fontSize: 9, position: 'left' }} />
+            <Area yAxisId="left" type="monotone" dataKey="costPerKwh" name="Cost/kWh" stroke="hsl(var(--warning))" strokeWidth={2} fill="url(#costGrad)" animationDuration={1000} />
+            <Line yAxisId="right" type="monotone" dataKey="fuelPrice" name="Fuel price/L" stroke="hsl(var(--purple))" strokeWidth={1.5} strokeDasharray="4 3" dot={false} animationDuration={1000} />
           </ComposedChart>
         </ResponsiveContainer>
         <div className="flex items-center gap-3 mt-2">
           <span className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-            <span className="w-3 h-0.5 rounded-full inline-block" style={{ background: '#F5A623' }} /> $/kWh
+            <span className="w-3 h-0.5 rounded-full inline-block bg-warning" /> $/kWh
           </span>
           <span className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-            <span className="w-3 h-0.5 rounded-full inline-block" style={{ background: '#7C6DED', borderTop: '1px dashed #7C6DED' }} /> Fuel price/L
+            <span className="w-3 h-0.5 rounded-full inline-block bg-purple" style={{ borderTop: '1px dashed hsl(var(--purple))' }} /> Fuel price/L
           </span>
         </div>
       </div>
@@ -228,23 +228,23 @@ const FuelCostAnalytics = () => (
         </div>
         <ResponsiveContainer width="100%" height={200}>
           <BarChart data={dailyCostData}>
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
-            <XAxis dataKey="day" tick={{ fill: 'rgba(255,255,255,0.35)', fontSize: 10 }} axisLine={false} tickLine={false} />
-            <YAxis tick={{ fill: 'rgba(255,255,255,0.35)', fontSize: 9 }} axisLine={false} tickLine={false} width={40}
+            <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
+            <XAxis dataKey="day" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }} axisLine={false} tickLine={false} />
+            <YAxis tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 9 }} axisLine={false} tickLine={false} width={40}
               tickFormatter={(v: number) => `$${v}`} />
             <Tooltip contentStyle={chartTooltipStyle}
               formatter={(value: number, name: string) => [name === 'cost' ? `$${value.toLocaleString()}` : `${value} L`, name === 'cost' ? 'Cost' : 'Litres']} />
-            <ReferenceLine y={currentMonthBudget / daysInMonth} stroke="rgba(239,68,68,0.4)" strokeDasharray="4 3"
-              label={{ value: 'Budget/day', fill: 'rgba(255,255,255,0.25)', fontSize: 9, position: 'right' }} />
-            <Bar dataKey="cost" name="cost" fill="#00C896" opacity={0.6} radius={[3, 3, 0, 0]} animationDuration={1000} />
+            <ReferenceLine y={currentMonthBudget / daysInMonth} stroke="hsl(var(--destructive) / 0.4)" strokeDasharray="4 3"
+              label={{ value: 'Budget/day', fill: 'hsl(var(--muted-foreground))', fontSize: 9, position: 'right' }} />
+            <Bar dataKey="cost" name="cost" fill="hsl(var(--primary))" opacity={0.6} radius={[3, 3, 0, 0]} animationDuration={1000} />
           </BarChart>
         </ResponsiveContainer>
 
         {/* Projected month summary */}
-        <div className="mt-3 p-3 rounded-lg" style={{ background: projectedVariance > 0 ? 'rgba(239,68,68,0.08)' : 'rgba(0,200,150,0.08)', border: `1px solid ${projectedVariance > 0 ? 'rgba(239,68,68,0.15)' : 'rgba(0,200,150,0.15)'}` }}>
+        <div className={`mt-3 p-3 rounded-lg ${projectedVariance > 0 ? 'bg-destructive/10 border border-destructive/20' : 'bg-primary/10 border border-primary/20'}`}>
           <div className="flex items-center gap-2 mb-1">
-            <Target size={12} style={{ color: projectedVariance > 0 ? '#EF4444' : '#00C896' }} />
-            <span className="text-[11px] font-medium" style={{ color: projectedVariance > 0 ? '#EF4444' : '#00C896' }}>
+            <Target size={12} className={projectedVariance > 0 ? 'text-destructive' : 'text-primary'} />
+            <span className={`text-[11px] font-medium ${projectedVariance > 0 ? 'text-destructive' : 'text-primary'}`}>
               Projected: ${`$${projectedMonthly.toLocaleString()}`}
             </span>
           </div>
