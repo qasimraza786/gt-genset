@@ -4,6 +4,7 @@ import Topbar from '@/components/dashboard/Topbar';
 import GensetListItem from '@/components/dashboard/GensetListItem';
 import GensetDetailView from '@/components/dashboard/GensetDetailView';
 import MapView from '@/components/dashboard/MapView';
+import FuelKpiBar from '@/components/dashboard/FuelKpiBar';
 import { useSimulatedGensets } from '@/hooks/useSimulatedGensets';
 import { Search, X } from 'lucide-react';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
@@ -52,6 +53,7 @@ const Index = () => {
       <Sidebar />
       <main className="flex-1 flex flex-col h-screen overflow-hidden">
         <Topbar />
+        <FuelKpiBar gensets={gensets} />
 
         {/* Status filter badges bar */}
         <div className="flex items-center gap-3 px-5 py-3 border-b border-border bg-card">
