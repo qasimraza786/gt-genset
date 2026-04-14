@@ -7,7 +7,7 @@ import MapView from '@/components/dashboard/MapView';
 import FuelKpiBar from '@/components/dashboard/FuelKpiBar';
 import { useSimulatedGensets } from '@/hooks/useSimulatedGensets';
 import { Search, X } from 'lucide-react';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
+
 
 type FilterTab = 'All' | 'Running' | 'Standby' | 'Service';
 
@@ -89,7 +89,7 @@ const Index = () => {
           </div>
         </div>
 
-        {/* Main content: list + map — full width, no sidebar offset */}
+        {/* Main content: list + map/detail */}
         <div className="flex-1 flex overflow-hidden">
           {/* Left panel — genset list */}
           <div className="w-[380px] shrink-0 border-r border-border bg-card flex flex-col overflow-hidden">
@@ -109,57 +109,58 @@ const Index = () => {
             </div>
           </div>
 
-          {/* Right panel — Map always visible */}
+          {/* Right panel — conditionally map or detail */}
           <div className="flex-1 relative">
-            <MapView units={gensets} activeUnit={activeUnit} onSelectUnit={handleSelectUnit} />
+            {!showDetail ? (
+              <>
+                <MapView units={gensets} activeUnit={activeUnit} onSelectUnit={handleSelectUnit} />
 
-            {/* Floating info card on map */}
-            <div className="absolute bottom-4 left-4 right-4 bg-card/95 backdrop-blur-sm border border-border rounded-xl shadow-lg p-4 z-[1000]">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className={`w-3 h-3 rounded-full ${unit?.status === 'Running' ? 'bg-green-500 animate-pulse' : unit?.status === 'Standby' ? 'bg-blue-500' : 'bg-amber-500'}`} />
-                  <div>
-                    <div className="text-[15px] font-bold text-foreground">{unit?.id}</div>
-                    <div className="text-[11px] text-muted-foreground">{unit?.engine} · {unit?.site}</div>
+                {/* Floating info card on map */}
+                <div className="absolute bottom-4 left-4 right-4 bg-card/95 backdrop-blur-sm border border-border rounded-xl shadow-lg p-4 z-[1000]">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className={`w-3 h-3 rounded-full ${unit?.status === 'Running' ? 'bg-green-500 animate-pulse' : unit?.status === 'Standby' ? 'bg-blue-500' : 'bg-amber-500'}`} />
+                      <div>
+                        <div className="text-[15px] font-bold text-foreground">{unit?.id}</div>
+                        <div className="text-[11px] text-muted-foreground">{unit?.engine} · {unit?.site}</div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-4 text-[12px]">
+                      <div className="text-center">
+                        <div className="text-muted-foreground text-[10px]">Power</div>
+                        <div className="font-semibold text-foreground">{unit?.powerKW} kW</div>
+                      </div>
+                      <div className="text-center">
+                        <div className="text-muted-foreground text-[10px]">Fuel</div>
+                        <div className="font-semibold text-foreground">{unit?.fuelPct}%</div>
+                      </div>
+                      <div className="text-center">
+                        <div className="text-muted-foreground text-[10px]">RPM</div>
+                        <div className="font-semibold text-foreground">{unit?.rpm}</div>
+                      </div>
+                      <div className="text-center">
+                        <div className="text-muted-foreground text-[10px]">Voltage</div>
+                        <div className="font-semibold text-foreground">{unit?.voltage}V</div>
+                      </div>
+                      <button
+                        onClick={() => setShowDetail(true)}
+                        className="ml-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-[12px] font-medium hover:bg-primary/90 transition-colors"
+                      >
+                        View Details
+                      </button>
+                    </div>
                   </div>
                 </div>
-                <div className="flex items-center gap-4 text-[12px]">
-                  <div className="text-center">
-                    <div className="text-muted-foreground text-[10px]">Power</div>
-                    <div className="font-semibold text-foreground">{unit?.powerKW} kW</div>
-                  </div>
-                  <div className="text-center">
-                    <div className="text-muted-foreground text-[10px]">Fuel</div>
-                    <div className="font-semibold text-foreground">{unit?.fuelPct}%</div>
-                  </div>
-                  <div className="text-center">
-                    <div className="text-muted-foreground text-[10px]">RPM</div>
-                    <div className="font-semibold text-foreground">{unit?.rpm}</div>
-                  </div>
-                  <div className="text-center">
-                    <div className="text-muted-foreground text-[10px]">Voltage</div>
-                    <div className="font-semibold text-foreground">{unit?.voltage}V</div>
-                  </div>
-                  <button
-                    onClick={() => setShowDetail(true)}
-                    className="ml-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-[12px] font-medium hover:bg-primary/90 transition-colors"
-                  >
-                    View Details
-                  </button>
+              </>
+            ) : (
+              <div className="absolute inset-0 z-[2000] bg-background overflow-y-auto" style={{ scrollbarWidth: 'thin', scrollbarColor: 'hsl(var(--muted)) transparent' }}>
+                <div className="p-6">
+                  <GensetDetailView unit={unit} onBack={() => setShowDetail(false)} />
                 </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
-
-        {/* Detail Modal */}
-        <Dialog open={showDetail} onOpenChange={setShowDetail}>
-          <DialogContent className="max-w-[90vw] w-[1200px] max-h-[90vh] overflow-y-auto p-0" style={{ scrollbarWidth: 'thin', scrollbarColor: 'hsl(var(--muted)) transparent' }}>
-            <div className="p-6">
-              <GensetDetailView unit={unit} onBack={() => setShowDetail(false)} />
-            </div>
-          </DialogContent>
-        </Dialog>
       </main>
     </div>
   );
