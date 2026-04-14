@@ -6,6 +6,7 @@ interface GensetListItemProps {
   unit: GensetUnit;
   isActive: boolean;
   onClick: () => void;
+  onViewDetails?: () => void;
 }
 
 const GensetListItem = ({ unit, isActive, onClick }: GensetListItemProps) => {
