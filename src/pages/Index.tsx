@@ -53,6 +53,7 @@ const Index = () => {
       <Sidebar />
       <main className="flex-1 flex flex-col h-screen overflow-hidden">
         <Topbar />
+        <FuelKpiBar gensets={gensets} />
 
         {/* Status filter badges bar */}
         <div className="flex items-center gap-3 px-5 py-3 border-b border-border bg-card">
