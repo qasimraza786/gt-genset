@@ -6,9 +6,10 @@ interface GensetListItemProps {
   unit: GensetUnit;
   isActive: boolean;
   onClick: () => void;
+  onViewDetails?: () => void;
 }
 
-const GensetListItem = ({ unit, isActive, onClick }: GensetListItemProps) => {
+const GensetListItem = ({ unit, isActive, onClick, onViewDetails }: GensetListItemProps) => {
   const isRunning = unit.status === 'Running';
 
   return (
@@ -76,8 +77,8 @@ const GensetListItem = ({ unit, isActive, onClick }: GensetListItemProps) => {
           </div>
         </div>
 
-        {/* Site / POI */}
-        <div className="mt-3 pt-2 border-t border-border/50">
+        {/* Site / POI + View Details */}
+        <div className="mt-3 pt-2 border-t border-border/50 flex items-end justify-between">
           <div className="flex items-start gap-2">
             <MapPin size={13} className="text-destructive mt-0.5 shrink-0" />
             <div>
@@ -85,6 +86,14 @@ const GensetListItem = ({ unit, isActive, onClick }: GensetListItemProps) => {
               <div className="text-[11px] text-foreground leading-snug">{unit.address}</div>
             </div>
           </div>
+          {onViewDetails && (
+            <button
+              onClick={(e) => { e.stopPropagation(); onViewDetails(); }}
+              className="px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-[11px] font-medium hover:bg-primary/90 transition-colors shrink-0"
+            >
+              Details
+            </button>
+          )}
         </div>
       </div>
     </div>
