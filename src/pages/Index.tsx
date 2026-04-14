@@ -4,6 +4,7 @@ import Topbar from '@/components/dashboard/Topbar';
 import GensetListItem from '@/components/dashboard/GensetListItem';
 import GensetDetailView from '@/components/dashboard/GensetDetailView';
 import MapView from '@/components/dashboard/MapView';
+import FuelKpiBar from '@/components/dashboard/FuelKpiBar';
 import { useSimulatedGensets } from '@/hooks/useSimulatedGensets';
 import { Search, X } from 'lucide-react';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
