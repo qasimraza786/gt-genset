@@ -7,7 +7,7 @@ import MapView from '@/components/dashboard/MapView';
 import FuelKpiBar from '@/components/dashboard/FuelKpiBar';
 import { useSimulatedGensets } from '@/hooks/useSimulatedGensets';
 import { Search, X } from 'lucide-react';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
+
 
 type FilterTab = 'All' | 'Running' | 'Standby' | 'Service';
 
