@@ -40,7 +40,6 @@ const Index = () => {
 
   const handleSelectUnit = (id: string) => {
     setActiveUnit(id);
-    setShowDetail(true);
   };
 
   const handleOpenDetail = (id: string) => {
