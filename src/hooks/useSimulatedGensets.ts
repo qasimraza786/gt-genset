@@ -4,25 +4,54 @@ import { gensets as baseGensets, GensetUnit } from '@/data/gensets';
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 const jitter = (base: number, range: number) => base + (Math.random() - 0.5) * 2 * range;
 
+function simulatePhase(p: { voltage: number; current: number; powerKW: number; powerKVA: number; powerKVAR: number; powerFactor: number }, isOff: boolean) {
+  if (isOff) return { ...p };
+  return {
+    voltage: clamp(Math.round(jitter(p.voltage, 2)), 230, 250),
+    current: clamp(Math.round(jitter(p.current, 5)), 50, 400),
+    powerKW: clamp(Math.round(jitter(p.powerKW, 2)), 20, 120),
+    powerKVA: clamp(Math.round(jitter(p.powerKVA, 2)), 25, 130),
+    powerKVAR: clamp(Math.round(jitter(p.powerKVAR, 1)), 5, 40),
+    powerFactor: clamp(parseFloat(jitter(p.powerFactor, 0.01).toFixed(2)), 0.85, 0.99),
+  };
+}
+
 function simulateUnit(u: GensetUnit): GensetUnit {
   const isOff = u.status === 'Standby' || u.status === 'Service';
-  if (isOff) return { ...u }; // no fluctuation for offline units
+  if (isOff) return { ...u };
+
+  const l1 = simulatePhase(u.phaseL1, isOff);
+  const l2 = simulatePhase(u.phaseL2, isOff);
+  const l3 = simulatePhase(u.phaseL3, isOff);
+  const totalKW = l1.powerKW + l2.powerKW + l3.powerKW;
 
   return {
     ...u,
     rpm: clamp(Math.round(jitter(u.rpm, 8)), 1480, 1520),
     frequency: clamp(parseFloat(jitter(u.frequency, 0.15).toFixed(1)), 49.5, 50.5),
     voltage: clamp(Math.round(jitter(u.voltage, 3)), 405, 425),
-    powerKW: clamp(Math.round(jitter(u.powerKW, 5)), 100, u.ratedKW),
+    powerKW: totalKW,
+    powerKVA: l1.powerKVA + l2.powerKVA + l3.powerKVA,
+    powerKVAR: l1.powerKVAR + l2.powerKVAR + l3.powerKVAR,
     oilPressure: clamp(parseFloat(jitter(u.oilPressure, 0.15).toFixed(1)), 3.5, 6.0),
     coolantTemp: clamp(Math.round(jitter(u.coolantTemp, 1.5)), 70, 95),
     exhaustTemp: clamp(Math.round(jitter(u.exhaustTemp, 8)), 300, 480),
     batteryVoltage: clamp(parseFloat(jitter(u.batteryVoltage, 0.2).toFixed(1)), 24, 30),
     powerFactor: clamp(parseFloat(jitter(u.powerFactor, 0.015).toFixed(2)), 0.85, 0.99),
     efficiency: clamp(Math.round(jitter(u.efficiency, 1)), 80, 98),
+    engineLoad: clamp(Math.round(jitter(u.engineLoad, 2)), 40, 100),
+    turboBoostPressure: clamp(parseFloat(jitter(u.turboBoostPressure, 0.1).toFixed(1)), 0.8, 2.5),
+    intakeAirTemp: clamp(Math.round(jitter(u.intakeAirTemp, 1)), 30, 55),
     fuelPct: clamp(parseFloat((u.fuelPct - Math.random() * 0.05).toFixed(1)), 5, 100),
     fuelLitres: clamp(Math.round(u.fuelLitres - Math.random() * 0.5), 50, u.tankCapacity),
     consumptionRate: clamp(parseFloat(jitter(u.consumptionRate, 1.5).toFixed(1)), 20, 60),
+    specificFuelConsumption: clamp(Math.round(jitter(u.specificFuelConsumption, 3)), 190, 260),
+    phaseL1: l1,
+    phaseL2: l2,
+    phaseL3: l3,
+    lineVoltageL1L2: clamp(Math.round(jitter(u.lineVoltageL1L2, 3)), 400, 430),
+    lineVoltageL2L3: clamp(Math.round(jitter(u.lineVoltageL2L3, 3)), 400, 430),
+    lineVoltageL3L1: clamp(Math.round(jitter(u.lineVoltageL3L1, 3)), 400, 430),
   };
 }
 
