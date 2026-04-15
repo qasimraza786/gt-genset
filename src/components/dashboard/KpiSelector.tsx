@@ -75,13 +75,13 @@ const KpiSelector = ({ unit }: KpiSelectorProps) => {
       </div>
 
       {/* Selected KPIs grid */}
-      <div className={`grid gap-2`} style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }}>
+      <div className={`grid gap-2`} style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
         {selectedKpis.map(k => {
           const value = k.getValue(unit);
           const color = k.getColor(unit);
           const pct = k.getMax() ? Math.min((parseFloat(String(value)) / k.getMax()) * 100, 100) : 0;
           return (
-            <div key={k.key} className="card-surface p-2.5 rounded-xl relative group">
+            <div key={k.key} className="card-surface p-2.5 rounded-xl relative group flex flex-col justify-between min-h-[72px]">
               {editing && (
                 <button
                   onClick={() => removeKpi(k.key)}
@@ -90,13 +90,13 @@ const KpiSelector = ({ unit }: KpiSelectorProps) => {
                   <X size={10} />
                 </button>
               )}
-              <div className="flex items-center gap-1.5 mb-1">
-                <k.icon size={12} style={{ color }} />
-                <span className="text-[8px] uppercase tracking-wider text-muted-foreground">{k.label}</span>
+              <div className="flex items-center gap-1.5 mb-1 min-h-[16px]">
+                <k.icon size={12} className="shrink-0" style={{ color }} />
+                <span className="text-[9px] uppercase tracking-wider text-muted-foreground truncate leading-none">{k.label}</span>
               </div>
-              <div className="text-[16px] font-bold leading-tight" style={{ color }}>{value}</div>
-              <div className="w-full h-1 rounded-full bg-border mt-1.5">
-                <div className="h-full rounded-full transition-all duration-700" style={{ width: `${pct}%`, background: color }} />
+              <div className="text-[16px] font-bold leading-tight truncate" style={{ color }}>{value}</div>
+              <div className="w-full h-1 rounded-full bg-border mt-auto pt-1.5">
+                <div className="h-1 rounded-full transition-all duration-700" style={{ width: `${pct}%`, background: color }} />
               </div>
             </div>
           );
