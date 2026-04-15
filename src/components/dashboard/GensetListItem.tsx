@@ -127,8 +127,8 @@ const GensetListItem = ({ unit, isActive, onClick, onViewDetails }: GensetListIt
         <div className="flex items-center gap-2 mb-3">
           <div className={`w-2 h-2 rounded-full ${statusBgDot} ${isRunning ? 'animate-pulse' : ''}`} />
           <span className={`text-[12px] font-semibold ${statusColor}`}>{unit.status.toUpperCase()}</span>
-          {runDuration && (
-            <span className="text-[11px] text-muted-foreground">· Since {runDuration}</span>
+          {runningSince && (
+            <span className="text-[11px] text-muted-foreground">· Running {runningSince}</span>
           )}
         </div>
 
