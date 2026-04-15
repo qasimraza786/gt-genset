@@ -248,34 +248,34 @@ const SettingsPage = () => {
                     </p>
                   </div>
                   <SettingRow label="Currency Name" desc="Full name of the currency">
-                    <TextInput value={currencyName} onChange={setCurrencyName} className="w-48" placeholder="e.g. Pakistani Rupee" align="left" />
+                    <TextInput value={currency.currencyName} onChange={currency.setCurrencyName} className="w-48" placeholder="e.g. Pakistani Rupee" align="left" />
                   </SettingRow>
                   <SettingRow label="Currency Code" desc="3-letter ISO code (e.g. PKR, USD, CDF)">
-                    <TextInput value={currencyCode} onChange={setCurrencyCode} className="w-28" placeholder="PKR" align="left" />
+                    <TextInput value={currency.currencyCode} onChange={currency.setCurrencyCode} className="w-28" placeholder="PKR" align="left" />
                   </SettingRow>
                   <SettingRow label="Currency Symbol" desc="Short symbol shown in UI (e.g. Rs, $, FC)">
-                    <TextInput value={currencySymbol} onChange={setCurrencySymbol} className="w-24" placeholder="Rs" align="left" />
+                    <TextInput value={currency.currencySymbol} onChange={currency.setCurrencySymbol} className="w-24" placeholder="Rs" align="left" />
                   </SettingRow>
                   <div className="mt-3 pt-3 border-t border-border/40">
                     <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-primary/5 border border-primary/10">
                       <Check size={13} className="text-primary" />
                       <span className="text-[11px] text-primary font-medium">
-                        Preview: {currencySymbol} 1,000.00 {currencyCode} ({currencyName})
+                        Preview: {currency.currencySymbol} 1,000.00 {currency.currencyCode} ({currency.currencyName})
                       </span>
                     </div>
                   </div>
                 </SectionCard>
 
                 <SectionCard title="Fuel Pricing" icon={Fuel}>
-                  <SettingRow label="Diesel Rate per Litre" desc={`Current fuel price in ${currencyCode}. Used for cost calculations across all reports.`}>
-                    <TextInput value={fuelPrice} onChange={setFuelPrice} suffix={`${currencySymbol}/L`} />
+                  <SettingRow label="Diesel Rate per Litre" desc={`Current fuel price in ${currency.currencyCode}. Used for cost calculations across all reports.`}>
+                    <TextInput value={fuelPriceStr} onChange={(v) => { setFuelPriceStr(v); currency.setFuelPrice(parseFloat(v) || 0); }} suffix={`${currency.currencySymbol}/L`} />
                   </SettingRow>
                   <div className="mt-3 pt-3 border-t border-border/40">
                     <div className="grid grid-cols-3 gap-3">
                       {[
-                        { label: 'Per Litre', value: `${currencySymbol} ${fuelPrice}` },
-                        { label: 'Per 100L', value: `${currencySymbol} ${(parseFloat(fuelPrice || '0') * 100).toLocaleString()}` },
-                        { label: 'Per 1000L', value: `${currencySymbol} ${(parseFloat(fuelPrice || '0') * 1000).toLocaleString()}` },
+                        { label: 'Per Litre', value: `${currency.currencySymbol} ${fuelPriceStr}` },
+                        { label: 'Per 100L', value: `${currency.currencySymbol} ${(parseFloat(fuelPriceStr || '0') * 100).toLocaleString()}` },
+                        { label: 'Per 1000L', value: `${currency.currencySymbol} ${(parseFloat(fuelPriceStr || '0') * 1000).toLocaleString()}` },
                       ].map(c => (
                         <div key={c.label} className="text-center p-2.5 rounded-lg bg-secondary/30 border border-border/50">
                           <div className="text-[10px] text-muted-foreground mb-1">{c.label}</div>

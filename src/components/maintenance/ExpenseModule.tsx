@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { DollarSign, Plus, Receipt, TrendingUp, Filter, CheckCircle2, Clock, AlertTriangle, X, Upload } from 'lucide-react';
 import { toast } from 'sonner';
+import { useCurrency } from '@/contexts/CurrencyContext';
 
 interface Expense {
   id: string;
@@ -9,7 +10,6 @@ interface Expense {
   category: 'Parts' | 'Labor' | 'Transport' | 'Fuel' | 'External Service' | 'Other';
   description: string;
   amount: number;
-  currency: string;
   receipt: boolean;
   status: 'Pending' | 'Approved' | 'Rejected';
   submittedBy: string;
@@ -17,13 +17,13 @@ interface Expense {
 }
 
 const sampleExpenses: Expense[] = [
-  { id: 'EXP-001', date: '14 Apr 2026', unitId: 'GEN-309', category: 'Parts', description: 'Turbo Repair Kit TK-HX35', amount: 185000, currency: 'CDF', receipt: true, status: 'Pending', submittedBy: 'Usman Ali', taskId: 'MT-006' },
-  { id: 'EXP-002', date: '12 Apr 2026', unitId: 'GEN-101', category: 'Parts', description: 'Lube Oil 15W-40 (15L) + Oil Filter LF-9009', amount: 92000, currency: 'CDF', receipt: true, status: 'Approved', submittedBy: 'Bilal Raza', taskId: 'MT-002' },
-  { id: 'EXP-003', date: '11 Apr 2026', unitId: 'GEN-412', category: 'Labor', description: 'Overtime — Air filter replacement (weekend call)', amount: 35000, currency: 'CDF', receipt: false, status: 'Approved', submittedBy: 'Usman Ali', taskId: 'MT-003' },
-  { id: 'EXP-004', date: '10 Apr 2026', unitId: 'GEN-309', category: 'Transport', description: 'Crane hire for turbo removal', amount: 120000, currency: 'CDF', receipt: true, status: 'Pending', submittedBy: 'Bilal Raza' },
-  { id: 'EXP-005', date: '08 Apr 2026', unitId: 'GEN-204', category: 'Parts', description: 'Battery 12V 200Ah × 2', amount: 145000, currency: 'CDF', receipt: true, status: 'Approved', submittedBy: 'Ahmed Khan', taskId: 'MT-004' },
-  { id: 'EXP-006', date: '06 Apr 2026', unitId: 'GEN-101', category: 'External Service', description: 'Injector calibration lab (6 injectors)', amount: 210000, currency: 'CDF', receipt: true, status: 'Approved', submittedBy: 'Bilal Raza' },
-  { id: 'EXP-007', date: '04 Apr 2026', unitId: 'GEN-309', category: 'Fuel', description: 'Generator fuel for testing after repair', amount: 48000, currency: 'CDF', receipt: false, status: 'Rejected', submittedBy: 'Hassan Malik' },
+  { id: 'EXP-001', date: '14 Apr 2026', unitId: 'GEN-309', category: 'Parts', description: 'Turbo Repair Kit TK-HX35', amount: 185000, receipt: true, status: 'Pending', submittedBy: 'Usman Ali', taskId: 'MT-006' },
+  { id: 'EXP-002', date: '12 Apr 2026', unitId: 'GEN-101', category: 'Parts', description: 'Lube Oil 15W-40 (15L) + Oil Filter LF-9009', amount: 92000, receipt: true, status: 'Approved', submittedBy: 'Bilal Raza', taskId: 'MT-002' },
+  { id: 'EXP-003', date: '11 Apr 2026', unitId: 'GEN-412', category: 'Labor', description: 'Overtime — Air filter replacement (weekend call)', amount: 35000, receipt: false, status: 'Approved', submittedBy: 'Usman Ali', taskId: 'MT-003' },
+  { id: 'EXP-004', date: '10 Apr 2026', unitId: 'GEN-309', category: 'Transport', description: 'Crane hire for turbo removal', amount: 120000, receipt: true, status: 'Pending', submittedBy: 'Bilal Raza' },
+  { id: 'EXP-005', date: '08 Apr 2026', unitId: 'GEN-204', category: 'Parts', description: 'Battery 12V 200Ah × 2', amount: 145000, receipt: true, status: 'Approved', submittedBy: 'Ahmed Khan', taskId: 'MT-004' },
+  { id: 'EXP-006', date: '06 Apr 2026', unitId: 'GEN-101', category: 'External Service', description: 'Injector calibration lab (6 injectors)', amount: 210000, receipt: true, status: 'Approved', submittedBy: 'Bilal Raza' },
+  { id: 'EXP-007', date: '04 Apr 2026', unitId: 'GEN-309', category: 'Fuel', description: 'Generator fuel for testing after repair', amount: 48000, receipt: false, status: 'Rejected', submittedBy: 'Hassan Malik' },
 ];
 
 const categoryIcons: Record<string, string> = {
@@ -36,13 +36,8 @@ const statusStyles: Record<string, string> = {
   Rejected: 'bg-destructive/10 text-destructive',
 };
 
-const formatCDF = (n: number) => {
-  if (n >= 1_000_000) return `CDF ${(n / 1_000_000).toFixed(1)}M`;
-  if (n >= 1_000) return `CDF ${(n / 1_000).toFixed(0)}K`;
-  return `CDF ${n}`;
-};
-
 const ExpenseModule = () => {
+  const { formatCurrencyCompact, formatCurrency, currencyCode, currencySymbol } = useCurrency();
   const [expenses, setExpenses] = useState(sampleExpenses);
   const [showAdd, setShowAdd] = useState(false);
   const [filterStatus, setFilterStatus] = useState<string>('All');
@@ -79,7 +74,6 @@ const ExpenseModule = () => {
       category: newCategory,
       description: newDescription,
       amount: Number(newAmount),
-      currency: 'CDF',
       receipt: false,
       status: 'Pending',
       submittedBy: newSubmittedBy,
@@ -98,10 +92,10 @@ const ExpenseModule = () => {
       {/* KPI Cards */}
       <div className="grid grid-cols-4 gap-4">
         {[
-          { label: 'Approved Spend', value: formatCDF(totalSpend), icon: DollarSign, color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
-          { label: 'Pending Approval', value: formatCDF(pendingTotal), icon: Clock, color: 'text-warning', bg: 'bg-warning/10' },
-          { label: 'This Month', value: formatCDF(thisMonthSpend), icon: TrendingUp, color: 'text-primary', bg: 'bg-primary/10' },
-          { label: 'Avg / Unit', value: formatCDF(avgPerUnit), icon: Receipt, color: 'text-info', bg: 'bg-info/10' },
+          { label: 'Approved Spend', value: formatCurrencyCompact(totalSpend), icon: DollarSign, color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
+          { label: 'Pending Approval', value: formatCurrencyCompact(pendingTotal), icon: Clock, color: 'text-warning', bg: 'bg-warning/10' },
+          { label: 'This Month', value: formatCurrencyCompact(thisMonthSpend), icon: TrendingUp, color: 'text-primary', bg: 'bg-primary/10' },
+          { label: 'Avg / Unit', value: formatCurrencyCompact(avgPerUnit), icon: Receipt, color: 'text-info', bg: 'bg-info/10' },
         ].map(k => (
           <div key={k.label} className="bg-card border border-border rounded-xl p-4">
             <div className="flex items-center gap-3">
@@ -166,7 +160,7 @@ const ExpenseModule = () => {
               <input value={newDescription} onChange={e => setNewDescription(e.target.value)} required placeholder="e.g. Oil Filter LF-9009 × 2" className={inputCls} />
             </div>
             <div>
-              <label className={labelCls}>Amount (CDF)</label>
+              <label className={labelCls}>Amount ({currencyCode})</label>
               <input type="number" value={newAmount} onChange={e => setNewAmount(e.target.value)} required placeholder="92000" className={inputCls} />
             </div>
           </div>
@@ -204,7 +198,7 @@ const ExpenseModule = () => {
                   </span>
                 </td>
                 <td className="text-[12px] text-foreground p-3 max-w-[200px] truncate">{exp.description}</td>
-                <td className="text-[12px] font-bold text-foreground p-3 text-right font-mono">{exp.amount.toLocaleString()} CDF</td>
+                <td className="text-[12px] font-bold text-foreground p-3 text-right font-mono">{currencySymbol} {exp.amount.toLocaleString()}</td>
                 <td className="text-center p-3">
                   {exp.receipt ? <Receipt size={14} className="text-primary mx-auto" /> : <span className="text-[10px] text-muted-foreground">—</span>}
                 </td>
@@ -233,7 +227,7 @@ const ExpenseModule = () => {
         <div className="flex items-center justify-between px-4 py-3 bg-secondary/10 border-t border-border">
           <span className="text-[11px] text-muted-foreground">Showing {filtered.length} expenses</span>
           <span className="text-[13px] font-bold text-foreground">
-            Total: {filtered.reduce((s, e) => s + e.amount, 0).toLocaleString()} CDF
+            Total: {currencySymbol} {filtered.reduce((s, e) => s + e.amount, 0).toLocaleString()} {currencyCode}
           </span>
         </div>
       </div>
