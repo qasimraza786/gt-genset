@@ -20,15 +20,37 @@ const chartTooltipStyle = {
   color: 'hsl(var(--foreground))',
 };
 
+const getStoredOverrides = (unitId: string) => {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.localStorage.getItem(`genset-config-${unitId}`);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+};
+
+const formatDuration = (totalMinutes: number) => {
+  const hrs = Math.floor(totalMinutes / 60);
+  const mins = totalMinutes % 60;
+  return `${hrs}h ${mins}m`;
+};
+
 const GensetListItem = ({ unit, isActive, onClick, onViewDetails }: GensetListItemProps) => {
   const isRunning = unit.status === 'Running';
+  const savedOverrides = getStoredOverrides(unit.id);
+
   const [showSettings, setShowSettings] = useState(false);
   const [showChart, setShowChart] = useState(false);
-  const [editName, setEditName] = useState(unit.id);
-  const [editSite, setEditSite] = useState(unit.site);
-  const [editAddress, setEditAddress] = useState(unit.address);
-  const [editFuelPrice, setEditFuelPrice] = useState(String(unit.fuelCostPerLitre));
-  const [editServiceInterval, setEditServiceInterval] = useState(String(unit.serviceIntervalHrs));
+  const [editName, setEditName] = useState(savedOverrides?.name || unit.id);
+  const [editSite, setEditSite] = useState(savedOverrides?.site || unit.site);
+  const [editAddress, setEditAddress] = useState(savedOverrides?.address || unit.address);
+  const [editFuelPrice, setEditFuelPrice] = useState(String(savedOverrides?.fuelPrice || unit.fuelCostPerLitre));
+  const [editServiceInterval, setEditServiceInterval] = useState(String(savedOverrides?.serviceInterval || unit.serviceIntervalHrs));
+
+  const displayName = editName.trim() || unit.id;
+  const displaySite = editSite.trim() || unit.site;
+  const displayAddress = editAddress.trim() || unit.address;
 
   // Generate mini chart data
   const fuelTrendData = Array.from({ length: 12 }, (_, i) => ({
@@ -39,36 +61,28 @@ const GensetListItem = ({ unit, isActive, onClick, onViewDetails }: GensetListIt
 
   const handleSaveSettings = (e: React.MouseEvent) => {
     e.stopPropagation();
-    toast.success(`Settings saved for ${editName}`, {
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem(`genset-config-${unit.id}`, JSON.stringify({
+        name: editName,
+        site: editSite,
+        address: editAddress,
+        fuelPrice: editFuelPrice,
+        serviceInterval: editServiceInterval,
+      }));
+    }
+    toast.success(`Settings saved for ${editName || unit.id}`, {
       description: `Site: ${editSite} · Fuel: CDF ${editFuelPrice}/L · Service: ${editServiceInterval} hrs`,
     });
     setShowSettings(false);
   };
 
-  // Running Since = continuous runtime from last start (simulated as 1-6 hours for realism)
-  const getRunningSince = () => {
-    if (!isRunning) return null;
-    // Use unit id hash to get a stable "started X hours ago" value
-    const hash = unit.id.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
-    const hoursAgo = (hash % 5) + 1; // 1-5 hours
-    const minsAgo = (hash * 7) % 60;
-    return `${hoursAgo}h ${minsAgo}m`;
-  };
-
-  // Today Run = cumulative total hours the unit has run today (could be multiple start/stops)
-  const getTodayRun = () => {
-    if (!isRunning && unit.status === 'Service') return '0h 0m';
-    // Simulate: running units have been on for longer total today
-    const hash = unit.id.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
-    const totalHrsToday = isRunning ? ((hash % 8) + 4) : ((hash % 3) + 1); // Running: 4-11h, Standby: 1-3h
-    const mins = (hash * 13) % 60;
-    return `${totalHrsToday}h ${mins}m`;
-  };
-
-  const runningSince = getRunningSince();
-  const todayRun = getTodayRun();
-  const todayRunHrs = parseFloat(todayRun.split('h')[0] || '0');
-  const todayFuelUsed = isRunning ? Math.round(unit.consumptionRate * todayRunHrs) : 0;
+  const runtimeSeed = unit.id.split('').reduce((sum, char) => sum + char.charCodeAt(0), 0);
+  const runningSinceMinutes = isRunning ? 60 + (runtimeSeed % 300) : 0;
+  const todayExtraMinutes = isRunning ? 30 + ((runtimeSeed * 11) % 240) : unit.status === 'Standby' ? (runtimeSeed % 180) : 0;
+  const todayRunMinutes = isRunning ? runningSinceMinutes + todayExtraMinutes : todayExtraMinutes;
+  const runningSince = isRunning ? formatDuration(runningSinceMinutes) : null;
+  const todayRun = formatDuration(todayRunMinutes);
+  const todayFuelUsed = isRunning ? Math.round(unit.consumptionRate * (todayRunMinutes / 60)) : 0;
 
   const statusColor = unit.status === 'Running' ? 'text-green-500' : unit.status === 'Standby' ? 'text-blue-500' : 'text-amber-500';
   const statusBorderColor = unit.status === 'Running' ? 'border-l-green-500' : unit.status === 'Standby' ? 'border-l-blue-500' : 'border-l-amber-500';
@@ -89,8 +103,8 @@ const GensetListItem = ({ unit, isActive, onClick, onViewDetails }: GensetListIt
               <Zap size={18} className="text-primary" />
             </div>
             <div>
-              <div className="text-[15px] font-bold text-foreground">{unit.id}</div>
-              <div className="text-[11px] text-muted-foreground">{unit.site}</div>
+              <div className="text-[15px] font-bold text-foreground">{displayName}</div>
+              <div className="text-[11px] text-muted-foreground">{displaySite}</div>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -272,7 +286,7 @@ const GensetListItem = ({ unit, isActive, onClick, onViewDetails }: GensetListIt
         <div className="pt-2 border-t border-border/50 flex items-center justify-between">
           <div className="flex items-center gap-2 flex-1 min-w-0">
             <MapPin size={13} className="text-muted-foreground shrink-0" />
-            <span className="text-[11px] text-muted-foreground truncate">{unit.address}</span>
+            <span className="text-[11px] text-muted-foreground truncate">{displayAddress}</span>
           </div>
           {onViewDetails && (
             <button
