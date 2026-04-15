@@ -1,8 +1,7 @@
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   BarChart, Bar, ComposedChart, Line, ReferenceLine, Legend } from 'recharts';
 import { DollarSign, TrendingUp, TrendingDown, Target, AlertTriangle, Fuel, BarChart3 } from 'lucide-react';
-
-const FUEL_PRICE_USD = 1.07; // $ per litre
+import { useCurrency } from '@/contexts/CurrencyContext';
 
 // Monthly budget vs actual (last 6 months)
 const monthlyBudgetData = [
@@ -56,7 +55,9 @@ const chartTooltipStyle = {
   color: 'hsl(var(--foreground))',
 };
 
-const FuelCostAnalytics = () => (
+const FuelCostAnalytics = () => {
+  const { currencySymbol, fuelPrice } = useCurrency();
+  return (
   <div className="space-y-4 animate-fade-up" style={{ animationDelay: '350ms' }}>
     {/* Header */}
     <div className="flex items-center gap-3">
