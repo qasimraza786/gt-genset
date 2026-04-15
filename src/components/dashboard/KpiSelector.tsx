@@ -95,7 +95,7 @@ const KpiSelector = ({ unit }: KpiSelectorProps) => {
                 <span className="text-[9px] uppercase tracking-wider text-muted-foreground truncate leading-none">{k.label}</span>
               </div>
               <div className="text-[16px] font-bold leading-tight truncate" style={{ color }}>{value}</div>
-              <div className="w-full h-1 rounded-full bg-border mt-auto pt-1.5">
+              <div className="w-full mt-auto pt-1.5">
                 <div className="h-1 rounded-full transition-all duration-700" style={{ width: `${pct}%`, background: color }} />
               </div>
             </div>
