@@ -202,16 +202,34 @@ const GensetDetailView = ({ unit, onBack }: GensetDetailViewProps) => {
       {/* === FUEL & COST TAB === */}
       {tab === 'fuel' && (
         <div className="space-y-4">
-          {/* Top: Gauge + KPIs */}
+          {/* Row 1: Fuel Gauge + Key Metrics + Fuel Events Timeline */}
           <div className="grid grid-cols-12 gap-4">
-            {/* Fuel gauge */}
+            {/* Fuel Gauge — large, prominent */}
             <div className="col-span-3 card-surface p-5 flex flex-col items-center justify-center">
-              <div className="label-upper mb-3">Tank Level</div>
+              <div className="label-upper mb-2">Tank Status</div>
               <FuelGaugeRing pct={unit.fuelPct} litres={unit.fuelLitres} capacity={unit.tankCapacity} />
-              <div className="text-[11px] text-muted-foreground mt-2">Last refill: {unit.lastRefillDate} ({unit.lastRefillLitres}L)</div>
+              <div className="mt-3 w-full space-y-1.5">
+                <div className="flex justify-between text-[10px]">
+                  <span className="text-muted-foreground">Tank Capacity</span>
+                  <span className="text-foreground font-medium">{unit.tankCapacity} L</span>
+                </div>
+                <div className="flex justify-between text-[10px]">
+                  <span className="text-muted-foreground">Current Level</span>
+                  <span className="text-foreground font-medium">{unit.fuelLitres} L</span>
+                </div>
+                <div className="flex justify-between text-[10px]">
+                  <span className="text-muted-foreground">Last Refill</span>
+                  <span className="text-foreground font-medium">{unit.lastRefillDate}</span>
+                </div>
+                <div className="flex justify-between text-[10px]">
+                  <span className="text-muted-foreground">Refill Qty</span>
+                  <span className="text-foreground font-medium">{unit.lastRefillLitres} L</span>
+                </div>
+              </div>
             </div>
-            {/* KPI Grid */}
-            <div className="col-span-9 grid grid-cols-4 gap-3">
+
+            {/* Key KPIs — 2 rows of 3 */}
+            <div className="col-span-5 grid grid-cols-3 gap-3">
               <MetricTile label="Burn Rate" value={unit.consumptionRate} unit="L/hr" icon={Droplets} color="hsl(var(--destructive))" />
               <MetricTile label="Avg Rate (24h)" value={unit.avgConsumptionRate} unit="L/hr" icon={Activity} color="hsl(var(--info))" />
               <MetricTile label="Est. Runtime" value={estRuntime} unit="hrs" icon={Clock}
@@ -219,27 +237,101 @@ const GensetDetailView = ({ unit, onBack }: GensetDetailViewProps) => {
               <MetricTile label="SFC" value={unit.specificFuelConsumption} unit="g/kWh" icon={Gauge}
                 color={unit.specificFuelConsumption > 240 ? 'hsl(var(--warning))' : 'hsl(var(--primary))'} />
               <MetricTile label="Fuel Efficiency" value={unit.fuelEfficiency} unit="kWh/L" icon={TrendingUp} color="hsl(var(--primary))" />
-              <MetricTile label="Daily Fuel Cost" value={`CDF ${dailyCost.toLocaleString()}`} unit="" icon={DollarSign} color="hsl(var(--warning))" />
-              <MetricTile label="Cost per kWh" value={`CDF ${costPerKWh}`} unit="" icon={DollarSign} color="hsl(var(--info))" />
               <MetricTile label="Lifetime Used" value={`${(unit.totalFuelUsed / 1000).toFixed(0)}k`} unit="litres" icon={Fuel} />
+            </div>
+
+            {/* Fuel Fill & Eject Events */}
+            <div className="col-span-4 card-surface p-4 flex flex-col">
+              <div className="flex items-center gap-2 mb-3">
+                <Fuel size={14} className="text-primary" />
+                <span className="text-[12px] font-semibold text-foreground">Fuel Events Log</span>
+              </div>
+              <div className="flex-1 overflow-y-auto space-y-2" style={{ maxHeight: 220, scrollbarWidth: 'thin' }}>
+                {(() => {
+                  const events = [
+                    { type: 'fill' as const, date: unit.lastRefillDate, qty: unit.lastRefillLitres, level: unit.fuelPct + 15, by: 'Tanker #T-204' },
+                    { type: 'fill' as const, date: '05/04/2026', qty: 400, level: 82, by: 'Tanker #T-112' },
+                    { type: 'fill' as const, date: '28/03/2026', qty: 600, level: 90, by: 'Tanker #T-204' },
+                    ...(fuelRecords.some(f => f.anomaly) ? [
+                      { type: 'eject' as const, date: '03/04/2026', qty: Math.round(fuelRecords.find(f => f.anomaly)?.expectedLevel || 0) - Math.round(fuelRecords.find(f => f.anomaly)?.level || 0), level: fuelRecords.find(f => f.anomaly)?.level || 0, by: 'Suspected theft' },
+                    ] : []),
+                    { type: 'fill' as const, date: '20/03/2026', qty: 500, level: 88, by: 'Tanker #T-305' },
+                  ];
+                  return events.map((ev, i) => (
+                    <div key={i} className={`flex items-center gap-2.5 p-2 rounded-lg border ${
+                      ev.type === 'eject' ? 'border-destructive/30 bg-destructive/5' : 'border-border bg-secondary/20'
+                    }`}>
+                      <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                        ev.type === 'eject' ? 'bg-destructive/15' : 'bg-primary/10'
+                      }`}>
+                        {ev.type === 'fill'
+                          ? <Fuel size={13} className="text-primary" />
+                          : <AlertTriangle size={13} className="text-destructive" />}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <span className={`text-[11px] font-semibold ${ev.type === 'eject' ? 'text-destructive' : 'text-foreground'}`}>
+                            {ev.type === 'fill' ? `+${ev.qty} L Filled` : `-${ev.qty} L Ejected`}
+                          </span>
+                        </div>
+                        <div className="text-[9px] text-muted-foreground">{ev.date} · {ev.by} · Level: {ev.level}%</div>
+                      </div>
+                    </div>
+                  ));
+                })()}
+              </div>
             </div>
           </div>
 
-          {/* Charts row */}
-          <div className="grid grid-cols-2 gap-4">
-            <div className="card-surface p-4">
-              <div className="label-upper mb-3">Daily Consumption vs Refills</div>
-              <ResponsiveContainer width="100%" height={200}>
-                <ComposedChart data={fuelRecords}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
-                  <XAxis dataKey="date" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }} axisLine={false} tickLine={false} />
-                  <YAxis tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }} axisLine={false} tickLine={false} width={35} />
-                  <Tooltip contentStyle={chartTooltipStyle} />
-                  <Bar dataKey="consumed" name="Consumed (L)" fill="hsl(var(--destructive))" opacity={0.7} radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="refilled" name="Refilled (L)" fill="hsl(var(--primary))" opacity={0.7} radius={[4, 4, 0, 0]} />
-                </ComposedChart>
-              </ResponsiveContainer>
+          {/* Row 2: Cost Analytics */}
+          <div className="grid grid-cols-4 gap-3">
+            <div className="card-inner p-4 flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-warning/10 flex items-center justify-center">
+                <DollarSign size={18} className="text-warning" />
+              </div>
+              <div>
+                <div className="text-[9px] uppercase tracking-wider text-muted-foreground">Daily Fuel Cost</div>
+                <div className="text-[18px] font-bold text-warning">CDF {dailyCost.toLocaleString()}</div>
+                <div className="text-[9px] text-muted-foreground">@ CDF {unit.fuelCostPerLitre}/L</div>
+              </div>
             </div>
+            <div className="card-inner p-4 flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-info/10 flex items-center justify-center">
+                <DollarSign size={18} className="text-info" />
+              </div>
+              <div>
+                <div className="text-[9px] uppercase tracking-wider text-muted-foreground">Cost per kWh</div>
+                <div className="text-[18px] font-bold text-info">CDF {costPerKWh}</div>
+                <div className="text-[9px] text-muted-foreground">{isRunning ? 'Active generation' : 'Unit idle'}</div>
+              </div>
+            </div>
+            <div className="card-inner p-4 flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                <TrendingUp size={18} className="text-primary" />
+              </div>
+              <div>
+                <div className="text-[9px] uppercase tracking-wider text-muted-foreground">Weekly Consumption</div>
+                <div className="text-[18px] font-bold text-foreground">{totalConsumed.toLocaleString()} L</div>
+                <div className="text-[9px] text-muted-foreground">{totalRuntime.toFixed(0)} hrs runtime</div>
+              </div>
+            </div>
+            <div className="card-inner p-4 flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-destructive/10 flex items-center justify-center">
+                <AlertTriangle size={18} className="text-destructive" />
+              </div>
+              <div>
+                <div className="text-[9px] uppercase tracking-wider text-muted-foreground">Anomalies Detected</div>
+                <div className="text-[18px] font-bold" style={{ color: fuelRecords.filter(f => f.anomaly).length > 0 ? 'hsl(var(--destructive))' : 'hsl(var(--primary))' }}>
+                  {fuelRecords.filter(f => f.anomaly).length}
+                </div>
+                <div className="text-[9px] text-muted-foreground">{fuelRecords.filter(f => f.anomaly).length > 0 ? 'Review required' : 'No issues'}</div>
+              </div>
+            </div>
+          </div>
+
+          {/* Row 3: Charts — 3 columns */}
+          <div className="grid grid-cols-3 gap-4">
+            {/* Tank Level with Anomaly Markers */}
             <div className="card-surface p-4">
               <div className="label-upper mb-3">Tank Level Trend</div>
               <ResponsiveContainer width="100%" height={200}>
@@ -249,17 +341,89 @@ const GensetDetailView = ({ unit, onBack }: GensetDetailViewProps) => {
                       <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.3} />
                       <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0} />
                     </linearGradient>
+                    <linearGradient id="expectedGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="hsl(var(--warning))" stopOpacity={0.15} />
+                      <stop offset="100%" stopColor="hsl(var(--warning))" stopOpacity={0} />
+                    </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                   <XAxis dataKey="date" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }} axisLine={false} tickLine={false} />
                   <YAxis domain={[0, 100]} tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }} axisLine={false} tickLine={false} width={30} />
                   <Tooltip contentStyle={chartTooltipStyle} />
-                  <ReferenceLine y={25} stroke="hsl(var(--destructive))" strokeDasharray="4 4" />
-                  <Area type="monotone" dataKey="level" stroke="hsl(var(--primary))" strokeWidth={2} fill="url(#fuelGrad)" />
+                  <Legend wrapperStyle={{ fontSize: 10 }} />
+                  <ReferenceLine y={25} stroke="hsl(var(--destructive))" strokeDasharray="4 4" label={{ value: 'Low', fill: 'hsl(var(--destructive))', fontSize: 9 }} />
+                  <Area type="monotone" dataKey="expectedLevel" name="Expected" stroke="hsl(var(--warning))" strokeWidth={1.5} strokeDasharray="4 4" fill="url(#expectedGrad)" />
+                  <Area type="monotone" dataKey="level" name="Actual" stroke="hsl(var(--primary))" strokeWidth={2} fill="url(#fuelGrad)" />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
+
+            {/* Consumption vs Refills */}
+            <div className="card-surface p-4">
+              <div className="label-upper mb-3">Consumption vs Refills</div>
+              <ResponsiveContainer width="100%" height={200}>
+                <ComposedChart data={fuelRecords}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
+                  <XAxis dataKey="date" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }} axisLine={false} tickLine={false} />
+                  <YAxis tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }} axisLine={false} tickLine={false} width={35} />
+                  <Tooltip contentStyle={chartTooltipStyle} />
+                  <Legend wrapperStyle={{ fontSize: 10 }} />
+                  <Bar dataKey="consumed" name="Consumed (L)" fill="hsl(var(--destructive))" opacity={0.7} radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="refilled" name="Refilled (L)" fill="hsl(var(--primary))" opacity={0.7} radius={[4, 4, 0, 0]} />
+                  <Line type="monotone" dataKey="avgRate" name="Avg Rate" stroke="hsl(var(--warning))" strokeWidth={2} dot={false} />
+                </ComposedChart>
+              </ResponsiveContainer>
+            </div>
+
+            {/* Runtime & Efficiency */}
+            <div className="card-surface p-4">
+              <div className="label-upper mb-3">Daily Runtime (hrs)</div>
+              <ResponsiveContainer width="100%" height={200}>
+                <BarChart data={fuelRecords}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
+                  <XAxis dataKey="date" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }} axisLine={false} tickLine={false} />
+                  <YAxis tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }} axisLine={false} tickLine={false} width={25} />
+                  <Tooltip contentStyle={chartTooltipStyle} />
+                  <Bar dataKey="runtime" name="Runtime (hrs)" fill="hsl(var(--info))" opacity={0.8} radius={[4, 4, 0, 0]}>
+                    {fuelRecords.map((entry, idx) => (
+                      <Cell key={idx} fill={entry.anomaly ? 'hsl(var(--destructive))' : 'hsl(var(--info))'} opacity={0.8} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
           </div>
+
+          {/* Row 4: Fuel Theft / Anomaly Detection Panel */}
+          {fuelRecords.some(f => f.anomaly) && (
+            <div className="card-surface p-4 border-l-4 border-l-destructive">
+              <div className="flex items-center gap-2 mb-3">
+                <AlertTriangle size={16} className="text-destructive" />
+                <span className="text-[14px] font-semibold text-destructive">Fuel Anomaly Detection</span>
+                <span className="ml-auto px-2 py-0.5 rounded-full text-[10px] font-medium bg-destructive/10 text-destructive">
+                  {fuelRecords.filter(f => f.anomaly).length} anomal{fuelRecords.filter(f => f.anomaly).length > 1 ? 'ies' : 'y'}
+                </span>
+              </div>
+              <div className="space-y-2">
+                {fuelRecords.filter(f => f.anomaly).map((f, i) => (
+                  <div key={i} className="flex items-center gap-3 p-3 rounded-xl bg-destructive/5 border border-destructive/20">
+                    <div className="w-8 h-8 rounded-lg bg-destructive/10 flex items-center justify-center shrink-0">
+                      <AlertTriangle size={14} className="text-destructive" />
+                    </div>
+                    <div className="flex-1">
+                      <div className="text-[12px] font-semibold text-destructive">
+                        Unexpected drop on {f.date} — {f.expectedLevel - f.level}% discrepancy
+                      </div>
+                      <div className="text-[10px] text-muted-foreground">
+                        Expected: {f.expectedLevel}% → Actual: {f.level}% · Possible theft: ~{Math.round((f.expectedLevel - f.level) * unit.tankCapacity / 100)} L
+                      </div>
+                    </div>
+                    <span className="px-2 py-1 rounded-lg text-[10px] font-medium bg-destructive/10 text-destructive">Investigate</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
 
