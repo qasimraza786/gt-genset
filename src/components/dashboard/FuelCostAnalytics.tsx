@@ -74,27 +74,27 @@ const FuelCostAnalytics = () => {
     <div className="grid grid-cols-6 gap-3">
       {[
         {
-          label: 'MTD spend', value: `$${currentMonthSpend.toLocaleString()}`,
-          sub: `of $${currentMonthBudget.toLocaleString()} budget`,
+          label: 'MTD spend', value: `${currencySymbol} ${currentMonthSpend.toLocaleString()}`,
+          sub: `of ${currencySymbol} ${currentMonthBudget.toLocaleString()} budget`,
           color: currentMonthSpend > currentMonthBudget * (daysPassed / daysInMonth) * 1.1 ? 'hsl(var(--warning))' : 'hsl(var(--primary))',
           icon: DollarSign,
           progress: (currentMonthSpend / currentMonthBudget) * 100,
         },
         {
-          label: 'Projected month', value: `$${projectedMonthly.toLocaleString()}`,
+          label: 'Projected month', value: `${currencySymbol} ${projectedMonthly.toLocaleString()}`,
           sub: projectedVariance > 0 ? `${projectedVariancePct}% over budget` : `${Math.abs(Number(projectedVariancePct))}% under`,
           color: projectedVariance > 0 ? 'hsl(var(--destructive))' : 'hsl(var(--primary))',
           icon: Target,
         },
         {
-          label: 'Avg daily cost', value: `$${avgDailyCost.toLocaleString()}`,
+          label: 'Avg daily cost', value: `${currencySymbol} ${avgDailyCost.toLocaleString()}`,
           sub: `${daysPassed} days tracked`,
           color: 'hsl(var(--purple))',
           icon: BarChart3,
         },
         {
-          label: 'Cost per kWh', value: `$${currentCostPerKwh.toFixed(3)}`,
-          sub: costTrend > 0 ? `↑ $${costTrend.toFixed(3)} vs last week` : `↓ $${Math.abs(costTrend).toFixed(3)} vs last week`,
+          label: 'Cost per kWh', value: `${currencySymbol} ${currentCostPerKwh.toFixed(3)}`,
+          sub: costTrend > 0 ? `↑ ${currencySymbol} ${costTrend.toFixed(3)} vs last week` : `↓ ${currencySymbol} ${Math.abs(costTrend).toFixed(3)} vs last week`,
           color: costTrend > 0 ? 'hsl(var(--warning))' : 'hsl(var(--primary))',
           icon: costTrend > 0 ? TrendingUp : TrendingDown,
         },
