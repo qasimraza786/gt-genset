@@ -7,6 +7,7 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 import { GensetUnit, PhaseData } from '@/data/gensets';
 import { getHistoricalData, getMaintenanceRecords, getFuelRecords, MaintenanceRecord } from '@/data/gensetDetail';
 import StatusBadge from './StatusBadge';
+import KpiSelector from './KpiSelector';
 
 interface GensetDetailViewProps {
   unit: GensetUnit;
