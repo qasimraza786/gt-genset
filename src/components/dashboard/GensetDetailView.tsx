@@ -404,6 +404,11 @@ const GensetDetailView = ({ unit, onBack }: GensetDetailViewProps) => {
         </div>
       )}
 
+      {/* === REMOTE CONTROL TAB === */}
+      {tab === 'control' && (
+        <RemoteControlPanel unit={unit} />
+      )}
+
       {/* === TRENDS TAB === */}
       {tab === 'trends' && (
         <div className="space-y-4">
