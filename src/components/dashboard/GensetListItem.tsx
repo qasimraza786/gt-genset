@@ -103,8 +103,8 @@ const GensetListItem = ({ unit, isActive, onClick, onViewDetails }: GensetListIt
               <Zap size={18} className="text-primary" />
             </div>
             <div>
-              <div className="text-[15px] font-bold text-foreground">{unit.id}</div>
-              <div className="text-[11px] text-muted-foreground">{unit.site}</div>
+              <div className="text-[15px] font-bold text-foreground">{displayName}</div>
+              <div className="text-[11px] text-muted-foreground">{displaySite}</div>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -286,7 +286,7 @@ const GensetListItem = ({ unit, isActive, onClick, onViewDetails }: GensetListIt
         <div className="pt-2 border-t border-border/50 flex items-center justify-between">
           <div className="flex items-center gap-2 flex-1 min-w-0">
             <MapPin size={13} className="text-muted-foreground shrink-0" />
-            <span className="text-[11px] text-muted-foreground truncate">{unit.address}</span>
+            <span className="text-[11px] text-muted-foreground truncate">{displayAddress}</span>
           </div>
           {onViewDetails && (
             <button
