@@ -263,7 +263,7 @@ const GensetListItem = ({ unit, isActive, onClick, onViewDetails }: GensetListIt
             </div>
             <div>
               <div className="text-[9px] text-muted-foreground uppercase tracking-wider">Today Run</div>
-              <div className="text-[12px] font-semibold text-foreground">{runDuration || '0h 0m'}</div>
+              <div className="text-[12px] font-semibold text-foreground">{todayRun}</div>
             </div>
           </div>
           <div className="flex items-center gap-2.5 p-2.5 rounded-xl bg-secondary/30">
