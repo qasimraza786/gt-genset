@@ -99,7 +99,7 @@ const FuelCostAnalytics = () => {
           icon: costTrend > 0 ? TrendingUp : TrendingDown,
         },
         {
-          label: 'Fuel rate', value: `${FUEL_PRICE_USD}/L`,
+          label: 'Fuel rate', value: `${currencySymbol} ${fuelPrice}/L`,
           sub: 'Current procurement rate',
           color: 'hsl(var(--purple))',
           icon: Fuel,
