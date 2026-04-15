@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { useCurrency } from '@/contexts/CurrencyContext';
 import Sidebar from '@/components/dashboard/Sidebar';
 import Topbar from '@/components/dashboard/Topbar';
 import {
@@ -104,19 +105,15 @@ const PasswordInput = ({ value, onChange, show, onToggleShow, placeholder }: Pas
 );
 
 const SettingsPage = () => {
+  const currency = useCurrency();
   const [tab, setTab] = useState<SettingsTab>('general');
   const [darkMode, setDarkMode] = useState(true);
   const [autoRefresh, setAutoRefresh] = useState(true);
   const [mapProvider, setMapProvider] = useState('openstreetmap');
   const [timezone, setTimezone] = useState('GMT+5');
   
-  // Custom currency
-  const [currencyName, setCurrencyName] = useState('Pakistani Rupee');
-  const [currencyCode, setCurrencyCode] = useState('PKR');
-  const [currencySymbol, setCurrencySymbol] = useState('Rs');
-  
-  // Fuel price
-  const [fuelPrice, setFuelPrice] = useState('290');
+  // Local fuel price as string for editing
+  const [fuelPriceStr, setFuelPriceStr] = useState(String(currency.fuelPrice));
   
   // Notification
   const [emailAlerts, setEmailAlerts] = useState(true);
