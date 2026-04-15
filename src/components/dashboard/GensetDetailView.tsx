@@ -7,6 +7,7 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 import { GensetUnit, PhaseData } from '@/data/gensets';
 import { getHistoricalData, getMaintenanceRecords, getFuelRecords, MaintenanceRecord } from '@/data/gensetDetail';
 import StatusBadge from './StatusBadge';
+import KpiSelector from './KpiSelector';
 
 interface GensetDetailViewProps {
   unit: GensetUnit;
@@ -183,33 +184,8 @@ const GensetDetailView = ({ unit, onBack }: GensetDetailViewProps) => {
           <div className="ml-auto text-[10px] text-muted-foreground">Last: {unit.lastUpdate}</div>
         </div>
 
-        {/* Critical KPI tiles */}
-        <div className="grid grid-cols-8 gap-2">
-          {[
-            { label: 'Power Output', value: `${unit.powerKW} kW`, max: 500, icon: Zap, color: 'hsl(var(--primary))' },
-            { label: 'Engine Load', value: `${unit.engineLoad}%`, max: 100, icon: Gauge, color: unit.engineLoad > 85 ? 'hsl(var(--destructive))' : unit.engineLoad > 70 ? 'hsl(var(--warning))' : 'hsl(var(--primary))' },
-            { label: 'Fuel Level', value: `${unit.fuelPct}%`, max: 100, icon: Fuel, color: unit.fuelPct < 25 ? 'hsl(var(--destructive))' : unit.fuelPct < 50 ? 'hsl(var(--warning))' : 'hsl(var(--primary))' },
-            { label: 'Coolant Temp', value: `${unit.coolantTemp}°C`, max: 110, icon: Thermometer, color: unit.coolantTemp > 95 ? 'hsl(var(--destructive))' : unit.coolantTemp > 85 ? 'hsl(var(--warning))' : 'hsl(var(--primary))' },
-            { label: 'Oil Pressure', value: `${unit.oilPressure} bar`, max: 6, icon: Activity, color: unit.oilPressure < 2 ? 'hsl(var(--destructive))' : 'hsl(var(--primary))' },
-            { label: 'RPM', value: `${unit.rpm}`, max: 1800, icon: Settings, color: Math.abs(unit.rpm - 1500) > 50 ? 'hsl(var(--warning))' : 'hsl(var(--primary))' },
-            { label: 'Voltage', value: `${unit.voltage}V`, max: 440, icon: Zap, color: unit.voltage < 370 || unit.voltage > 420 ? 'hsl(var(--warning))' : 'hsl(var(--primary))' },
-            { label: 'Run Hours', value: unit.runHours.toLocaleString(), max: 10000, icon: Clock, color: unit.runHours > 8000 ? 'hsl(var(--warning))' : 'hsl(var(--primary))' },
-          ].map(k => {
-            const pct = k.max ? Math.min((parseFloat(String(k.value)) / k.max) * 100, 100) : 0;
-            return (
-              <div key={k.label} className="card-surface p-2.5 rounded-xl">
-                <div className="flex items-center gap-1.5 mb-1">
-                  <k.icon size={12} style={{ color: k.color }} />
-                  <span className="text-[8px] uppercase tracking-wider text-muted-foreground">{k.label}</span>
-                </div>
-                <div className="text-[16px] font-bold leading-tight" style={{ color: k.color }}>{k.value}</div>
-                <div className="w-full h-1 rounded-full bg-border mt-1.5">
-                  <div className="h-full rounded-full transition-all duration-700" style={{ width: `${pct}%`, background: k.color }} />
-                </div>
-              </div>
-            );
-          })}
-        </div>
+        {/* Customizable KPI tiles */}
+        <KpiSelector unit={unit} />
       </div>
 
       {/* Tab bar */}
