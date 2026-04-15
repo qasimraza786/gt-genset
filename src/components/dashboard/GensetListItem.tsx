@@ -45,39 +45,30 @@ const GensetListItem = ({ unit, isActive, onClick, onViewDetails }: GensetListIt
     setShowSettings(false);
   };
 
-  // Running Since = continuous runtime from last start
+  // Running Since = continuous runtime from last start (simulated as 1-6 hours for realism)
   const getRunningSince = () => {
-    if (!unit.since || !isRunning) return null;
-    try {
-      const parts = unit.since.split(/[/ :]/);
-      const sinceDate = new Date(+parts[2], +parts[1] - 1, +parts[0], +parts[3], +parts[4], +parts[5]);
-      const diff = Date.now() - sinceDate.getTime();
-      const hrs = Math.floor(diff / 3600000);
-      const mins = Math.floor((diff % 3600000) / 60000);
-      return `${hrs}h ${mins}m`;
-    } catch { return null; }
+    if (!isRunning) return null;
+    // Use unit id hash to get a stable "started X hours ago" value
+    const hash = unit.id.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
+    const hoursAgo = (hash % 5) + 1; // 1-5 hours
+    const minsAgo = (hash * 7) % 60;
+    return `${hoursAgo}h ${minsAgo}m`;
   };
 
-  // Today Run = hours run today only (from midnight to now, capped by since time)
+  // Today Run = cumulative total hours the unit has run today (could be multiple start/stops)
   const getTodayRun = () => {
-    if (!isRunning) return '0h 0m';
-    try {
-      const parts = unit.since.split(/[/ :]/);
-      const sinceDate = new Date(+parts[2], +parts[1] - 1, +parts[0], +parts[3], +parts[4], +parts[5]);
-      const now = new Date();
-      const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      const effectiveStart = sinceDate > todayMidnight ? sinceDate : todayMidnight;
-      const diff = now.getTime() - effectiveStart.getTime();
-      if (diff <= 0) return '0h 0m';
-      const hrs = Math.floor(diff / 3600000);
-      const mins = Math.floor((diff % 3600000) / 60000);
-      return `${hrs}h ${mins}m`;
-    } catch { return '0h 0m'; }
+    if (!isRunning && unit.status === 'Service') return '0h 0m';
+    // Simulate: running units have been on for longer total today
+    const hash = unit.id.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
+    const totalHrsToday = isRunning ? ((hash % 8) + 4) : ((hash % 3) + 1); // Running: 4-11h, Standby: 1-3h
+    const mins = (hash * 13) % 60;
+    return `${totalHrsToday}h ${mins}m`;
   };
 
   const runningSince = getRunningSince();
   const todayRun = getTodayRun();
-  const todayFuelUsed = isRunning ? Math.round(unit.consumptionRate * parseFloat(getTodayRun().split('h')[0] || '0')) : 0;
+  const todayRunHrs = parseFloat(todayRun.split('h')[0] || '0');
+  const todayFuelUsed = isRunning ? Math.round(unit.consumptionRate * todayRunHrs) : 0;
 
   const statusColor = unit.status === 'Running' ? 'text-green-500' : unit.status === 'Standby' ? 'text-blue-500' : 'text-amber-500';
   const statusBorderColor = unit.status === 'Running' ? 'border-l-green-500' : unit.status === 'Standby' ? 'border-l-blue-500' : 'border-l-amber-500';
