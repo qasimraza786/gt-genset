@@ -98,10 +98,10 @@ const SettingsPage = () => {
     </select>
   );
 
-  const TextInput = ({ value, onChange, suffix, placeholder, className: cls }: { value: string; onChange: (v: string) => void; suffix?: string; placeholder?: string; className?: string }) => (
+  const TextInput = ({ value, onChange, suffix, placeholder, className: cls, align }: { value: string; onChange: (v: string) => void; suffix?: string; placeholder?: string; className?: string; align?: 'left' | 'right' }) => (
     <div className="flex items-center gap-2">
       <input type="text" value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder}
-        className={`px-3 py-1.5 rounded-lg bg-secondary/50 border border-border text-[12px] text-foreground text-right focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all ${cls || 'w-24'}`} />
+        className={`px-3 py-1.5 rounded-lg bg-secondary/50 border border-border text-[12px] text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all ${align === 'left' ? 'text-left' : 'text-right'} ${cls || 'w-24'}`} />
       {suffix && <span className="text-[11px] text-muted-foreground">{suffix}</span>}
     </div>
   );
