@@ -23,11 +23,8 @@ const ALL_KPIS: KpiDef[] = [
   { key: 'frequency', label: 'Frequency', getValue: u => `${u.frequency} Hz`, getMax: () => 55, icon: Radio, getColor: u => Math.abs(u.frequency - 50) > 1 ? 'hsl(var(--warning))' : 'hsl(var(--primary))' },
   { key: 'battery', label: 'Battery', getValue: u => `${u.batteryVoltage}V`, getMax: () => 30, icon: Battery, getColor: u => u.batteryVoltage < 24 ? 'hsl(var(--warning))' : 'hsl(var(--primary))' },
   { key: 'burnrate', label: 'Burn Rate', getValue: u => `${u.consumptionRate} L/hr`, getMax: () => 60, icon: Droplets, getColor: () => 'hsl(var(--info))' },
-  { key: 'current', label: 'Current', getValue: u => `${u.current}A`, getMax: () => 600, icon: PlugZag, getColor: () => 'hsl(var(--primary))' },
+  { key: 'current', label: 'Current', getValue: u => `${(u as any).current || 0}A`, getMax: () => 600, icon: PlugZap, getColor: () => 'hsl(var(--primary))' },
 ];
-
-// Fix icon alias
-const PlugZag = PlugZap;
 
 const STORAGE_KEY = 'dashboard-selected-kpis';
 const DEFAULT_KEYS = ['power', 'load', 'fuel', 'coolant', 'oil', 'rpm', 'voltage', 'runhours'];
