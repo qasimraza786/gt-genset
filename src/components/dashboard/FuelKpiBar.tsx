@@ -38,8 +38,8 @@ const FuelKpiBar = ({ gensets }: FuelKpiBarProps) => {
     },
     {
       icon: DollarSign, label: 'Daily Fuel Cost',
-      value: `₨${Math.round(dailyFleetCost).toLocaleString()}`,
-      sub: `₨${gensets[0]?.fuelCostPerLitre}/L avg`,
+      value: `CDF ${Math.round(dailyFleetCost).toLocaleString()}`,
+      sub: `CDF ${gensets[0]?.fuelCostPerLitre}/L avg`,
       color: 'hsl(var(--warning))',
     },
     {
