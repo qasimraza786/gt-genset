@@ -360,7 +360,15 @@ const GensetDetailView = ({ unit, onBack }: GensetDetailViewProps) => {
               color={unit.exhaustTemp > 450 ? 'hsl(var(--destructive))' : 'hsl(var(--foreground))'} />
             <MetricTile label="Turbo Boost" value={unit.turboBoostPressure} unit="bar" icon={Wind} color="hsl(var(--info))" />
             <MetricTile label="Intake Air" value={unit.intakeAirTemp} unit="°C" icon={Wind} />
+            <MetricTile label="Oil Temp" value={unit.oilTemp} unit="°C" icon={Thermometer}
+              color={unit.oilTemp > 110 ? 'hsl(var(--destructive))' : 'hsl(var(--foreground))'} />
+          </div>
+          <div className="grid grid-cols-4 gap-3">
             <MetricTile label="Crankcase" value={unit.crankcasePress} unit="mbar" icon={Gauge} />
+            <MetricTile label="Charge Alt V" value={unit.chargeAltVoltage} unit="V" icon={Battery} color="hsl(var(--info))" />
+            <MetricTile label="Earth Current" value={unit.earthCurrent} unit="A" icon={Zap}
+              color={unit.earthCurrent > 2 ? 'hsl(var(--destructive))' : 'hsl(var(--foreground))'} warn={unit.earthCurrent > 2} />
+            <MetricTile label="Engine Starts" value={unit.engineStarts.toLocaleString()} unit="" icon={Power} />
           </div>
           <div className="grid grid-cols-4 gap-3">
             <MetricTile label="Battery Voltage" value={unit.batteryVoltage} unit="V" icon={Battery}
