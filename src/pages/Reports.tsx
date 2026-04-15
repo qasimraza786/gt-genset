@@ -376,7 +376,7 @@ const Reports = () => {
                       <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                       <XAxis type="number" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }} />
                       <YAxis type="category" dataKey="name" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }} width={55} />
-                      <Tooltip contentStyle={chartTooltipStyle} formatter={(v: number) => [`PKR ${v}`, 'Cost/kWh']} />
+                      <Tooltip contentStyle={chartTooltipStyle} formatter={(v: number) => [`CDF ${v}`, 'Cost/kWh']} />
                       <Bar dataKey="costPerKWh" fill="hsl(var(--warning))" radius={[0, 4, 4, 0]} />
                     </BarChart>
                   </ResponsiveContainer>

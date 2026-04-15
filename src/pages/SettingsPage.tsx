@@ -12,9 +12,9 @@ const SettingsPage = () => {
   const [autoRefresh, setAutoRefresh] = useState(true);
   const [refreshInterval, setRefreshInterval] = useState('3');
   const [mapProvider, setMapProvider] = useState('openstreetmap');
-  const [timezone, setTimezone] = useState('Asia/Karachi');
-  const [currency, setCurrency] = useState('PKR');
-  const [fuelPrice, setFuelPrice] = useState('290');
+  const [timezone, setTimezone] = useState('Africa/Kinshasa');
+  const [currency, setCurrency] = useState('CDF');
+  const [fuelPrice, setFuelPrice] = useState('3200');
   const [emailAlerts, setEmailAlerts] = useState(true);
   const [smsAlerts, setSmsAlerts] = useState(false);
   const [pushNotif, setPushNotif] = useState(true);
