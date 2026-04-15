@@ -171,35 +171,44 @@ const GensetDetailView = ({ unit, onBack }: GensetDetailViewProps) => {
   return (
     <div className="space-y-4 animate-fade-up">
       {/* Header */}
-      <div className="flex items-center gap-4">
-        <button onClick={onBack} className="p-2 rounded-lg hover:bg-secondary/50 transition-colors text-muted-foreground hover:text-foreground">
-          <ArrowLeft size={20} />
-        </button>
-        <div className="flex-1">
-          <div className="flex items-center gap-3">
-            <span className="text-[20px] font-semibold text-foreground">{unit.id}</span>
-            <StatusBadge status={unit.status} pulse={isRunning} />
-            <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-secondary text-secondary-foreground">{unit.controllerMode}</span>
-          </div>
-          <div className="text-[12px] text-muted-foreground">{unit.site} · {unit.controllerModel} · {unit.engine} · {unit.alternator}</div>
-          <div className="text-[11px] text-muted-foreground">S/N: {unit.serialNumber} · Last: {unit.lastUpdate}</div>
+      <div className="space-y-3">
+        {/* Back button + unit ID row */}
+        <div className="flex items-center gap-3">
+          <button onClick={onBack} className="p-2 rounded-lg hover:bg-secondary/50 transition-colors text-muted-foreground hover:text-foreground">
+            <ArrowLeft size={20} />
+          </button>
+          <span className="text-[18px] font-semibold text-foreground">{unit.id}</span>
+          <StatusBadge status={unit.status} pulse={isRunning} />
+          <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-secondary text-secondary-foreground">{unit.controllerMode}</span>
+          <div className="ml-auto text-[10px] text-muted-foreground">Last: {unit.lastUpdate}</div>
         </div>
-        {/* Quick stats */}
-        <div className="flex gap-2">
+
+        {/* Critical KPI tiles */}
+        <div className="grid grid-cols-8 gap-2">
           {[
-            { label: 'Run hrs', value: unit.runHours.toLocaleString(), icon: Clock },
-            { label: 'Power', value: `${unit.powerKW} kW`, icon: Zap },
-            { label: 'Fuel', value: `${unit.fuelPct}%`, icon: Fuel },
-            { label: 'Load', value: `${unit.engineLoad}%`, icon: Gauge },
-          ].map(s => (
-            <div key={s.label} className="card-surface px-3 py-2 flex items-center gap-2">
-              <s.icon size={14} className="text-muted-foreground" />
-              <div>
-                <div className="text-[9px] text-muted-foreground">{s.label}</div>
-                <div className="text-[14px] font-medium text-foreground">{s.value}</div>
+            { label: 'Power Output', value: `${unit.powerKW} kW`, max: unit.ratedPowerKVA, icon: Zap, color: 'hsl(var(--primary))' },
+            { label: 'Engine Load', value: `${unit.engineLoad}%`, max: 100, icon: Gauge, color: unit.engineLoad > 85 ? 'hsl(var(--destructive))' : unit.engineLoad > 70 ? 'hsl(var(--warning))' : 'hsl(var(--primary))' },
+            { label: 'Fuel Level', value: `${unit.fuelPct}%`, max: 100, icon: Fuel, color: unit.fuelPct < 25 ? 'hsl(var(--destructive))' : unit.fuelPct < 50 ? 'hsl(var(--warning))' : 'hsl(var(--primary))' },
+            { label: 'Coolant Temp', value: `${unit.coolantTemp}°C`, max: 110, icon: Thermometer, color: unit.coolantTemp > 95 ? 'hsl(var(--destructive))' : unit.coolantTemp > 85 ? 'hsl(var(--warning))' : 'hsl(var(--primary))' },
+            { label: 'Oil Pressure', value: `${unit.oilPressure} bar`, max: 6, icon: Activity, color: unit.oilPressure < 2 ? 'hsl(var(--destructive))' : 'hsl(var(--primary))' },
+            { label: 'RPM', value: `${unit.rpm}`, max: 1800, icon: Settings, color: Math.abs(unit.rpm - 1500) > 50 ? 'hsl(var(--warning))' : 'hsl(var(--primary))' },
+            { label: 'Voltage', value: `${unit.voltage}V`, max: 440, icon: Zap, color: unit.voltage < 370 || unit.voltage > 420 ? 'hsl(var(--warning))' : 'hsl(var(--primary))' },
+            { label: 'Run Hours', value: unit.runHours.toLocaleString(), max: 10000, icon: Clock, color: unit.runHours > 8000 ? 'hsl(var(--warning))' : 'hsl(var(--primary))' },
+          ].map(k => {
+            const pct = k.max ? Math.min((parseFloat(String(k.value)) / k.max) * 100, 100) : 0;
+            return (
+              <div key={k.label} className="card-surface p-2.5 rounded-xl">
+                <div className="flex items-center gap-1.5 mb-1">
+                  <k.icon size={12} style={{ color: k.color }} />
+                  <span className="text-[8px] uppercase tracking-wider text-muted-foreground">{k.label}</span>
+                </div>
+                <div className="text-[16px] font-bold leading-tight" style={{ color: k.color }}>{k.value}</div>
+                <div className="w-full h-1 rounded-full bg-border mt-1.5">
+                  <div className="h-full rounded-full transition-all duration-700" style={{ width: `${pct}%`, background: k.color }} />
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
 
