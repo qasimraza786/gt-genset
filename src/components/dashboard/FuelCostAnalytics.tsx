@@ -136,7 +136,7 @@ const FuelCostAnalytics = () => {
         <div className="flex items-center justify-between mb-4">
           <div>
             <div className="text-[13px] font-medium text-foreground">Budget vs. actual</div>
-            <div className="text-[11px] text-muted-foreground">Last 6 months · USD</div>
+            <div className="text-[11px] text-muted-foreground">Last 6 months</div>
           </div>
         </div>
         <div className="flex items-center gap-3 mb-3">
@@ -152,9 +152,9 @@ const FuelCostAnalytics = () => {
             <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
             <XAxis dataKey="month" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }} axisLine={false} tickLine={false} />
             <YAxis tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 9 }} axisLine={false} tickLine={false} width={45}
-              tickFormatter={(v: number) => `$${v.toLocaleString()}`} />
+              tickFormatter={(v: number) => `${currencySymbol}${v.toLocaleString()}`} />
             <Tooltip contentStyle={chartTooltipStyle}
-              formatter={(value: number) => [`$${value.toLocaleString()}`, '']} />
+              formatter={(value: number) => [`${currencySymbol} ${value.toLocaleString()}`, '']} />
             <Bar dataKey="budget" name="Budget" fill="hsl(var(--info))" opacity={0.4} radius={[3, 3, 0, 0]} />
             <Bar dataKey="actual" name="Actual" fill="hsl(var(--warning))" opacity={0.75} radius={[3, 3, 0, 0]} />
           </BarChart>
