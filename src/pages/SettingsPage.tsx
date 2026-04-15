@@ -211,13 +211,13 @@ const SettingsPage = () => {
                     </p>
                   </div>
                   <SettingRow label="Currency Name" desc="Full name of the currency">
-                    <TextInput value={currencyName} onChange={setCurrencyName} className="w-40" placeholder="e.g. Pakistani Rupee" />
+                    <TextInput value={currencyName} onChange={setCurrencyName} className="w-48" placeholder="e.g. Pakistani Rupee" align="left" />
                   </SettingRow>
                   <SettingRow label="Currency Code" desc="3-letter ISO code (e.g. PKR, USD, CDF)">
-                    <TextInput value={currencyCode} onChange={setCurrencyCode} className="w-20" placeholder="PKR" />
+                    <TextInput value={currencyCode} onChange={setCurrencyCode} className="w-28" placeholder="PKR" align="left" />
                   </SettingRow>
                   <SettingRow label="Currency Symbol" desc="Short symbol shown in UI (e.g. Rs, $, FC)">
-                    <TextInput value={currencySymbol} onChange={setCurrencySymbol} className="w-16" placeholder="Rs" />
+                    <TextInput value={currencySymbol} onChange={setCurrencySymbol} className="w-24" placeholder="Rs" align="left" />
                   </SettingRow>
                   <div className="mt-3 pt-3 border-t border-border/40">
                     <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-primary/5 border border-primary/10">
