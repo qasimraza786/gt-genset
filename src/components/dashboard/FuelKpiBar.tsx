@@ -10,11 +10,17 @@ const FuelKpiBar = ({ gensets }: FuelKpiBarProps) => {
   const totalFleetFuel = gensets.reduce((s, g) => s + g.fuelLitres, 0);
   const totalCapacity = gensets.reduce((s, g) => s + g.tankCapacity, 0);
   const fleetFuelPct = Math.round((totalFleetFuel / totalCapacity) * 100);
-  const totalBurnRate = running.reduce((s, g) => s + g.consumptionRate, 0);
+  const totalBurnRate = Math.round(running.reduce((s, g) => s + g.consumptionRate, 0));
   const fleetEstRuntime = totalBurnRate > 0 ? (totalFleetFuel / totalBurnRate).toFixed(1) : '—';
   const unitsBelow50 = gensets.filter(g => g.fuelPct < 50).length;
   const dailyFleetCost = running.reduce((s, g) => s + (g.consumptionRate * 24 * g.fuelCostPerLitre), 0);
   const avgSFC = running.length > 0 ? Math.round(running.reduce((s, g) => s + g.specificFuelConsumption, 0) / running.length) : 0;
+
+  const formatCost = (val: number) => {
+    if (val >= 1_000_000) return `${(val / 1_000_000).toFixed(1)}M`;
+    if (val >= 1_000) return `${(val / 1_000).toFixed(0)}K`;
+    return val.toLocaleString();
+  };
 
   const kpis = [
     {
@@ -38,7 +44,7 @@ const FuelKpiBar = ({ gensets }: FuelKpiBarProps) => {
     },
     {
       icon: DollarSign, label: 'Daily Fuel Cost',
-      value: `CDF ${Math.round(dailyFleetCost).toLocaleString()}`,
+      value: `CDF ${formatCost(Math.round(dailyFleetCost))}`,
       sub: `CDF ${gensets[0]?.fuelCostPerLitre}/L avg`,
       color: 'hsl(var(--warning))',
     },
