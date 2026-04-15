@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ArrowLeft, Wrench, Fuel, TrendingUp, Clock, DollarSign, AlertTriangle, CheckCircle2, Loader2, ChevronDown, ChevronUp,
-  Zap, Thermometer, Gauge, Battery, Activity, Wind, Settings, PlugZap, Droplets, CircleDot } from 'lucide-react';
+  Zap, Thermometer, Gauge, Battery, Activity, Wind, Settings, PlugZap, Droplets, CircleDot, Power, Radio } from 'lucide-react';
+import RemoteControlPanel from './RemoteControlPanel';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
   AreaChart, Area, BarChart, Bar, ComposedChart, ReferenceLine, RadialBarChart, RadialBar, Cell } from 'recharts';
 import { GensetUnit, PhaseData } from '@/data/gensets';
@@ -20,7 +21,7 @@ const chartTooltipStyle = {
   color: 'hsl(var(--foreground))',
 };
 
-type DetailTab = 'fuel' | 'electrical' | 'engine' | 'trends' | 'maintenance';
+type DetailTab = 'fuel' | 'electrical' | 'engine' | 'control' | 'trends' | 'maintenance';
 
 // === Reusable Metric Tile ===
 const MetricTile = ({ label, value, unit: u, icon: Icon, color, warn }: {
@@ -162,6 +163,7 @@ const GensetDetailView = ({ unit, onBack }: GensetDetailViewProps) => {
     { key: 'fuel', label: 'Fuel & Cost', icon: Fuel },
     { key: 'electrical', label: '3-Phase Electrical', icon: Zap },
     { key: 'engine', label: 'Engine & Sensors', icon: Settings },
+    { key: 'control', label: 'Remote Control', icon: Power },
     { key: 'trends', label: 'Trends', icon: TrendingUp },
     { key: 'maintenance', label: 'Maintenance', icon: Wrench },
   ];
