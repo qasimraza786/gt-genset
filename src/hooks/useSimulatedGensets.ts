@@ -55,6 +55,13 @@ function simulateUnit(u: GensetUnit): GensetUnit {
     lineVoltageL1L2: clamp(Math.round(jitter(u.lineVoltageL1L2, 3)), 400, 430),
     lineVoltageL2L3: clamp(Math.round(jitter(u.lineVoltageL2L3, 3)), 400, 430),
     lineVoltageL3L1: clamp(Math.round(jitter(u.lineVoltageL3L1, 3)), 400, 430),
+    // Simulate new fields
+    airFilterPct: clamp(parseFloat((u.airFilterPct - Math.random() * 0.02).toFixed(1)), 0, 100),
+    fuelFilterPct: clamp(parseFloat((u.fuelFilterPct - Math.random() * 0.02).toFixed(1)), 0, 100),
+    oilFilterPct: clamp(parseFloat((u.oilFilterPct - Math.random() * 0.02).toFixed(1)), 0, 100),
+    coolantLevelPct: clamp(parseFloat(jitter(u.coolantLevelPct, 0.3).toFixed(1)), 60, 100),
+    batteryCCA: clamp(Math.round(jitter(u.batteryCCA, 5)), 400, 700),
+    engineHoursTrip: parseFloat((u.engineHoursTrip + 0.001).toFixed(3)),
   };
 }
 

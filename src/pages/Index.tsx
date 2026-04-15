@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import Sidebar from '@/components/dashboard/Sidebar';
 import Topbar from '@/components/dashboard/Topbar';
 import GensetListItem from '@/components/dashboard/GensetListItem';
@@ -6,16 +6,16 @@ import GensetDetailView from '@/components/dashboard/GensetDetailView';
 import MapView from '@/components/dashboard/MapView';
 import FuelKpiBar from '@/components/dashboard/FuelKpiBar';
 import { useSimulatedGensets } from '@/hooks/useSimulatedGensets';
-import { Search, X } from 'lucide-react';
+import { Search, AlertTriangle } from 'lucide-react';
 
-
-type FilterTab = 'All' | 'Running' | 'Standby' | 'Service';
+type FilterTab = 'All' | 'Running' | 'Standby' | 'Service' | 'Alarm';
 
 const statusColors: Record<FilterTab, string> = {
   All: 'bg-primary text-primary-foreground',
   Running: 'bg-green-500 text-white',
   Standby: 'bg-blue-500 text-white',
   Service: 'bg-amber-500 text-white',
+  Alarm: 'bg-red-600 text-white',
 };
 
 const Index = () => {
@@ -26,17 +26,26 @@ const Index = () => {
   const [showDetail, setShowDetail] = useState(false);
 
   const unit = gensets.find(g => g.id === activeUnit) || gensets[0];
-  const filteredGensets = gensets
-    .filter(g => filterTab === 'All' || g.status === filterTab)
-    .filter(g => searchQuery === '' || g.id.toLowerCase().includes(searchQuery.toLowerCase()) || g.site.toLowerCase().includes(searchQuery.toLowerCase()));
 
-  const filters: FilterTab[] = ['All', 'Running', 'Standby', 'Service'];
-  const statusCounts = {
+  const statusCounts = useMemo(() => ({
     All: gensets.length,
     Running: gensets.filter(g => g.status === 'Running').length,
     Standby: gensets.filter(g => g.status === 'Standby').length,
     Service: gensets.filter(g => g.status === 'Service').length,
-  };
+    Alarm: gensets.filter(g => g.activeAlarms.length > 0).length,
+  }), [gensets]);
+
+  const filteredGensets = useMemo(() => {
+    return gensets
+      .filter(g => {
+        if (filterTab === 'All') return true;
+        if (filterTab === 'Alarm') return g.activeAlarms.length > 0;
+        return g.status === filterTab;
+      })
+      .filter(g => searchQuery === '' || g.id.toLowerCase().includes(searchQuery.toLowerCase()) || g.site.toLowerCase().includes(searchQuery.toLowerCase()));
+  }, [gensets, filterTab, searchQuery]);
+
+  const filters: FilterTab[] = ['All', 'Running', 'Standby', 'Service', 'Alarm'];
 
   const handleSelectUnit = (id: string) => {
     setActiveUnit(id);
@@ -56,7 +65,6 @@ const Index = () => {
 
         {/* Status filter badges bar */}
         <div className="flex items-center gap-3 px-5 py-3 border-b border-border bg-card">
-          {/* Spacer for hamburger */}
           <div className="w-8" />
 
           {/* Search */}
@@ -77,12 +85,13 @@ const Index = () => {
               <button
                 key={f}
                 onClick={() => setFilterTab(f)}
-                className={`px-4 py-1.5 rounded-full text-[12px] font-semibold transition-all border-2 ${
+                className={`px-4 py-1.5 rounded-full text-[12px] font-semibold transition-all border-2 flex items-center gap-1.5 ${
                   f === filterTab
                     ? `${statusColors[f]} border-transparent shadow-sm`
                     : 'bg-card text-muted-foreground border-border hover:border-foreground/20'
-                }`}
+                } ${f === 'Alarm' && statusCounts.Alarm > 0 && f !== filterTab ? 'animate-pulse' : ''}`}
               >
+                {f === 'Alarm' && <AlertTriangle size={12} />}
                 {statusCounts[f]} {f.toUpperCase()}
               </button>
             ))}
@@ -115,33 +124,27 @@ const Index = () => {
               <>
                 <MapView units={gensets} activeUnit={activeUnit} onSelectUnit={handleSelectUnit} />
 
-                {/* Floating info card on map */}
+                {/* Simplified floating info card */}
                 <div className="absolute bottom-4 left-4 right-4 bg-card/95 backdrop-blur-sm border border-border rounded-xl shadow-lg p-4 z-[1000]">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       <div className={`w-3 h-3 rounded-full ${unit?.status === 'Running' ? 'bg-green-500 animate-pulse' : unit?.status === 'Standby' ? 'bg-blue-500' : 'bg-amber-500'}`} />
                       <div>
                         <div className="text-[15px] font-bold text-foreground">{unit?.id}</div>
-                        <div className="text-[11px] text-muted-foreground">{unit?.engine} · {unit?.site}</div>
+                        <div className="text-[11px] text-muted-foreground">{unit?.site}</div>
                       </div>
                     </div>
                     <div className="flex items-center gap-4 text-[12px]">
                       <div className="text-center">
-                        <div className="text-muted-foreground text-[10px]">Power</div>
-                        <div className="font-semibold text-foreground">{unit?.powerKW} kW</div>
+                        <div className="text-muted-foreground text-[10px]">Load</div>
+                        <div className="font-semibold text-foreground">{unit?.engineLoad}%</div>
                       </div>
-                      <div className="text-center">
-                        <div className="text-muted-foreground text-[10px]">Fuel</div>
-                        <div className="font-semibold text-foreground">{unit?.fuelPct}%</div>
-                      </div>
-                      <div className="text-center">
-                        <div className="text-muted-foreground text-[10px]">RPM</div>
-                        <div className="font-semibold text-foreground">{unit?.rpm}</div>
-                      </div>
-                      <div className="text-center">
-                        <div className="text-muted-foreground text-[10px]">Voltage</div>
-                        <div className="font-semibold text-foreground">{unit?.voltage}V</div>
-                      </div>
+                      {unit?.activeAlarms.length > 0 && (
+                        <div className="flex items-center gap-1 px-2 py-1 rounded-lg bg-destructive/10 text-destructive">
+                          <AlertTriangle size={12} />
+                          <span className="text-[11px] font-semibold">{unit.activeAlarms.length}</span>
+                        </div>
+                      )}
                       <button
                         onClick={() => setShowDetail(true)}
                         className="ml-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-[12px] font-medium hover:bg-primary/90 transition-colors"
