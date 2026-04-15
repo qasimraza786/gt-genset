@@ -24,8 +24,8 @@ const MapView = ({ units, activeUnit, onSelectUnit }: MapViewProps) => {
     if (!containerRef.current || mapRef.current) return;
 
     mapRef.current = L.map(containerRef.current, {
-      center: [30.3753, 69.3451],
-      zoom: 6,
+      center: [-4.0383, 21.7587],
+      zoom: 5,
       zoomControl: false,
     });
 

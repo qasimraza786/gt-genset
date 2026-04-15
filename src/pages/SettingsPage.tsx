@@ -12,9 +12,9 @@ const SettingsPage = () => {
   const [autoRefresh, setAutoRefresh] = useState(true);
   const [refreshInterval, setRefreshInterval] = useState('3');
   const [mapProvider, setMapProvider] = useState('openstreetmap');
-  const [timezone, setTimezone] = useState('Asia/Karachi');
-  const [currency, setCurrency] = useState('PKR');
-  const [fuelPrice, setFuelPrice] = useState('290');
+  const [timezone, setTimezone] = useState('Africa/Kinshasa');
+  const [currency, setCurrency] = useState('CDF');
+  const [fuelPrice, setFuelPrice] = useState('3200');
   const [emailAlerts, setEmailAlerts] = useState(true);
   const [smsAlerts, setSmsAlerts] = useState(false);
   const [pushNotif, setPushNotif] = useState(true);
@@ -102,9 +102,9 @@ const SettingsPage = () => {
                   </SettingRow>
                   <SettingRow label="Currency" desc="For fuel cost and financial reports">
                     <SelectInput value={currency} onChange={setCurrency} options={[
-                      { value: 'PKR', label: 'PKR (₨)' },
+                      { value: 'CDF', label: 'CDF (FC)' },
                       { value: 'USD', label: 'USD ($)' },
-                      { value: 'AED', label: 'AED (د.إ)' },
+                      { value: 'EUR', label: 'EUR (€)' },
                     ]} />
                   </SettingRow>
                   <SettingRow label="Fuel Price" desc="Current diesel rate per litre">

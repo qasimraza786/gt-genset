@@ -9,6 +9,9 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Calendar as CalendarWidget } from '@/components/ui/calendar';
 import { format, subDays, startOfMonth, startOfWeek } from 'date-fns';
 import { toast } from 'sonner';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
+import * as XLSX from 'xlsx';
 
 const chartTooltipStyle = {
   backgroundColor: 'hsl(var(--card))',
@@ -30,7 +33,6 @@ const presetLabels: Record<DatePreset, string> = {
   custom: 'Custom Range',
 };
 
-// Generate dynamic report data based on date range
 const generateReportData = (days: number) => {
   const data = [];
   for (let i = days - 1; i >= 0; i--) {
@@ -41,7 +43,7 @@ const generateReportData = (days: number) => {
       fuel: Math.round(800 + Math.random() * 400),
       energy: Math.round(3200 + Math.random() * 1800),
       runtime: +(8 + Math.random() * 14).toFixed(1),
-      cost: Math.round(230000 + Math.random() * 120000),
+      cost: Math.round(2500000 + Math.random() * 1200000),
     });
   }
   return data;
@@ -79,15 +81,92 @@ const fuelKPIData = gensets.map(g => ({
     : 0,
 }));
 
-const handleExportPDF = () => {
-  toast.success('Generating PDF report...', { description: 'Report will download shortly.' });
-  // In production: use jsPDF or server-side generation
-  setTimeout(() => toast.info('PDF report downloaded.'), 2000);
+const handleExportPDF = (dateLabel: string) => {
+  const doc = new jsPDF();
+  doc.setFontSize(18);
+  doc.text('Genset Fleet Report — DRC Congo', 14, 20);
+  doc.setFontSize(10);
+  doc.text(`Period: ${dateLabel}  |  Generated: ${format(new Date(), 'dd MMM yyyy HH:mm')}`, 14, 28);
+
+  autoTable(doc, {
+    startY: 35,
+    head: [['Unit', 'Site', 'Controller', 'Status', 'Run Hrs', 'Fuel Used (L)', 'kWh/L', 'SFC (g/kWh)', 'Load %', 'Cost (CDF)']],
+    body: gensets.map(g => [
+      g.id, g.site, g.controllerModel, g.status,
+      g.runHours.toLocaleString(), g.totalFuelUsed.toLocaleString(),
+      g.fuelEfficiency.toString(), g.specificFuelConsumption.toString(),
+      `${g.engineLoad}%`, (g.totalFuelUsed * g.fuelCostPerLitre).toLocaleString(),
+    ]),
+    styles: { fontSize: 8 },
+    headStyles: { fillColor: [30, 64, 175] },
+  });
+
+  const finalY = (doc as any).lastAutoTable?.finalY || 120;
+  doc.setFontSize(12);
+  doc.text('Fuel KPI Summary', 14, finalY + 12);
+  autoTable(doc, {
+    startY: finalY + 18,
+    head: [['Unit', 'Avg Consumption (L/hr)', 'SFC (g/kWh)', 'Efficiency (kWh/L)', 'Cost/kWh (CDF)']],
+    body: fuelKPIData.map(g => [g.name, gensets.find(u => u.id === g.name)?.avgConsumptionRate || 0, g.sfc, g.efficiency, g.costPerKWh]),
+    styles: { fontSize: 8 },
+    headStyles: { fillColor: [22, 163, 74] },
+  });
+
+  doc.save(`Fleet_Report_${format(new Date(), 'yyyyMMdd')}.pdf`);
+  toast.success('PDF report downloaded!');
 };
 
-const handleExportExcel = () => {
-  toast.success('Generating Excel report...', { description: 'Spreadsheet will download shortly.' });
-  setTimeout(() => toast.info('Excel report downloaded.'), 2000);
+const handleExportExcel = (dateLabel: string) => {
+  const fleetData = gensets.map(g => ({
+    'Unit ID': g.id,
+    'Site': g.site,
+    'Address': g.address,
+    'Controller': g.controllerModel,
+    'Engine': g.engine,
+    'Status': g.status,
+    'Mode': g.controllerMode,
+    'Run Hours': g.runHours,
+    'Engine Starts': g.engineStarts,
+    'Fuel Level (%)': g.fuelPct,
+    'Fuel (L)': g.fuelLitres,
+    'Tank Capacity (L)': g.tankCapacity,
+    'Total Fuel Used (L)': g.totalFuelUsed,
+    'Avg Consumption (L/hr)': g.avgConsumptionRate,
+    'SFC (g/kWh)': g.specificFuelConsumption,
+    'Efficiency (kWh/L)': g.fuelEfficiency,
+    'Fuel Cost/L (CDF)': g.fuelCostPerLitre,
+    'Total Fuel Cost (CDF)': g.totalFuelUsed * g.fuelCostPerLitre,
+    'Power (kW)': g.powerKW,
+    'Rated (kW)': g.ratedKW,
+    'Load (%)': g.engineLoad,
+    'Voltage (V)': g.voltage,
+    'Frequency (Hz)': g.frequency,
+    'Power Factor': g.powerFactor,
+    'Total Energy (kWh)': g.totalEnergyKWh,
+    'Oil Pressure (bar)': g.oilPressure,
+    'Coolant Temp (°C)': g.coolantTemp,
+    'Battery (V)': g.batteryVoltage,
+    'RPM': g.rpm,
+    'Last Refill (L)': g.lastRefillLitres,
+    'Hrs to Service': g.hoursToService,
+  }));
+
+  const wb = XLSX.utils.book_new();
+  const ws = XLSX.utils.json_to_sheet(fleetData);
+  ws['!cols'] = Object.keys(fleetData[0]).map(() => ({ wch: 18 }));
+  XLSX.utils.book_append_sheet(wb, ws, 'Fleet Overview');
+
+  const fuelWs = XLSX.utils.json_to_sheet(fuelKPIData.map(g => ({
+    'Unit': g.name,
+    'SFC (g/kWh)': g.sfc,
+    'Efficiency (kWh/L)': g.efficiency,
+    'Avg Rate (L/hr)': g.avgRate,
+    'Cost/kWh (CDF)': g.costPerKWh,
+  })));
+  XLSX.utils.book_append_sheet(wb, fuelWs, 'Fuel KPIs');
+
+  XLSX.writeFile(wb, `Fleet_Report_${format(new Date(), 'yyyyMMdd')}.xlsx`);
+  toast.success('Excel report downloaded!');
 };
 
 const Reports = () => {
@@ -116,7 +195,7 @@ const Reports = () => {
   const totalFuel = gensets.reduce((s, g) => s + g.totalFuelUsed, 0);
   const totalEnergy = gensets.reduce((s, g) => s + g.totalEnergyKWh, 0);
   const totalRunHours = gensets.reduce((s, g) => s + g.runHours, 0);
-  const totalCost = totalFuel * 290;
+  const totalCost = totalFuel * 3200;
   const avgSFC = gensets.filter(g => g.specificFuelConsumption > 0).reduce((s, g) => s + g.specificFuelConsumption, 0) / gensets.filter(g => g.specificFuelConsumption > 0).length;
   const avgEfficiency = gensets.filter(g => g.fuelEfficiency > 0).reduce((s, g) => s + g.fuelEfficiency, 0) / gensets.filter(g => g.fuelEfficiency > 0).length;
 
@@ -124,7 +203,7 @@ const Reports = () => {
     { key: 'fuel', label: 'Fuel Analytics', icon: Fuel, value: `${(totalFuel / 1000).toFixed(0)}k L`, sub: `Avg SFC: ${avgSFC.toFixed(0)} g/kWh` },
     { key: 'energy', label: 'Energy', icon: Zap, value: `${(totalEnergy / 1000).toFixed(0)}k kWh`, sub: `Avg Eff: ${avgEfficiency.toFixed(1)} kWh/L` },
     { key: 'runtime', label: 'Runtime', icon: Clock, value: `${totalRunHours.toLocaleString()} hrs`, sub: `${gensets.reduce((s, g) => s + g.engineStarts, 0).toLocaleString()} starts` },
-    { key: 'cost', label: 'Cost', icon: TrendingUp, value: `PKR ${(totalCost / 1e6).toFixed(1)}M`, sub: `PKR ${((totalCost / totalEnergy)).toFixed(1)}/kWh` },
+    { key: 'cost', label: 'Cost', icon: TrendingUp, value: `CDF ${(totalCost / 1e6).toFixed(1)}M`, sub: `CDF ${((totalCost / totalEnergy)).toFixed(1)}/kWh` },
     { key: 'theft', label: 'Fuel Theft', icon: ShieldAlert, value: '3 Active', sub: 'Anomaly detection' },
   ];
 
@@ -190,10 +269,10 @@ const Reports = () => {
                   </div>
                 </PopoverContent>
               </Popover>
-              <button onClick={handleExportPDF} className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-[12px] font-medium hover:bg-primary/90 transition-colors">
+              <button onClick={() => handleExportPDF(dateLabel)} className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-[12px] font-medium hover:bg-primary/90 transition-colors">
                 <Download size={14} /> PDF
               </button>
-              <button onClick={handleExportExcel} className="flex items-center gap-2 px-4 py-2 rounded-lg bg-accent text-accent-foreground text-[12px] font-medium hover:bg-accent/80 transition-colors border border-border">
+              <button onClick={() => handleExportExcel(dateLabel)} className="flex items-center gap-2 px-4 py-2 rounded-lg bg-accent text-accent-foreground text-[12px] font-medium hover:bg-accent/80 transition-colors border border-border">
                 <FileSpreadsheet size={14} /> Excel
               </button>
             </div>
@@ -297,7 +376,7 @@ const Reports = () => {
                       <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                       <XAxis type="number" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }} />
                       <YAxis type="category" dataKey="name" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }} width={55} />
-                      <Tooltip contentStyle={chartTooltipStyle} formatter={(v: number) => [`PKR ${v}`, 'Cost/kWh']} />
+                      <Tooltip contentStyle={chartTooltipStyle} formatter={(v: number) => [`CDF ${v}`, 'Cost/kWh']} />
                       <Bar dataKey="costPerKWh" fill="hsl(var(--warning))" radius={[0, 4, 4, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
