@@ -8,7 +8,7 @@ const Topbar = () => {
 
   return (
     <header className="flex items-center justify-between px-6 py-4 border-b border-border">
-      <div>
+      <div className="pl-12">
         <h1 className="text-[18px] font-medium text-foreground">Dashboard</h1>
         <p className="text-[12px] text-muted-foreground">Global Tracking / Dashboard</p>
       </div>

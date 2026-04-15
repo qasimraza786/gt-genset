@@ -154,6 +154,11 @@ const GensetDetailView = ({ unit, onBack }: GensetDetailViewProps) => {
   const estRuntime = unit.consumptionRate > 0 ? (unit.fuelLitres / unit.consumptionRate).toFixed(1) : '—';
   const dailyCost = isRunning ? Math.round(unit.consumptionRate * 24 * unit.fuelCostPerLitre) : 0;
   const costPerKWh = isRunning && unit.powerKW > 0 ? ((unit.consumptionRate * unit.fuelCostPerLitre) / unit.powerKW).toFixed(1) : '—';
+  const formatCDF = (val: number) => {
+    if (val >= 1_000_000) return `${(val / 1_000_000).toFixed(1)}M`;
+    if (val >= 1_000) return `${Math.round(val / 1_000)}K`;
+    return val.toLocaleString();
+  };
 
   const totalConsumed = fuelRecords.reduce((s, f) => s + f.consumed, 0);
   const totalRuntime = fuelRecords.reduce((s, f) => s + f.runtime, 0);
@@ -291,7 +296,7 @@ const GensetDetailView = ({ unit, onBack }: GensetDetailViewProps) => {
               </div>
               <div>
                 <div className="text-[9px] uppercase tracking-wider text-muted-foreground">Daily Fuel Cost</div>
-                <div className="text-[18px] font-bold text-warning">CDF {dailyCost.toLocaleString()}</div>
+                <div className="text-[18px] font-bold text-warning">CDF {formatCDF(dailyCost)}</div>
                 <div className="text-[9px] text-muted-foreground">@ CDF {unit.fuelCostPerLitre}/L</div>
               </div>
             </div>
