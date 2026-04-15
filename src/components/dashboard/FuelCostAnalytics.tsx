@@ -258,6 +258,7 @@ const FuelCostAnalytics = () => {
       </div>
     </div>
   </div>
-);
+  );
+};
 
 export default FuelCostAnalytics;
