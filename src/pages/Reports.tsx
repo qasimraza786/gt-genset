@@ -218,7 +218,10 @@ const Reports = () => {
             ))}
           </div>
 
-          {/* Main Charts Grid */}
+          {/* Main Content */}
+          {activeReport === 'theft' ? (
+            <FuelTheftPanel />
+          ) : (
           <div className="grid grid-cols-2 gap-5">
             {/* Trend Chart */}
             <div className="bg-card border border-border rounded-xl p-5">
@@ -361,6 +364,7 @@ const Reports = () => {
               </div>
             </div>
           </div>
+          )}
         </div>
       </main>
     </div>
