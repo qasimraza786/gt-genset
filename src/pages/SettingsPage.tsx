@@ -2,6 +2,7 @@ import { useState } from 'react';
 import Sidebar from '@/components/dashboard/Sidebar';
 import Topbar from '@/components/dashboard/Topbar';
 import { Settings, User, Bell, Shield, Wifi, Monitor, Database, Globe, Mail, Key, ToggleLeft, ChevronRight, Save, Moon, Sun } from 'lucide-react';
+import { gensets } from '@/data/gensets';
 
 type SettingsTab = 'general' | 'notifications' | 'modbus' | 'users' | 'display' | 'security';
 
