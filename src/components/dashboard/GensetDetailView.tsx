@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ArrowLeft, Wrench, Fuel, TrendingUp, Clock, DollarSign, AlertTriangle, CheckCircle2, Loader2, ChevronDown, ChevronUp,
-  Zap, Thermometer, Gauge, Battery, Activity, Wind, Settings, PlugZap, Droplets, CircleDot } from 'lucide-react';
+  Zap, Thermometer, Gauge, Battery, Activity, Wind, Settings, PlugZap, Droplets, CircleDot, Power, Radio } from 'lucide-react';
+import RemoteControlPanel from './RemoteControlPanel';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
   AreaChart, Area, BarChart, Bar, ComposedChart, ReferenceLine, RadialBarChart, RadialBar, Cell } from 'recharts';
 import { GensetUnit, PhaseData } from '@/data/gensets';
@@ -20,7 +21,7 @@ const chartTooltipStyle = {
   color: 'hsl(var(--foreground))',
 };
 
-type DetailTab = 'fuel' | 'electrical' | 'engine' | 'trends' | 'maintenance';
+type DetailTab = 'fuel' | 'electrical' | 'engine' | 'control' | 'trends' | 'maintenance';
 
 // === Reusable Metric Tile ===
 const MetricTile = ({ label, value, unit: u, icon: Icon, color, warn }: {
@@ -162,6 +163,7 @@ const GensetDetailView = ({ unit, onBack }: GensetDetailViewProps) => {
     { key: 'fuel', label: 'Fuel & Cost', icon: Fuel },
     { key: 'electrical', label: '3-Phase Electrical', icon: Zap },
     { key: 'engine', label: 'Engine & Sensors', icon: Settings },
+    { key: 'control', label: 'Remote Control', icon: Power },
     { key: 'trends', label: 'Trends', icon: TrendingUp },
     { key: 'maintenance', label: 'Maintenance', icon: Wrench },
   ];
@@ -358,7 +360,15 @@ const GensetDetailView = ({ unit, onBack }: GensetDetailViewProps) => {
               color={unit.exhaustTemp > 450 ? 'hsl(var(--destructive))' : 'hsl(var(--foreground))'} />
             <MetricTile label="Turbo Boost" value={unit.turboBoostPressure} unit="bar" icon={Wind} color="hsl(var(--info))" />
             <MetricTile label="Intake Air" value={unit.intakeAirTemp} unit="°C" icon={Wind} />
+            <MetricTile label="Oil Temp" value={unit.oilTemp} unit="°C" icon={Thermometer}
+              color={unit.oilTemp > 110 ? 'hsl(var(--destructive))' : 'hsl(var(--foreground))'} />
+          </div>
+          <div className="grid grid-cols-4 gap-3">
             <MetricTile label="Crankcase" value={unit.crankcasePress} unit="mbar" icon={Gauge} />
+            <MetricTile label="Charge Alt V" value={unit.chargeAltVoltage} unit="V" icon={Battery} color="hsl(var(--info))" />
+            <MetricTile label="Earth Current" value={unit.earthCurrent} unit="A" icon={Zap}
+              color={unit.earthCurrent > 2 ? 'hsl(var(--destructive))' : 'hsl(var(--foreground))'} warn={unit.earthCurrent > 2} />
+            <MetricTile label="Engine Starts" value={unit.engineStarts.toLocaleString()} unit="" icon={Power} />
           </div>
           <div className="grid grid-cols-4 gap-3">
             <MetricTile label="Battery Voltage" value={unit.batteryVoltage} unit="V" icon={Battery}
@@ -392,6 +402,11 @@ const GensetDetailView = ({ unit, onBack }: GensetDetailViewProps) => {
             </div>
           </div>
         </div>
+      )}
+
+      {/* === REMOTE CONTROL TAB === */}
+      {tab === 'control' && (
+        <RemoteControlPanel unit={unit} />
       )}
 
       {/* === TRENDS TAB === */}

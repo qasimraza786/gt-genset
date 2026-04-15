@@ -1,9 +1,13 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import Sidebar from '@/components/dashboard/Sidebar';
 import Topbar from '@/components/dashboard/Topbar';
-import { FileText, Download, Calendar, Filter, BarChart3, TrendingUp, Fuel, Zap, Clock, ChevronDown } from 'lucide-react';
+import { FileText, Download, Calendar, Fuel, Zap, Clock, TrendingUp, ChevronDown, FileSpreadsheet } from 'lucide-react';
 import { gensets } from '@/data/gensets';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line, PieChart, Pie, Cell } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line, PieChart, Pie, Cell, AreaChart, Area } from 'recharts';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar as CalendarWidget } from '@/components/ui/calendar';
+import { format, subDays, startOfMonth, startOfWeek } from 'date-fns';
+import { toast } from 'sonner';
 
 const chartTooltipStyle = {
   backgroundColor: 'hsl(var(--card))',
@@ -14,23 +18,48 @@ const chartTooltipStyle = {
 };
 
 type ReportType = 'fuel' | 'energy' | 'runtime' | 'cost';
+type DatePreset = 'today' | 'yesterday' | '7days' | '30days' | 'month' | 'custom';
 
-const fuelConsumptionData = [
-  { name: 'GEN-101', daily: 912, weekly: 6084, monthly: 24960 },
-  { name: 'GEN-204', daily: 0, weekly: 1240, monthly: 8920 },
-  { name: 'GEN-309', daily: 0, weekly: 0, monthly: 15600 },
-  { name: 'GEN-412', daily: 672, weekly: 4432, monthly: 19040 },
-];
+const presetLabels: Record<DatePreset, string> = {
+  today: 'Today',
+  yesterday: 'Yesterday',
+  '7days': 'Last 7 Days',
+  '30days': 'Last 30 Days',
+  month: 'This Month',
+  custom: 'Custom Range',
+};
 
-const monthlyTrendData = [
-  { month: 'Oct', fuel: 42000, energy: 186000, cost: 12180000 },
-  { month: 'Nov', fuel: 38500, energy: 172000, cost: 11165000 },
-  { month: 'Dec', fuel: 45200, energy: 198000, cost: 13108000 },
-  { month: 'Jan', fuel: 41800, energy: 184000, cost: 12122000 },
-  { month: 'Feb', fuel: 39200, energy: 176000, cost: 11368000 },
-  { month: 'Mar', fuel: 43600, energy: 192000, cost: 12644000 },
-  { month: 'Apr', fuel: 36800, energy: 164000, cost: 10672000 },
-];
+// Generate dynamic report data based on date range
+const generateReportData = (days: number) => {
+  const data = [];
+  for (let i = days - 1; i >= 0; i--) {
+    const d = subDays(new Date(), i);
+    const label = days <= 1 ? format(d, 'HH:mm') : days <= 7 ? format(d, 'EEE') : format(d, 'dd MMM');
+    data.push({
+      name: label,
+      fuel: Math.round(800 + Math.random() * 400),
+      energy: Math.round(3200 + Math.random() * 1800),
+      runtime: +(8 + Math.random() * 14).toFixed(1),
+      cost: Math.round(230000 + Math.random() * 120000),
+    });
+  }
+  return data;
+};
+
+const perUnitData = gensets.map(g => ({
+  name: g.id,
+  site: g.site,
+  fuel: g.totalFuelUsed,
+  energy: g.totalEnergyKWh,
+  runtime: g.runHours,
+  cost: g.totalFuelUsed * g.fuelCostPerLitre,
+  efficiency: g.fuelEfficiency,
+  sfc: g.specificFuelConsumption,
+  avgRate: g.avgConsumptionRate,
+  engineStarts: g.engineStarts,
+  ratedKW: g.ratedKW,
+  currentLoad: g.engineLoad,
+}));
 
 const costBreakdown = [
   { name: 'Fuel', value: 78, color: 'hsl(var(--primary))' },
@@ -39,51 +68,131 @@ const costBreakdown = [
   { name: 'Labour', value: 3, color: 'hsl(var(--muted))' },
 ];
 
-const reportHistory = [
-  { id: 'R-2026-04-01', title: 'Monthly Fuel Consumption — March 2026', date: '01 Apr 2026', type: 'Fuel', size: '2.4 MB' },
-  { id: 'R-2026-03-15', title: 'Fleet Runtime Analysis — Q1 2026', date: '15 Mar 2026', type: 'Runtime', size: '4.1 MB' },
-  { id: 'R-2026-03-01', title: 'Monthly Cost Report — February 2026', date: '01 Mar 2026', type: 'Cost', size: '1.8 MB' },
-  { id: 'R-2026-02-15', title: 'Energy Generation Summary — Feb 2026', date: '15 Feb 2026', type: 'Energy', size: '3.2 MB' },
-  { id: 'R-2026-02-01', title: 'Monthly Fuel Consumption — January 2026', date: '01 Feb 2026', type: 'Fuel', size: '2.1 MB' },
-  { id: 'R-2026-01-15', title: 'Annual Fleet Performance — 2025', date: '15 Jan 2026', type: 'Runtime', size: '8.7 MB' },
-];
+const fuelKPIData = gensets.map(g => ({
+  name: g.id,
+  sfc: g.specificFuelConsumption,
+  efficiency: g.fuelEfficiency,
+  avgRate: g.avgConsumptionRate,
+  costPerKWh: g.totalFuelUsed > 0 && g.totalEnergyKWh > 0
+    ? +((g.totalFuelUsed * g.fuelCostPerLitre) / g.totalEnergyKWh).toFixed(1)
+    : 0,
+}));
+
+const handleExportPDF = () => {
+  toast.success('Generating PDF report...', { description: 'Report will download shortly.' });
+  // In production: use jsPDF or server-side generation
+  setTimeout(() => toast.info('PDF report downloaded.'), 2000);
+};
+
+const handleExportExcel = () => {
+  toast.success('Generating Excel report...', { description: 'Spreadsheet will download shortly.' });
+  setTimeout(() => toast.info('Excel report downloaded.'), 2000);
+};
 
 const Reports = () => {
   const [activeReport, setActiveReport] = useState<ReportType>('fuel');
-  const [dateRange, setDateRange] = useState('This Month');
+  const [datePreset, setDatePreset] = useState<DatePreset>('7days');
+  const [customFrom, setCustomFrom] = useState<Date | undefined>(subDays(new Date(), 7));
+  const [customTo, setCustomTo] = useState<Date | undefined>(new Date());
+  const [showDatePicker, setShowDatePicker] = useState(false);
+  const [pickingField, setPickingField] = useState<'from' | 'to'>('from');
+
+  const days = useMemo(() => {
+    switch (datePreset) {
+      case 'today': return 1;
+      case 'yesterday': return 1;
+      case '7days': return 7;
+      case '30days': return 30;
+      case 'month': return new Date().getDate();
+      case 'custom': return customFrom && customTo
+        ? Math.max(1, Math.ceil((customTo.getTime() - customFrom.getTime()) / 86400000))
+        : 7;
+    }
+  }, [datePreset, customFrom, customTo]);
+
+  const trendData = useMemo(() => generateReportData(days), [days]);
 
   const totalFuel = gensets.reduce((s, g) => s + g.totalFuelUsed, 0);
   const totalEnergy = gensets.reduce((s, g) => s + g.totalEnergyKWh, 0);
   const totalRunHours = gensets.reduce((s, g) => s + g.runHours, 0);
   const totalCost = totalFuel * 290;
+  const avgSFC = gensets.filter(g => g.specificFuelConsumption > 0).reduce((s, g) => s + g.specificFuelConsumption, 0) / gensets.filter(g => g.specificFuelConsumption > 0).length;
+  const avgEfficiency = gensets.filter(g => g.fuelEfficiency > 0).reduce((s, g) => s + g.fuelEfficiency, 0) / gensets.filter(g => g.fuelEfficiency > 0).length;
 
-  const tabs: { key: ReportType; label: string; icon: any; value: string }[] = [
-    { key: 'fuel', label: 'Fuel', icon: Fuel, value: `${(totalFuel / 1000).toFixed(0)}k L` },
-    { key: 'energy', label: 'Energy', icon: Zap, value: `${(totalEnergy / 1000).toFixed(0)}k kWh` },
-    { key: 'runtime', label: 'Runtime', icon: Clock, value: `${(totalRunHours).toLocaleString()} hrs` },
-    { key: 'cost', label: 'Cost', icon: TrendingUp, value: `PKR ${(totalCost / 1e6).toFixed(1)}M` },
+  const tabs: { key: ReportType; label: string; icon: any; value: string; sub: string }[] = [
+    { key: 'fuel', label: 'Fuel Analytics', icon: Fuel, value: `${(totalFuel / 1000).toFixed(0)}k L`, sub: `Avg SFC: ${avgSFC.toFixed(0)} g/kWh` },
+    { key: 'energy', label: 'Energy', icon: Zap, value: `${(totalEnergy / 1000).toFixed(0)}k kWh`, sub: `Avg Eff: ${avgEfficiency.toFixed(1)} kWh/L` },
+    { key: 'runtime', label: 'Runtime', icon: Clock, value: `${totalRunHours.toLocaleString()} hrs`, sub: `${gensets.reduce((s, g) => s + g.engineStarts, 0).toLocaleString()} starts` },
+    { key: 'cost', label: 'Cost', icon: TrendingUp, value: `PKR ${(totalCost / 1e6).toFixed(1)}M`, sub: `PKR ${((totalCost / totalEnergy)).toFixed(1)}/kWh` },
   ];
+
+  const dateLabel = datePreset === 'custom' && customFrom && customTo
+    ? `${format(customFrom, 'dd MMM')} – ${format(customTo, 'dd MMM yyyy')}`
+    : presetLabels[datePreset];
 
   return (
     <div className="flex min-h-screen bg-background">
       <Sidebar activePage="Reports" />
       <main className="flex-1 flex flex-col h-screen overflow-hidden">
         <Topbar />
-        <div className="flex-1 overflow-y-auto p-6 space-y-6" style={{ scrollbarWidth: 'thin', scrollbarColor: 'hsl(var(--muted)) transparent' }}>
+        <div className="flex-1 overflow-y-auto p-6 space-y-5" style={{ scrollbarWidth: 'thin', scrollbarColor: 'hsl(var(--muted)) transparent' }}>
           {/* Header */}
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-xl font-bold text-foreground flex items-center gap-2">
                 <FileText size={22} className="text-primary" /> Reports & Analytics
               </h1>
-              <p className="text-[12px] text-muted-foreground mt-1">Fleet-wide performance reports and historical data</p>
+              <p className="text-[12px] text-muted-foreground mt-1">Fleet-wide performance reports · DSE/ComAp Modbus data</p>
             </div>
-            <div className="flex items-center gap-3">
-              <button className="flex items-center gap-2 px-4 py-2 rounded-lg bg-secondary/50 border border-border text-[12px] text-foreground hover:bg-secondary/80 transition-colors">
-                <Calendar size={14} /> {dateRange} <ChevronDown size={12} />
+            <div className="flex items-center gap-2">
+              {/* Date Range Selector */}
+              <Popover>
+                <PopoverTrigger asChild>
+                  <button className="flex items-center gap-2 px-4 py-2 rounded-lg bg-secondary/50 border border-border text-[12px] text-foreground hover:bg-secondary/80 transition-colors">
+                    <Calendar size={14} /> {dateLabel} <ChevronDown size={12} />
+                  </button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="end">
+                  <div className="p-3 space-y-1 border-b border-border">
+                    {(['today', 'yesterday', '7days', '30days', 'month'] as DatePreset[]).map(p => (
+                      <button key={p} onClick={() => { setDatePreset(p); }}
+                        className={`w-full text-left px-3 py-2 rounded-lg text-[12px] transition-colors ${datePreset === p ? 'bg-primary/10 text-primary font-medium' : 'text-foreground hover:bg-secondary/50'}`}>
+                        {presetLabels[p]}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="p-3">
+                    <div className="text-[11px] text-muted-foreground mb-2 font-medium">Custom Range</div>
+                    <div className="flex gap-2 mb-2">
+                      <button onClick={() => { setPickingField('from'); setShowDatePicker(true); setDatePreset('custom'); }}
+                        className="flex-1 px-3 py-2 rounded-lg border border-border text-[11px] text-foreground hover:bg-secondary/30">
+                        From: {customFrom ? format(customFrom, 'dd MMM yyyy') : '—'}
+                      </button>
+                      <button onClick={() => { setPickingField('to'); setShowDatePicker(true); setDatePreset('custom'); }}
+                        className="flex-1 px-3 py-2 rounded-lg border border-border text-[11px] text-foreground hover:bg-secondary/30">
+                        To: {customTo ? format(customTo, 'dd MMM yyyy') : '—'}
+                      </button>
+                    </div>
+                    {showDatePicker && (
+                      <CalendarWidget
+                        mode="single"
+                        selected={pickingField === 'from' ? customFrom : customTo}
+                        onSelect={(d) => {
+                          if (pickingField === 'from') setCustomFrom(d);
+                          else setCustomTo(d);
+                          setShowDatePicker(false);
+                        }}
+                        className="p-3 pointer-events-auto"
+                      />
+                    )}
+                  </div>
+                </PopoverContent>
+              </Popover>
+              <button onClick={handleExportPDF} className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-[12px] font-medium hover:bg-primary/90 transition-colors">
+                <Download size={14} /> PDF
               </button>
-              <button className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-[12px] font-medium hover:bg-primary/90 transition-colors">
-                <Download size={14} /> Export PDF
+              <button onClick={handleExportExcel} className="flex items-center gap-2 px-4 py-2 rounded-lg bg-accent text-accent-foreground text-[12px] font-medium hover:bg-accent/80 transition-colors border border-border">
+                <FileSpreadsheet size={14} /> Excel
               </button>
             </div>
           </div>
@@ -97,50 +206,103 @@ const Reports = () => {
                     ? 'bg-primary/10 border-primary/30 shadow-sm'
                     : 'bg-card border-border hover:border-foreground/20'
                 }`}>
-                <div className="flex items-center gap-2 mb-2">
+                <div className="flex items-center gap-2 mb-1">
                   <t.icon size={16} className={activeReport === t.key ? 'text-primary' : 'text-muted-foreground'} />
                   <span className="text-[12px] text-muted-foreground">{t.label}</span>
                 </div>
                 <div className="text-lg font-bold text-foreground">{t.value}</div>
+                <div className="text-[11px] text-muted-foreground">{t.sub}</div>
               </button>
             ))}
           </div>
 
-          {/* Charts */}
-          <div className="grid grid-cols-2 gap-6">
-            {/* Bar chart */}
+          {/* Main Charts Grid */}
+          <div className="grid grid-cols-2 gap-5">
+            {/* Trend Chart */}
             <div className="bg-card border border-border rounded-xl p-5">
-              <h3 className="text-[13px] font-semibold text-foreground mb-4">
-                {activeReport === 'fuel' ? 'Fuel Consumption by Unit' : activeReport === 'energy' ? 'Energy Generated by Unit' : activeReport === 'runtime' ? 'Run Hours by Unit' : 'Operating Cost by Unit'}
+              <h3 className="text-[13px] font-semibold text-foreground mb-1">
+                {activeReport === 'fuel' ? 'Fuel Consumption Trend' : activeReport === 'energy' ? 'Energy Generation Trend' : activeReport === 'runtime' ? 'Runtime Hours Trend' : 'Operating Cost Trend'}
               </h3>
-              <ResponsiveContainer width="100%" height={240}>
-                <BarChart data={fuelConsumptionData}>
+              <div className="text-[10px] text-muted-foreground mb-3">{dateLabel}</div>
+              <ResponsiveContainer width="100%" height={220}>
+                <AreaChart data={trendData}>
+                  <defs>
+                    <linearGradient id="trendGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.3} />
+                      <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                  <XAxis dataKey="name" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }} />
+                  <YAxis tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }} />
+                  <Tooltip contentStyle={chartTooltipStyle} />
+                  <Area type="monotone" dataKey={activeReport} stroke="hsl(var(--primary))" strokeWidth={2} fill="url(#trendGrad)" />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+
+            {/* Per-Unit Comparison */}
+            <div className="bg-card border border-border rounded-xl p-5">
+              <h3 className="text-[13px] font-semibold text-foreground mb-3">Per-Unit Comparison</h3>
+              <ResponsiveContainer width="100%" height={220}>
+                <BarChart data={perUnitData}>
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                   <XAxis dataKey="name" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }} />
                   <YAxis tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }} />
                   <Tooltip contentStyle={chartTooltipStyle} />
-                  <Bar dataKey="monthly" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey={activeReport} fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
 
-            {/* Trend line */}
-            <div className="bg-card border border-border rounded-xl p-5">
-              <h3 className="text-[13px] font-semibold text-foreground mb-4">Monthly Trend</h3>
-              <ResponsiveContainer width="100%" height={240}>
-                <LineChart data={monthlyTrendData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                  <XAxis dataKey="month" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }} />
-                  <YAxis tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }} />
-                  <Tooltip contentStyle={chartTooltipStyle} />
-                  <Line type="monotone" dataKey={activeReport} stroke="hsl(var(--primary))" strokeWidth={2} dot={{ r: 3 }} />
-                </LineChart>
-              </ResponsiveContainer>
-            </div>
+            {/* Fuel KPIs — Always visible when fuel tab */}
+            {activeReport === 'fuel' && (
+              <>
+                <div className="bg-card border border-border rounded-xl p-5">
+                  <h3 className="text-[13px] font-semibold text-foreground mb-3">Fuel Efficiency KPIs</h3>
+                  <div className="space-y-3">
+                    {fuelKPIData.map(g => (
+                      <div key={g.name} className="flex items-center gap-3">
+                        <span className="text-[12px] font-medium text-foreground w-16">{g.name}</span>
+                        <div className="flex-1 space-y-1">
+                          <div className="flex items-center gap-2">
+                            <span className="text-[10px] text-muted-foreground w-12">SFC</span>
+                            <div className="flex-1 h-4 bg-secondary/30 rounded-full overflow-hidden">
+                              <div className="h-full rounded-full bg-primary/70" style={{ width: `${Math.min(100, (g.sfc / 260) * 100)}%` }} />
+                            </div>
+                            <span className="text-[11px] font-semibold text-foreground w-20 text-right">{g.sfc} g/kWh</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <span className="text-[10px] text-muted-foreground w-12">Eff</span>
+                            <div className="flex-1 h-4 bg-secondary/30 rounded-full overflow-hidden">
+                              <div className="h-full rounded-full bg-info/70" style={{ width: `${(g.efficiency / 5) * 100}%` }} />
+                            </div>
+                            <span className="text-[11px] font-semibold text-foreground w-20 text-right">{g.efficiency} kWh/L</span>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
 
-            {/* Cost pie */}
+                <div className="bg-card border border-border rounded-xl p-5">
+                  <h3 className="text-[13px] font-semibold text-foreground mb-3">Fuel Cost per kWh by Unit</h3>
+                  <ResponsiveContainer width="100%" height={220}>
+                    <BarChart data={fuelKPIData} layout="vertical">
+                      <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                      <XAxis type="number" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }} />
+                      <YAxis type="category" dataKey="name" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }} width={55} />
+                      <Tooltip contentStyle={chartTooltipStyle} formatter={(v: number) => [`PKR ${v}`, 'Cost/kWh']} />
+                      <Bar dataKey="costPerKWh" fill="hsl(var(--warning))" radius={[0, 4, 4, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </>
+            )}
+
+            {/* Cost Breakdown Pie */}
             <div className="bg-card border border-border rounded-xl p-5">
-              <h3 className="text-[13px] font-semibold text-foreground mb-4">Cost Breakdown</h3>
+              <h3 className="text-[13px] font-semibold text-foreground mb-3">Cost Breakdown</h3>
               <div className="flex items-center gap-6">
                 <ResponsiveContainer width={180} height={180}>
                   <PieChart>
@@ -164,49 +326,37 @@ const Reports = () => {
               </div>
             </div>
 
-            {/* Per-unit efficiency */}
+            {/* Unit Summary Table */}
             <div className="bg-card border border-border rounded-xl p-5">
-              <h3 className="text-[13px] font-semibold text-foreground mb-4">Unit Efficiency (kWh/L)</h3>
-              <div className="space-y-3">
-                {gensets.map(g => (
-                  <div key={g.id} className="flex items-center gap-3">
-                    <span className="text-[12px] font-medium text-foreground w-16">{g.id}</span>
-                    <div className="flex-1 h-6 bg-secondary/30 rounded-full overflow-hidden">
-                      <div className="h-full rounded-full bg-primary/80" style={{ width: `${(g.fuelEfficiency / 5) * 100}%` }} />
-                    </div>
-                    <span className="text-[12px] font-semibold text-foreground w-16 text-right">{g.fuelEfficiency} kWh/L</span>
-                  </div>
-                ))}
+              <h3 className="text-[13px] font-semibold text-foreground mb-3">Fleet Summary</h3>
+              <div className="overflow-x-auto">
+                <table className="w-full text-[11px]">
+                  <thead>
+                    <tr className="border-b border-border">
+                      <th className="text-left py-2 text-muted-foreground font-medium">Unit</th>
+                      <th className="text-right py-2 text-muted-foreground font-medium">Run Hrs</th>
+                      <th className="text-right py-2 text-muted-foreground font-medium">Starts</th>
+                      <th className="text-right py-2 text-muted-foreground font-medium">Fuel (L)</th>
+                      <th className="text-right py-2 text-muted-foreground font-medium">kWh/L</th>
+                      <th className="text-right py-2 text-muted-foreground font-medium">SFC</th>
+                      <th className="text-right py-2 text-muted-foreground font-medium">Load %</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {perUnitData.map(u => (
+                      <tr key={u.name} className="border-b border-border/50">
+                        <td className="py-2 font-medium text-foreground">{u.name}</td>
+                        <td className="py-2 text-right text-foreground">{u.runtime.toLocaleString()}</td>
+                        <td className="py-2 text-right text-foreground">{u.engineStarts.toLocaleString()}</td>
+                        <td className="py-2 text-right text-foreground">{u.fuel.toLocaleString()}</td>
+                        <td className="py-2 text-right text-foreground">{u.efficiency}</td>
+                        <td className="py-2 text-right text-foreground">{u.sfc}</td>
+                        <td className="py-2 text-right text-foreground">{u.currentLoad}%</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
-            </div>
-          </div>
-
-          {/* Report History */}
-          <div className="bg-card border border-border rounded-xl p-5">
-            <h3 className="text-[13px] font-semibold text-foreground mb-4">Report History</h3>
-            <div className="divide-y divide-border">
-              {reportHistory.map(r => (
-                <div key={r.id} className="flex items-center justify-between py-3">
-                  <div className="flex items-center gap-3">
-                    <FileText size={16} className="text-muted-foreground" />
-                    <div>
-                      <div className="text-[13px] font-medium text-foreground">{r.title}</div>
-                      <div className="text-[11px] text-muted-foreground">{r.date} · {r.size}</div>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-                      r.type === 'Fuel' ? 'bg-primary/10 text-primary' :
-                      r.type === 'Runtime' ? 'bg-accent/50 text-accent-foreground' :
-                      r.type === 'Cost' ? 'bg-warning/10 text-warning' :
-                      'bg-secondary text-secondary-foreground'
-                    }`}>{r.type}</span>
-                    <button className="p-1.5 rounded-lg hover:bg-secondary/50 transition-colors">
-                      <Download size={14} className="text-muted-foreground" />
-                    </button>
-                  </div>
-                </div>
-              ))}
             </div>
           </div>
         </div>
