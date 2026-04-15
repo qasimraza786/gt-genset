@@ -7,6 +7,13 @@ export interface Alarm {
   status: 'Active' | 'Cleared' | 'Info';
 }
 
+export interface ActiveAlarm {
+  code: string;
+  description: string;
+  severity: 'Critical' | 'High' | 'Medium' | 'Low';
+  timestamp: string;
+}
+
 export interface PhaseData {
   voltage: number;
   current: number;
@@ -115,6 +122,17 @@ export interface GensetUnit {
   lat: number;
   lng: number;
   alarms: Alarm[];
+  // New fields
+  activeAlarms: ActiveAlarm[];
+  batteryCCA: number;
+  engineHoursTrip: number;
+  numberOfFailedStarts: number;
+  airFilterPct: number;
+  fuelFilterPct: number;
+  oilFilterPct: number;
+  coolantLevelPct: number;
+  lastServiceDate: string;
+  nextServiceDate: string;
 }
 
 const runningPhase = (v: number, a: number, kw: number): PhaseData => ({
@@ -146,6 +164,9 @@ export const gensets: GensetUnit[] = [
     efficiency: 91, voltage: 415,
     lastSeen: '2 min ago', lastUpdate: '12/04/2026 14:53:09', since: '11/04/2026 09:34:39',
     lat: -4.3250, lng: 15.3222, alarms: [],
+    activeAlarms: [], batteryCCA: 620, engineHoursTrip: 142,
+    numberOfFailedStarts: 3, airFilterPct: 72, fuelFilterPct: 65, oilFilterPct: 58, coolantLevelPct: 94,
+    lastServiceDate: '15/03/2026', nextServiceDate: '20/04/2026',
   },
   {
     id: 'GEN-204', site: 'Lubumbashi Mine', address: 'Route de Kipushi, Zone Industrielle, Lubumbashi',
@@ -170,6 +191,9 @@ export const gensets: GensetUnit[] = [
     efficiency: 0, voltage: 0,
     lastSeen: '5 min ago', lastUpdate: '12/04/2026 14:54:52', since: '11/04/2026 19:00:00',
     lat: -11.6647, lng: 27.4794, alarms: [],
+    activeAlarms: [], batteryCCA: 580, engineHoursTrip: 0,
+    numberOfFailedStarts: 1, airFilterPct: 88, fuelFilterPct: 82, oilFilterPct: 75, coolantLevelPct: 97,
+    lastServiceDate: '01/03/2026', nextServiceDate: '15/06/2026',
   },
   {
     id: 'GEN-309', site: 'Goma North', address: 'Avenue du Lac, Quartier Himbi, Goma',
@@ -194,6 +218,13 @@ export const gensets: GensetUnit[] = [
     efficiency: 0, voltage: 0,
     lastSeen: 'Action required', lastUpdate: '12/04/2026 10:22:15', since: '10/04/2026 08:00:00',
     lat: -1.6585, lng: 29.2206, alarms: [],
+    activeAlarms: [
+      { code: 'E142', description: 'Service overdue — 42 hrs past interval', severity: 'High', timestamp: '10/04/2026 08:00' },
+      { code: 'W018', description: 'Oil filter replacement required', severity: 'Medium', timestamp: '10/04/2026 08:00' },
+    ],
+    batteryCCA: 440, engineHoursTrip: 0,
+    numberOfFailedStarts: 8, airFilterPct: 22, fuelFilterPct: 18, oilFilterPct: 12, coolantLevelPct: 78,
+    lastServiceDate: '10/02/2026', nextServiceDate: 'OVERDUE',
   },
   {
     id: 'GEN-412', site: 'Kolwezi Mining', address: 'Route Nationale 39, Zone Minière, Kolwezi',
@@ -218,6 +249,12 @@ export const gensets: GensetUnit[] = [
     efficiency: 88, voltage: 412,
     lastSeen: '1 min ago', lastUpdate: '12/04/2026 14:55:30', since: '12/04/2026 06:15:00',
     lat: -10.7167, lng: 25.4667, alarms: [],
+    activeAlarms: [
+      { code: 'A003', description: 'Fuel theft suspected — 168L discrepancy', severity: 'Critical', timestamp: '12/04/2026 02:45' },
+    ],
+    batteryCCA: 600, engineHoursTrip: 86,
+    numberOfFailedStarts: 2, airFilterPct: 80, fuelFilterPct: 74, oilFilterPct: 68, coolantLevelPct: 92,
+    lastServiceDate: '20/03/2026', nextServiceDate: '25/05/2026',
   },
   {
     id: 'GEN-503', site: 'Mbuji-Mayi Depot', address: 'Avenue Kalonji, Centre Ville, Mbuji-Mayi',
@@ -242,6 +279,12 @@ export const gensets: GensetUnit[] = [
     efficiency: 93, voltage: 416,
     lastSeen: '1 min ago', lastUpdate: '12/04/2026 14:56:10', since: '12/04/2026 02:30:00',
     lat: -6.1500, lng: 23.6000, alarms: [],
+    activeAlarms: [
+      { code: 'E142', description: 'Service overdue — 12 hrs past interval', severity: 'Medium', timestamp: '12/04/2026 07:00' },
+    ],
+    batteryCCA: 650, engineHoursTrip: 210,
+    numberOfFailedStarts: 5, airFilterPct: 45, fuelFilterPct: 38, oilFilterPct: 32, coolantLevelPct: 90,
+    lastServiceDate: '01/02/2026', nextServiceDate: 'OVERDUE',
   },
   {
     id: 'GEN-605', site: 'Kisangani Port', address: 'Boulevard du 30 Juin, Port Fluvial, Kisangani',
@@ -266,6 +309,12 @@ export const gensets: GensetUnit[] = [
     efficiency: 86, voltage: 414,
     lastSeen: '30 sec ago', lastUpdate: '12/04/2026 14:56:42', since: '12/04/2026 08:00:00',
     lat: 0.5153, lng: 25.1950, alarms: [],
+    activeAlarms: [
+      { code: 'A008', description: 'Earth fault detected — 1.1A earth current', severity: 'Critical', timestamp: '12/04/2026 11:22' },
+    ],
+    batteryCCA: 590, engineHoursTrip: 68,
+    numberOfFailedStarts: 4, airFilterPct: 62, fuelFilterPct: 55, oilFilterPct: 50, coolantLevelPct: 88,
+    lastServiceDate: '05/03/2026', nextServiceDate: '10/06/2026',
   },
   {
     id: 'GEN-710', site: 'Bukavu South', address: 'Avenue Patrice Lumumba, Ibanda, Bukavu',
@@ -290,6 +339,9 @@ export const gensets: GensetUnit[] = [
     efficiency: 0, voltage: 0,
     lastSeen: '3 min ago', lastUpdate: '12/04/2026 14:52:18', since: '11/04/2026 22:15:00',
     lat: -2.5083, lng: 28.8608, alarms: [],
+    activeAlarms: [], batteryCCA: 560, engineHoursTrip: 0,
+    numberOfFailedStarts: 0, airFilterPct: 90, fuelFilterPct: 85, oilFilterPct: 80, coolantLevelPct: 96,
+    lastServiceDate: '15/02/2026', nextServiceDate: '01/06/2026',
   },
   {
     id: 'GEN-818', site: 'Matadi Port', address: 'Avenue des Poids Lourds, Matadi',
@@ -314,6 +366,13 @@ export const gensets: GensetUnit[] = [
     efficiency: 85, voltage: 410,
     lastSeen: '1 min ago', lastUpdate: '12/04/2026 14:55:58', since: '12/04/2026 04:45:00',
     lat: -5.8167, lng: 13.4500, alarms: [],
+    activeAlarms: [
+      { code: 'W012', description: 'Low fuel warning — 34% remaining', severity: 'High', timestamp: '12/04/2026 06:30' },
+      { code: 'W015', description: 'High exhaust temperature — 445°C', severity: 'High', timestamp: '12/04/2026 05:15' },
+    ],
+    batteryCCA: 570, engineHoursTrip: 118,
+    numberOfFailedStarts: 6, airFilterPct: 55, fuelFilterPct: 48, oilFilterPct: 42, coolantLevelPct: 85,
+    lastServiceDate: '10/02/2026', nextServiceDate: '15/05/2026',
   },
   {
     id: 'GEN-921', site: 'Kananga Hub', address: 'Avenue de la Paix, Kananga',
@@ -338,6 +397,9 @@ export const gensets: GensetUnit[] = [
     efficiency: 92, voltage: 418,
     lastSeen: '45 sec ago', lastUpdate: '12/04/2026 14:56:55', since: '12/04/2026 10:00:00',
     lat: -5.8962, lng: 22.4166, alarms: [],
+    activeAlarms: [], batteryCCA: 610, engineHoursTrip: 48,
+    numberOfFailedStarts: 1, airFilterPct: 85, fuelFilterPct: 78, oilFilterPct: 72, coolantLevelPct: 95,
+    lastServiceDate: '01/03/2026', nextServiceDate: '01/07/2026',
   },
   {
     id: 'GEN-1033', site: 'Likasi Smelter', address: 'Route de Kambove, Zone Industrielle, Likasi',
@@ -362,6 +424,9 @@ export const gensets: GensetUnit[] = [
     efficiency: 0, voltage: 0,
     lastSeen: '4 min ago', lastUpdate: '12/04/2026 14:51:30', since: '11/04/2026 16:00:00',
     lat: -10.9833, lng: 26.7333, alarms: [],
+    activeAlarms: [], batteryCCA: 640, engineHoursTrip: 0,
+    numberOfFailedStarts: 0, airFilterPct: 92, fuelFilterPct: 88, oilFilterPct: 84, coolantLevelPct: 98,
+    lastServiceDate: '20/03/2026', nextServiceDate: '01/06/2026',
   },
 ];
 
