@@ -234,8 +234,8 @@ const GensetDetailView = ({ unit, onBack }: GensetDetailViewProps) => {
               <MetricTile label="SFC" value={unit.specificFuelConsumption} unit="g/kWh" icon={Gauge}
                 color={unit.specificFuelConsumption > 240 ? 'hsl(var(--warning))' : 'hsl(var(--primary))'} />
               <MetricTile label="Fuel Efficiency" value={unit.fuelEfficiency} unit="kWh/L" icon={TrendingUp} color="hsl(var(--primary))" />
-              <MetricTile label="Daily Fuel Cost" value={`₨${dailyCost.toLocaleString()}`} unit="" icon={DollarSign} color="hsl(var(--warning))" />
-              <MetricTile label="Cost per kWh" value={`₨${costPerKWh}`} unit="" icon={DollarSign} color="hsl(var(--info))" />
+              <MetricTile label="Daily Fuel Cost" value={`CDF ${dailyCost.toLocaleString()}`} unit="" icon={DollarSign} color="hsl(var(--warning))" />
+              <MetricTile label="Cost per kWh" value={`CDF ${costPerKWh}`} unit="" icon={DollarSign} color="hsl(var(--info))" />
               <MetricTile label="Lifetime Used" value={`${(unit.totalFuelUsed / 1000).toFixed(0)}k`} unit="litres" icon={Fuel} />
             </div>
           </div>
