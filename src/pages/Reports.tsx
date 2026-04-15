@@ -1,9 +1,10 @@
 import { useState, useMemo } from 'react';
 import Sidebar from '@/components/dashboard/Sidebar';
 import Topbar from '@/components/dashboard/Topbar';
-import { FileText, Download, Calendar, Fuel, Zap, Clock, TrendingUp, ChevronDown, FileSpreadsheet } from 'lucide-react';
+import { FileText, Download, Calendar, Fuel, Zap, Clock, TrendingUp, ChevronDown, FileSpreadsheet, ShieldAlert } from 'lucide-react';
 import { gensets } from '@/data/gensets';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line, PieChart, Pie, Cell, AreaChart, Area } from 'recharts';
+import FuelTheftPanel from '@/components/dashboard/FuelTheftPanel';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar as CalendarWidget } from '@/components/ui/calendar';
 import { format, subDays, startOfMonth, startOfWeek } from 'date-fns';
@@ -17,7 +18,7 @@ const chartTooltipStyle = {
   color: 'hsl(var(--foreground))',
 };
 
-type ReportType = 'fuel' | 'energy' | 'runtime' | 'cost';
+type ReportType = 'fuel' | 'energy' | 'runtime' | 'cost' | 'theft';
 type DatePreset = 'today' | 'yesterday' | '7days' | '30days' | 'month' | 'custom';
 
 const presetLabels: Record<DatePreset, string> = {
@@ -124,6 +125,7 @@ const Reports = () => {
     { key: 'energy', label: 'Energy', icon: Zap, value: `${(totalEnergy / 1000).toFixed(0)}k kWh`, sub: `Avg Eff: ${avgEfficiency.toFixed(1)} kWh/L` },
     { key: 'runtime', label: 'Runtime', icon: Clock, value: `${totalRunHours.toLocaleString()} hrs`, sub: `${gensets.reduce((s, g) => s + g.engineStarts, 0).toLocaleString()} starts` },
     { key: 'cost', label: 'Cost', icon: TrendingUp, value: `PKR ${(totalCost / 1e6).toFixed(1)}M`, sub: `PKR ${((totalCost / totalEnergy)).toFixed(1)}/kWh` },
+    { key: 'theft', label: 'Fuel Theft', icon: ShieldAlert, value: '3 Active', sub: 'Anomaly detection' },
   ];
 
   const dateLabel = datePreset === 'custom' && customFrom && customTo
@@ -197,8 +199,8 @@ const Reports = () => {
             </div>
           </div>
 
-          {/* KPI Tabs */}
-          <div className="grid grid-cols-4 gap-4">
+          {/* KPI Tabs — 5 columns */}
+          <div className="grid grid-cols-5 gap-4">
             {tabs.map(t => (
               <button key={t.key} onClick={() => setActiveReport(t.key)}
                 className={`p-4 rounded-xl border transition-all text-left ${
@@ -216,7 +218,10 @@ const Reports = () => {
             ))}
           </div>
 
-          {/* Main Charts Grid */}
+          {/* Main Content */}
+          {activeReport === 'theft' ? (
+            <FuelTheftPanel />
+          ) : (
           <div className="grid grid-cols-2 gap-5">
             {/* Trend Chart */}
             <div className="bg-card border border-border rounded-xl p-5">
@@ -359,6 +364,7 @@ const Reports = () => {
               </div>
             </div>
           </div>
+          )}
         </div>
       </main>
     </div>

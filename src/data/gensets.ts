@@ -24,7 +24,6 @@ export interface MainsData {
   frequency: number;
 }
 
-// DSE LED status indicators (Page 190, registers 48654–48662)
 export interface LEDStatus {
   stop: boolean;
   auto: boolean;
@@ -36,10 +35,20 @@ export interface LEDStatus {
   mainsBreaker: boolean;
 }
 
-// DSE Engine/Generator/Mains state (Page 3, registers 768–772)
 export type EngineState = 'Stopped' | 'Pre-heat' | 'Cranking' | 'Running' | 'Cooling' | 'Stopping';
 export type GeneratorState = 'Not Available' | 'Available' | 'On Load';
 export type MainsState = 'Not Available' | 'Available' | 'Return';
+
+export interface FuelTheftEvent {
+  id: string;
+  unitId: string;
+  timestamp: string;
+  expectedLevel: number;
+  actualLevel: number;
+  discrepancyLitres: number;
+  severity: 'Critical' | 'High' | 'Medium';
+  status: 'Active' | 'Investigated' | 'Cleared';
+}
 
 export interface GensetUnit {
   id: string;
@@ -52,8 +61,6 @@ export interface GensetUnit {
   serialNumber: string;
   status: 'Running' | 'Standby' | 'Service';
   controllerMode: 'Auto' | 'Manual' | 'Test' | 'Off';
-
-  // Fuel — Modbus registers (DSE 7320: regs 1027–1033, ComAp: 1100–1108)
   fuelPct: number;
   fuelLitres: number;
   tankCapacity: number;
@@ -65,32 +72,28 @@ export interface GensetUnit {
   fuelEfficiency: number;
   lastRefillLitres: number;
   lastRefillDate: string;
-
-  // Engine — Modbus registers (DSE: 1024–1030, Page 4)
   runHours: number;
   serviceIntervalHrs: number;
   hoursToService: number;
   rpm: number;
-  oilPressure: number;      // kPa (DSE reg 1024)
-  oilTemp: number;           // °C (DSE reg 1026)
+  oilPressure: number;
+  oilTemp: number;
   coolantTemp: number;
   batteryVoltage: number;
-  chargeAltVoltage: number;  // V (DSE reg 1028)
+  chargeAltVoltage: number;
   exhaustTemp: number;
   turboBoostPressure: number;
   intakeAirTemp: number;
   engineLoad: number;
   crankcasePress: number;
-  engineStarts: number;      // DSE reg 1796
-
-  // Generator 3-Phase Electrical — Modbus (DSE: Page 4, regs 1032–1070)
+  engineStarts: number;
   phaseL1: PhaseData;
   phaseL2: PhaseData;
   phaseL3: PhaseData;
   lineVoltageL1L2: number;
   lineVoltageL2L3: number;
   lineVoltageL3L1: number;
-  earthCurrent: number;      // A (DSE reg 1041)
+  earthCurrent: number;
   frequency: number;
   powerKW: number;
   ratedKW: number;
@@ -99,19 +102,11 @@ export interface GensetUnit {
   powerFactor: number;
   totalEnergyKWh: number;
   totalRunEnergyKVAh: number;
-
-  // Mains/Utility — Modbus (DSE: 512–540)
   mains: MainsData;
-
-  // DSE State Registers (Page 3)
   engineState: EngineState;
   generatorState: GeneratorState;
   mainsStateValue: MainsState;
-
-  // DSE LED Status (Page 190)
   leds: LEDStatus;
-
-  // Controller
   efficiency: number;
   voltage: number;
   lastSeen: string;
@@ -122,18 +117,17 @@ export interface GensetUnit {
   alarms: Alarm[];
 }
 
+const runningPhase = (v: number, a: number, kw: number): PhaseData => ({
+  voltage: v, current: a, powerKW: kw, powerKVA: Math.round(kw * 1.08), powerKVAR: Math.round(kw * 0.28), powerFactor: +(0.88 + Math.random() * 0.07).toFixed(2),
+});
+const offPhase: PhaseData = { voltage: 0, current: 0, powerKW: 0, powerKVA: 0, powerKVAR: 0, powerFactor: 0 };
+
 export const gensets: GensetUnit[] = [
   {
-    id: 'GEN-101',
-    site: 'Karachi Plant',
-    address: 'Plot 42, SITE Industrial Area, Karachi, PK',
-    controller: 'DEIF controller',
-    controllerModel: 'DSE 7320 MKII',
-    engine: 'Cummins C275 D5',
-    alternator: 'Stamford UCI274H',
-    serialNumber: 'CMS-2024-KHI-0042',
-    status: 'Running',
-    controllerMode: 'Auto',
+    id: 'GEN-101', site: 'Karachi Plant', address: 'Plot 42, SITE Industrial Area, Karachi',
+    controller: 'DSE', controllerModel: 'DSE 7320 MKII',
+    engine: 'Cummins C275 D5', alternator: 'Stamford UCI274H', serialNumber: 'CMS-2024-KHI-0042',
+    status: 'Running', controllerMode: 'Auto',
     fuelPct: 68, fuelLitres: 680, tankCapacity: 1000,
     consumptionRate: 38, avgConsumptionRate: 36.2, totalFuelUsed: 128450,
     fuelCostPerLitre: 290, specificFuelConsumption: 218, fuelEfficiency: 4.6,
@@ -141,13 +135,9 @@ export const gensets: GensetUnit[] = [
     runHours: 3426, serviceIntervalHrs: 3500, hoursToService: 74,
     rpm: 1500, oilPressure: 4.8, oilTemp: 92, coolantTemp: 82,
     batteryVoltage: 27.4, chargeAltVoltage: 28.2, exhaustTemp: 385,
-    turboBoostPressure: 1.8, intakeAirTemp: 42, engineLoad: 74, crankcasePress: 12,
-    engineStarts: 1842,
-    phaseL1: { voltage: 239, current: 285, powerKW: 63, powerKVA: 68, powerKVAR: 18, powerFactor: 0.93 },
-    phaseL2: { voltage: 241, current: 278, powerKW: 62, powerKVA: 67, powerKVAR: 17, powerFactor: 0.92 },
-    phaseL3: { voltage: 238, current: 282, powerKW: 61, powerKVA: 67, powerKVAR: 19, powerFactor: 0.91 },
-    lineVoltageL1L2: 415, lineVoltageL2L3: 414, lineVoltageL3L1: 416,
-    earthCurrent: 0.8,
+    turboBoostPressure: 1.8, intakeAirTemp: 42, engineLoad: 74, crankcasePress: 12, engineStarts: 1842,
+    phaseL1: runningPhase(239, 285, 63), phaseL2: runningPhase(241, 278, 62), phaseL3: runningPhase(238, 282, 61),
+    lineVoltageL1L2: 415, lineVoltageL2L3: 414, lineVoltageL3L1: 416, earthCurrent: 0.8,
     frequency: 50.1, powerKW: 186, ratedKW: 250, powerKVA: 202, powerKVAR: 54, powerFactor: 0.92,
     totalEnergyKWh: 594200, totalRunEnergyKVAh: 645800,
     mains: { available: true, voltageL1: 235, voltageL2: 237, voltageL3: 234, frequency: 50.0 },
@@ -158,16 +148,10 @@ export const gensets: GensetUnit[] = [
     lat: 24.8607, lng: 67.0011, alarms: [],
   },
   {
-    id: 'GEN-204',
-    site: 'Lahore DC',
-    address: 'Block D, Sundar Industrial Estate, Lahore, PK',
-    controller: 'ComAp InteliLite',
-    controllerModel: 'InteliLite NT MRS 16',
-    engine: 'Perkins 1106A',
-    alternator: 'Leroy Somer TAL042H',
-    serialNumber: 'PKN-2023-LHR-0108',
-    status: 'Standby',
-    controllerMode: 'Auto',
+    id: 'GEN-204', site: 'Lahore DC', address: 'Block D, Sundar Industrial Estate, Lahore',
+    controller: 'ComAp', controllerModel: 'InteliLite NT MRS 16',
+    engine: 'Perkins 1106A', alternator: 'Leroy Somer TAL042H', serialNumber: 'PKN-2023-LHR-0108',
+    status: 'Standby', controllerMode: 'Auto',
     fuelPct: 91, fuelLitres: 728, tankCapacity: 800,
     consumptionRate: 0, avgConsumptionRate: 24.8, totalFuelUsed: 52400,
     fuelCostPerLitre: 290, specificFuelConsumption: 225, fuelEfficiency: 4.4,
@@ -175,13 +159,9 @@ export const gensets: GensetUnit[] = [
     runHours: 2118, serviceIntervalHrs: 2500, hoursToService: 382,
     rpm: 0, oilPressure: 4.2, oilTemp: 35, coolantTemp: 32,
     batteryVoltage: 26.8, chargeAltVoltage: 0, exhaustTemp: 42,
-    turboBoostPressure: 0, intakeAirTemp: 35, engineLoad: 0, crankcasePress: 0,
-    engineStarts: 968,
-    phaseL1: { voltage: 0, current: 0, powerKW: 0, powerKVA: 0, powerKVAR: 0, powerFactor: 0 },
-    phaseL2: { voltage: 0, current: 0, powerKW: 0, powerKVA: 0, powerKVAR: 0, powerFactor: 0 },
-    phaseL3: { voltage: 0, current: 0, powerKW: 0, powerKVA: 0, powerKVAR: 0, powerFactor: 0 },
-    lineVoltageL1L2: 0, lineVoltageL2L3: 0, lineVoltageL3L1: 0,
-    earthCurrent: 0,
+    turboBoostPressure: 0, intakeAirTemp: 35, engineLoad: 0, crankcasePress: 0, engineStarts: 968,
+    phaseL1: offPhase, phaseL2: offPhase, phaseL3: offPhase,
+    lineVoltageL1L2: 0, lineVoltageL2L3: 0, lineVoltageL3L1: 0, earthCurrent: 0,
     frequency: 0, powerKW: 0, ratedKW: 200, powerKVA: 0, powerKVAR: 0, powerFactor: 0,
     totalEnergyKWh: 186400, totalRunEnergyKVAh: 212500,
     mains: { available: true, voltageL1: 238, voltageL2: 236, voltageL3: 239, frequency: 50.0 },
@@ -192,16 +172,10 @@ export const gensets: GensetUnit[] = [
     lat: 31.5204, lng: 74.3587, alarms: [],
   },
   {
-    id: 'GEN-309',
-    site: 'Islamabad Hub',
-    address: 'I-9 Industrial Area, Islamabad, PK',
-    controller: 'DSE 7320',
-    controllerModel: 'DSE 7320 MKII',
-    engine: 'Volvo TAD734GE',
-    alternator: 'Stamford HCI434E',
-    serialNumber: 'VLV-2022-ISB-0309',
-    status: 'Service',
-    controllerMode: 'Off',
+    id: 'GEN-309', site: 'Islamabad Hub', address: 'I-9 Industrial Area, Islamabad',
+    controller: 'DSE', controllerModel: 'DSE 7320 MKII',
+    engine: 'Volvo TAD734GE', alternator: 'Stamford HCI434E', serialNumber: 'VLV-2022-ISB-0309',
+    status: 'Service', controllerMode: 'Off',
     fuelPct: 44, fuelLitres: 352, tankCapacity: 800,
     consumptionRate: 0, avgConsumptionRate: 32.5, totalFuelUsed: 162200,
     fuelCostPerLitre: 290, specificFuelConsumption: 232, fuelEfficiency: 4.3,
@@ -209,13 +183,9 @@ export const gensets: GensetUnit[] = [
     runHours: 4992, serviceIntervalHrs: 5000, hoursToService: -42,
     rpm: 0, oilPressure: 0, oilTemp: 0, coolantTemp: 0,
     batteryVoltage: 24.1, chargeAltVoltage: 0, exhaustTemp: 0,
-    turboBoostPressure: 0, intakeAirTemp: 38, engineLoad: 0, crankcasePress: 0,
-    engineStarts: 2415,
-    phaseL1: { voltage: 0, current: 0, powerKW: 0, powerKVA: 0, powerKVAR: 0, powerFactor: 0 },
-    phaseL2: { voltage: 0, current: 0, powerKW: 0, powerKVA: 0, powerKVAR: 0, powerFactor: 0 },
-    phaseL3: { voltage: 0, current: 0, powerKW: 0, powerKVA: 0, powerKVAR: 0, powerFactor: 0 },
-    lineVoltageL1L2: 0, lineVoltageL2L3: 0, lineVoltageL3L1: 0,
-    earthCurrent: 0,
+    turboBoostPressure: 0, intakeAirTemp: 38, engineLoad: 0, crankcasePress: 0, engineStarts: 2415,
+    phaseL1: offPhase, phaseL2: offPhase, phaseL3: offPhase,
+    lineVoltageL1L2: 0, lineVoltageL2L3: 0, lineVoltageL3L1: 0, earthCurrent: 0,
     frequency: 0, powerKW: 0, ratedKW: 300, powerKVA: 0, powerKVAR: 0, powerFactor: 0,
     totalEnergyKWh: 412800, totalRunEnergyKVAh: 468200,
     mains: { available: false, voltageL1: 0, voltageL2: 0, voltageL3: 0, frequency: 0 },
@@ -226,16 +196,10 @@ export const gensets: GensetUnit[] = [
     lat: 33.6844, lng: 73.0479, alarms: [],
   },
   {
-    id: 'GEN-412',
-    site: 'Multan Site',
-    address: 'Bosan Road Industrial Zone, Multan, PK',
-    controller: 'DEIF AGC-4',
-    controllerModel: 'DEIF AGC-4 MK2',
-    engine: 'Cummins QSB7',
-    alternator: 'Stamford UCI274C',
-    serialNumber: 'CMS-2024-MLT-0412',
-    status: 'Running',
-    controllerMode: 'Auto',
+    id: 'GEN-412', site: 'Multan Site', address: 'Bosan Road Industrial Zone, Multan',
+    controller: 'Datakom', controllerModel: 'DKG-309',
+    engine: 'Cummins QSB7', alternator: 'Stamford UCI274C', serialNumber: 'CMS-2024-MLT-0412',
+    status: 'Running', controllerMode: 'Auto',
     fuelPct: 57, fuelLitres: 456, tankCapacity: 800,
     consumptionRate: 28, avgConsumptionRate: 26.4, totalFuelUsed: 49700,
     fuelCostPerLitre: 290, specificFuelConsumption: 212, fuelEfficiency: 4.7,
@@ -243,13 +207,9 @@ export const gensets: GensetUnit[] = [
     runHours: 1884, serviceIntervalHrs: 2000, hoursToService: 116,
     rpm: 1500, oilPressure: 4.6, oilTemp: 88, coolantTemp: 79,
     batteryVoltage: 27.1, chargeAltVoltage: 27.8, exhaustTemp: 362,
-    turboBoostPressure: 1.6, intakeAirTemp: 44, engineLoad: 66, crankcasePress: 10,
-    engineStarts: 1102,
-    phaseL1: { voltage: 237, current: 198, powerKW: 44, powerKVA: 47, powerKVAR: 12, powerFactor: 0.90 },
-    phaseL2: { voltage: 239, current: 195, powerKW: 44, powerKVA: 47, powerKVAR: 13, powerFactor: 0.89 },
-    phaseL3: { voltage: 236, current: 200, powerKW: 44, powerKVA: 47, powerKVAR: 12, powerFactor: 0.88 },
-    lineVoltageL1L2: 412, lineVoltageL2L3: 411, lineVoltageL3L1: 413,
-    earthCurrent: 0.5,
+    turboBoostPressure: 1.6, intakeAirTemp: 44, engineLoad: 66, crankcasePress: 10, engineStarts: 1102,
+    phaseL1: runningPhase(237, 198, 44), phaseL2: runningPhase(239, 195, 44), phaseL3: runningPhase(236, 200, 44),
+    lineVoltageL1L2: 412, lineVoltageL2L3: 411, lineVoltageL3L1: 413, earthCurrent: 0.5,
     frequency: 50.0, powerKW: 132, ratedKW: 200, powerKVA: 141, powerKVAR: 37, powerFactor: 0.89,
     totalEnergyKWh: 248600, totalRunEnergyKVAh: 279300,
     mains: { available: true, voltageL1: 232, voltageL2: 234, voltageL3: 231, frequency: 49.9 },
@@ -259,14 +219,171 @@ export const gensets: GensetUnit[] = [
     lastSeen: '1 min ago', lastUpdate: '12/04/2026 14:55:30', since: '12/04/2026 06:15:00',
     lat: 30.1575, lng: 71.5249, alarms: [],
   },
+  {
+    id: 'GEN-503', site: 'Faisalabad Mill', address: 'Millat Road, Faisalabad Industrial Estate',
+    controller: 'ComAp', controllerModel: 'InteliGen NT BaseBox',
+    engine: 'MTU 6R0120', alternator: 'Mecc Alte ECO38-2L', serialNumber: 'MTU-2023-FSD-0503',
+    status: 'Running', controllerMode: 'Auto',
+    fuelPct: 73, fuelLitres: 876, tankCapacity: 1200,
+    consumptionRate: 42, avgConsumptionRate: 39.8, totalFuelUsed: 198600,
+    fuelCostPerLitre: 290, specificFuelConsumption: 208, fuelEfficiency: 4.8,
+    lastRefillLitres: 700, lastRefillDate: '12/04/2026',
+    runHours: 5012, serviceIntervalHrs: 5000, hoursToService: -12,
+    rpm: 1500, oilPressure: 5.1, oilTemp: 94, coolantTemp: 84,
+    batteryVoltage: 27.8, chargeAltVoltage: 28.5, exhaustTemp: 398,
+    turboBoostPressure: 2.0, intakeAirTemp: 40, engineLoad: 78, crankcasePress: 14, engineStarts: 2680,
+    phaseL1: runningPhase(240, 320, 72), phaseL2: runningPhase(238, 315, 70), phaseL3: runningPhase(241, 318, 71),
+    lineVoltageL1L2: 416, lineVoltageL2L3: 415, lineVoltageL3L1: 417, earthCurrent: 0.6,
+    frequency: 50.0, powerKW: 213, ratedKW: 275, powerKVA: 232, powerKVAR: 61, powerFactor: 0.92,
+    totalEnergyKWh: 782400, totalRunEnergyKVAh: 850200,
+    mains: { available: true, voltageL1: 236, voltageL2: 238, voltageL3: 235, frequency: 50.0 },
+    engineState: 'Running', generatorState: 'On Load', mainsStateValue: 'Available',
+    leds: { stop: false, auto: true, manual: false, test: false, genAvailable: true, genBreaker: true, mainsAvailable: true, mainsBreaker: false },
+    efficiency: 93, voltage: 416,
+    lastSeen: '1 min ago', lastUpdate: '12/04/2026 14:56:10', since: '12/04/2026 02:30:00',
+    lat: 31.4187, lng: 73.0791, alarms: [],
+  },
+  {
+    id: 'GEN-605', site: 'Rawalpindi Depot', address: 'Adiala Road, Rawalpindi Cantt',
+    controller: 'DSE', controllerModel: 'DSE 8610 MKII',
+    engine: 'Perkins 2806C-E18TAG2', alternator: 'Stamford HCI544D', serialNumber: 'PKN-2024-RWP-0605',
+    status: 'Running', controllerMode: 'Manual',
+    fuelPct: 42, fuelLitres: 504, tankCapacity: 1200,
+    consumptionRate: 52, avgConsumptionRate: 48.6, totalFuelUsed: 84200,
+    fuelCostPerLitre: 290, specificFuelConsumption: 235, fuelEfficiency: 4.25,
+    lastRefillLitres: 800, lastRefillDate: '10/04/2026',
+    runHours: 1732, serviceIntervalHrs: 2000, hoursToService: 268,
+    rpm: 1500, oilPressure: 4.4, oilTemp: 96, coolantTemp: 86,
+    batteryVoltage: 26.9, chargeAltVoltage: 27.6, exhaustTemp: 420,
+    turboBoostPressure: 2.2, intakeAirTemp: 46, engineLoad: 82, crankcasePress: 16, engineStarts: 894,
+    phaseL1: runningPhase(238, 380, 85), phaseL2: runningPhase(240, 375, 84), phaseL3: runningPhase(237, 382, 86),
+    lineVoltageL1L2: 414, lineVoltageL2L3: 413, lineVoltageL3L1: 415, earthCurrent: 1.1,
+    frequency: 50.2, powerKW: 255, ratedKW: 350, powerKVA: 278, powerKVAR: 72, powerFactor: 0.91,
+    totalEnergyKWh: 441600, totalRunEnergyKVAh: 485200,
+    mains: { available: false, voltageL1: 0, voltageL2: 0, voltageL3: 0, frequency: 0 },
+    engineState: 'Running', generatorState: 'On Load', mainsStateValue: 'Not Available',
+    leds: { stop: false, auto: false, manual: true, test: false, genAvailable: true, genBreaker: true, mainsAvailable: false, mainsBreaker: false },
+    efficiency: 86, voltage: 414,
+    lastSeen: '30 sec ago', lastUpdate: '12/04/2026 14:56:42', since: '12/04/2026 08:00:00',
+    lat: 33.5651, lng: 73.0169, alarms: [],
+  },
+  {
+    id: 'GEN-710', site: 'Peshawar Zone', address: 'Hayatabad Industrial Estate, Peshawar',
+    controller: 'Datakom', controllerModel: 'DKG-509',
+    engine: 'Doosan DP086TA', alternator: 'Stamford UCI274E', serialNumber: 'DSN-2023-PSH-0710',
+    status: 'Standby', controllerMode: 'Auto',
+    fuelPct: 85, fuelLitres: 680, tankCapacity: 800,
+    consumptionRate: 0, avgConsumptionRate: 30.2, totalFuelUsed: 68400,
+    fuelCostPerLitre: 290, specificFuelConsumption: 228, fuelEfficiency: 4.38,
+    lastRefillLitres: 500, lastRefillDate: '09/04/2026',
+    runHours: 2264, serviceIntervalHrs: 2500, hoursToService: 236,
+    rpm: 0, oilPressure: 4.0, oilTemp: 30, coolantTemp: 28,
+    batteryVoltage: 26.4, chargeAltVoltage: 0, exhaustTemp: 36,
+    turboBoostPressure: 0, intakeAirTemp: 32, engineLoad: 0, crankcasePress: 0, engineStarts: 1340,
+    phaseL1: offPhase, phaseL2: offPhase, phaseL3: offPhase,
+    lineVoltageL1L2: 0, lineVoltageL2L3: 0, lineVoltageL3L1: 0, earthCurrent: 0,
+    frequency: 0, powerKW: 0, ratedKW: 220, powerKVA: 0, powerKVAR: 0, powerFactor: 0,
+    totalEnergyKWh: 224800, totalRunEnergyKVAh: 248600,
+    mains: { available: true, voltageL1: 234, voltageL2: 236, voltageL3: 233, frequency: 49.8 },
+    engineState: 'Stopped', generatorState: 'Not Available', mainsStateValue: 'Available',
+    leds: { stop: false, auto: true, manual: false, test: false, genAvailable: false, genBreaker: false, mainsAvailable: true, mainsBreaker: true },
+    efficiency: 0, voltage: 0,
+    lastSeen: '3 min ago', lastUpdate: '12/04/2026 14:52:18', since: '11/04/2026 22:15:00',
+    lat: 34.0151, lng: 71.5249, alarms: [],
+  },
+  {
+    id: 'GEN-818', site: 'Quetta Station', address: 'Sariab Road Industrial Area, Quetta',
+    controller: 'ComAp', controllerModel: 'InteliLite AMF 25',
+    engine: 'Mitsubishi S6R2-PTA', alternator: 'Mecc Alte ECO40-1L', serialNumber: 'MIT-2024-QTA-0818',
+    status: 'Running', controllerMode: 'Auto',
+    fuelPct: 34, fuelLitres: 408, tankCapacity: 1200,
+    consumptionRate: 45, avgConsumptionRate: 42.1, totalFuelUsed: 112800,
+    fuelCostPerLitre: 295, specificFuelConsumption: 242, fuelEfficiency: 4.13,
+    lastRefillLitres: 600, lastRefillDate: '09/04/2026',
+    runHours: 2680, serviceIntervalHrs: 3000, hoursToService: 320,
+    rpm: 1500, oilPressure: 4.3, oilTemp: 98, coolantTemp: 88,
+    batteryVoltage: 26.6, chargeAltVoltage: 27.4, exhaustTemp: 445,
+    turboBoostPressure: 1.9, intakeAirTemp: 48, engineLoad: 85, crankcasePress: 15, engineStarts: 1580,
+    phaseL1: runningPhase(236, 340, 76), phaseL2: runningPhase(238, 335, 74), phaseL3: runningPhase(235, 342, 77),
+    lineVoltageL1L2: 410, lineVoltageL2L3: 409, lineVoltageL3L1: 411, earthCurrent: 0.9,
+    frequency: 49.9, powerKW: 227, ratedKW: 300, powerKVA: 248, powerKVAR: 65, powerFactor: 0.90,
+    totalEnergyKWh: 538200, totalRunEnergyKVAh: 598000,
+    mains: { available: true, voltageL1: 230, voltageL2: 232, voltageL3: 229, frequency: 49.7 },
+    engineState: 'Running', generatorState: 'On Load', mainsStateValue: 'Available',
+    leds: { stop: false, auto: true, manual: false, test: false, genAvailable: true, genBreaker: true, mainsAvailable: true, mainsBreaker: false },
+    efficiency: 85, voltage: 410,
+    lastSeen: '1 min ago', lastUpdate: '12/04/2026 14:55:58', since: '12/04/2026 04:45:00',
+    lat: 30.1798, lng: 66.9750, alarms: [],
+  },
+  {
+    id: 'GEN-921', site: 'Hyderabad South', address: 'Kotri Industrial Area, Hyderabad',
+    controller: 'DSE', controllerModel: 'DSE 7310 MKII',
+    engine: 'FG Wilson P150-5', alternator: 'Stamford UCI224G', serialNumber: 'FGW-2023-HYD-0921',
+    status: 'Running', controllerMode: 'Test',
+    fuelPct: 62, fuelLitres: 496, tankCapacity: 800,
+    consumptionRate: 22, avgConsumptionRate: 20.8, totalFuelUsed: 38200,
+    fuelCostPerLitre: 290, specificFuelConsumption: 205, fuelEfficiency: 4.88,
+    lastRefillLitres: 400, lastRefillDate: '11/04/2026',
+    runHours: 1560, serviceIntervalHrs: 2000, hoursToService: 440,
+    rpm: 1500, oilPressure: 4.9, oilTemp: 82, coolantTemp: 76,
+    batteryVoltage: 27.6, chargeAltVoltage: 28.0, exhaustTemp: 340,
+    turboBoostPressure: 1.4, intakeAirTemp: 38, engineLoad: 55, crankcasePress: 8, engineStarts: 720,
+    phaseL1: runningPhase(240, 160, 36), phaseL2: runningPhase(238, 158, 35), phaseL3: runningPhase(241, 162, 37),
+    lineVoltageL1L2: 418, lineVoltageL2L3: 416, lineVoltageL3L1: 419, earthCurrent: 0.3,
+    frequency: 50.1, powerKW: 108, ratedKW: 150, powerKVA: 117, powerKVAR: 30, powerFactor: 0.93,
+    totalEnergyKWh: 168400, totalRunEnergyKVAh: 181200,
+    mains: { available: true, voltageL1: 237, voltageL2: 239, voltageL3: 236, frequency: 50.1 },
+    engineState: 'Running', generatorState: 'On Load', mainsStateValue: 'Available',
+    leds: { stop: false, auto: false, manual: false, test: true, genAvailable: true, genBreaker: true, mainsAvailable: true, mainsBreaker: false },
+    efficiency: 92, voltage: 418,
+    lastSeen: '45 sec ago', lastUpdate: '12/04/2026 14:56:55', since: '12/04/2026 10:00:00',
+    lat: 25.3960, lng: 68.3578, alarms: [],
+  },
+  {
+    id: 'GEN-1033', site: 'Sialkot Export', address: 'Sambrial Industrial Zone, Sialkot',
+    controller: 'Datakom', controllerModel: 'DKG-709',
+    engine: 'Baudouin 6M21G440/5', alternator: 'Stamford HCI434F', serialNumber: 'BDN-2024-SKT-1033',
+    status: 'Standby', controllerMode: 'Auto',
+    fuelPct: 78, fuelLitres: 624, tankCapacity: 800,
+    consumptionRate: 0, avgConsumptionRate: 35.6, totalFuelUsed: 42100,
+    fuelCostPerLitre: 290, specificFuelConsumption: 220, fuelEfficiency: 4.55,
+    lastRefillLitres: 450, lastRefillDate: '10/04/2026',
+    runHours: 1184, serviceIntervalHrs: 1500, hoursToService: 316,
+    rpm: 0, oilPressure: 4.5, oilTemp: 28, coolantTemp: 26,
+    batteryVoltage: 27.0, chargeAltVoltage: 0, exhaustTemp: 32,
+    turboBoostPressure: 0, intakeAirTemp: 30, engineLoad: 0, crankcasePress: 0, engineStarts: 628,
+    phaseL1: offPhase, phaseL2: offPhase, phaseL3: offPhase,
+    lineVoltageL1L2: 0, lineVoltageL2L3: 0, lineVoltageL3L1: 0, earthCurrent: 0,
+    frequency: 0, powerKW: 0, ratedKW: 400, powerKVA: 0, powerKVAR: 0, powerFactor: 0,
+    totalEnergyKWh: 310200, totalRunEnergyKVAh: 341800,
+    mains: { available: true, voltageL1: 240, voltageL2: 238, voltageL3: 241, frequency: 50.0 },
+    engineState: 'Stopped', generatorState: 'Not Available', mainsStateValue: 'Available',
+    leds: { stop: false, auto: true, manual: false, test: false, genAvailable: false, genBreaker: false, mainsAvailable: true, mainsBreaker: true },
+    efficiency: 0, voltage: 0,
+    lastSeen: '4 min ago', lastUpdate: '12/04/2026 14:51:30', since: '11/04/2026 16:00:00',
+    lat: 32.4945, lng: 74.5229, alarms: [],
+  },
 ];
 
 export const alarms: Alarm[] = [
   { id: 'a1', name: 'Service due', unitId: 'GEN-309', severity: 'Medium', timestamp: '09:14 today', status: 'Active' },
   { id: 'a2', name: 'High coolant temp', unitId: 'GEN-101', severity: 'High', timestamp: 'Cleared 03:42', status: 'Cleared' },
-  { id: 'a3', name: 'Low fuel warning', unitId: 'GEN-412', severity: 'Low', timestamp: 'Cleared 22:17 yesterday', status: 'Cleared' },
+  { id: 'a3', name: 'Low fuel warning', unitId: 'GEN-818', severity: 'High', timestamp: '06:30 today', status: 'Active' },
   { id: 'a4', name: 'Battery voltage low', unitId: 'GEN-204', severity: 'Info', timestamp: '18:30 yesterday', status: 'Info' },
   { id: 'a5', name: 'Emergency stop test', unitId: 'GEN-309', severity: 'Info', timestamp: '14:00 yesterday', status: 'Info' },
+  { id: 'a6', name: 'Service overdue', unitId: 'GEN-503', severity: 'Medium', timestamp: '07:00 today', status: 'Active' },
+  { id: 'a7', name: 'High exhaust temp', unitId: 'GEN-818', severity: 'High', timestamp: '05:15 today', status: 'Active' },
+  { id: 'a8', name: 'Earth fault detected', unitId: 'GEN-605', severity: 'Critical', timestamp: '11:22 today', status: 'Active' },
+  { id: 'a9', name: 'Fuel theft suspected', unitId: 'GEN-412', severity: 'Critical', timestamp: '02:45 today', status: 'Active' },
+  { id: 'a10', name: 'Low oil pressure', unitId: 'GEN-710', severity: 'Low', timestamp: 'Cleared 20:10', status: 'Cleared' },
+];
+
+export const fuelTheftEvents: FuelTheftEvent[] = [
+  { id: 'ft1', unitId: 'GEN-412', timestamp: '12/04/2026 02:45', expectedLevel: 62, actualLevel: 41, discrepancyLitres: 168, severity: 'Critical', status: 'Active' },
+  { id: 'ft2', unitId: 'GEN-101', timestamp: '08/04/2026 23:10', expectedLevel: 75, actualLevel: 68, discrepancyLitres: 70, severity: 'Medium', status: 'Investigated' },
+  { id: 'ft3', unitId: 'GEN-818', timestamp: '10/04/2026 03:20', expectedLevel: 58, actualLevel: 34, discrepancyLitres: 288, severity: 'Critical', status: 'Active' },
+  { id: 'ft4', unitId: 'GEN-605', timestamp: '05/04/2026 01:15', expectedLevel: 80, actualLevel: 72, discrepancyLitres: 96, severity: 'High', status: 'Cleared' },
+  { id: 'ft5', unitId: 'GEN-503', timestamp: '11/04/2026 04:30', expectedLevel: 85, actualLevel: 73, discrepancyLitres: 144, severity: 'High', status: 'Active' },
 ];
 
 export const loadProfileData = [
@@ -286,7 +403,6 @@ export const weeklyEnergyData = [
   { day: 'Sun', kwh: 330 },
 ];
 
-// DSE System Control Keys (Write to Register 4104)
 export const DSE_CONTROL_KEYS = {
   STOP: { key: 35700, label: 'Stop Mode', desc: 'Stop engine, transfer to mains' },
   AUTO: { key: 35701, label: 'Auto Mode', desc: 'Auto start on mains failure' },
