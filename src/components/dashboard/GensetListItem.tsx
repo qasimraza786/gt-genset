@@ -45,8 +45,8 @@ const GensetListItem = ({ unit, isActive, onClick, onViewDetails }: GensetListIt
     setShowSettings(false);
   };
 
-  // Calculate running duration from 'since'
-  const getRunDuration = () => {
+  // Running Since = continuous runtime from last start
+  const getRunningSince = () => {
     if (!unit.since || !isRunning) return null;
     try {
       const parts = unit.since.split(/[/ :]/);
@@ -58,8 +58,26 @@ const GensetListItem = ({ unit, isActive, onClick, onViewDetails }: GensetListIt
     } catch { return null; }
   };
 
-  const runDuration = getRunDuration();
-  const todayFuelUsed = isRunning ? Math.round(unit.consumptionRate * (Math.random() * 4 + 2)) : 0;
+  // Today Run = hours run today only (from midnight to now, capped by since time)
+  const getTodayRun = () => {
+    if (!isRunning) return '0h 0m';
+    try {
+      const parts = unit.since.split(/[/ :]/);
+      const sinceDate = new Date(+parts[2], +parts[1] - 1, +parts[0], +parts[3], +parts[4], +parts[5]);
+      const now = new Date();
+      const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const effectiveStart = sinceDate > todayMidnight ? sinceDate : todayMidnight;
+      const diff = now.getTime() - effectiveStart.getTime();
+      if (diff <= 0) return '0h 0m';
+      const hrs = Math.floor(diff / 3600000);
+      const mins = Math.floor((diff % 3600000) / 60000);
+      return `${hrs}h ${mins}m`;
+    } catch { return '0h 0m'; }
+  };
+
+  const runningSince = getRunningSince();
+  const todayRun = getTodayRun();
+  const todayFuelUsed = isRunning ? Math.round(unit.consumptionRate * parseFloat(getTodayRun().split('h')[0] || '0')) : 0;
 
   const statusColor = unit.status === 'Running' ? 'text-green-500' : unit.status === 'Standby' ? 'text-blue-500' : 'text-amber-500';
   const statusBorderColor = unit.status === 'Running' ? 'border-l-green-500' : unit.status === 'Standby' ? 'border-l-blue-500' : 'border-l-amber-500';
@@ -86,20 +104,20 @@ const GensetListItem = ({ unit, isActive, onClick, onViewDetails }: GensetListIt
           </div>
           <div className="flex items-center gap-2">
             <span className="px-2 py-0.5 rounded text-[9px] font-semibold bg-secondary text-secondary-foreground">{unit.controller}</span>
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1 relative z-10">
               <button
-                onClick={(e) => { e.stopPropagation(); setShowSettings(!showSettings); setShowChart(false); }}
-                className={`p-1.5 rounded-md transition-colors ${showSettings ? 'bg-primary/15 text-primary' : 'hover:bg-secondary/50 text-muted-foreground'}`}
+                onClick={(e) => { e.stopPropagation(); e.preventDefault(); setShowSettings(prev => !prev); setShowChart(false); }}
+                className={`p-2 rounded-md transition-colors ${showSettings ? 'bg-primary/15 text-primary' : 'hover:bg-secondary/50 text-muted-foreground'}`}
                 title="Unit Settings"
               >
-                <Settings size={13} />
+                <Settings size={14} />
               </button>
               <button
-                onClick={(e) => { e.stopPropagation(); setShowChart(!showChart); setShowSettings(false); }}
-                className={`p-1.5 rounded-md transition-colors ${showChart ? 'bg-primary/15 text-primary' : 'hover:bg-secondary/50 text-muted-foreground'}`}
+                onClick={(e) => { e.stopPropagation(); e.preventDefault(); setShowChart(prev => !prev); setShowSettings(false); }}
+                className={`p-2 rounded-md transition-colors ${showChart ? 'bg-primary/15 text-primary' : 'hover:bg-secondary/50 text-muted-foreground'}`}
                 title="Charts"
               >
-                <BarChart3 size={13} />
+                <BarChart3 size={14} />
               </button>
             </div>
           </div>
@@ -109,8 +127,8 @@ const GensetListItem = ({ unit, isActive, onClick, onViewDetails }: GensetListIt
         <div className="flex items-center gap-2 mb-3">
           <div className={`w-2 h-2 rounded-full ${statusBgDot} ${isRunning ? 'animate-pulse' : ''}`} />
           <span className={`text-[12px] font-semibold ${statusColor}`}>{unit.status.toUpperCase()}</span>
-          {runDuration && (
-            <span className="text-[11px] text-muted-foreground">· Since {runDuration}</span>
+          {runningSince && (
+            <span className="text-[11px] text-muted-foreground">· Running {runningSince}</span>
           )}
         </div>
 
@@ -245,7 +263,7 @@ const GensetListItem = ({ unit, isActive, onClick, onViewDetails }: GensetListIt
             </div>
             <div>
               <div className="text-[9px] text-muted-foreground uppercase tracking-wider">Today Run</div>
-              <div className="text-[12px] font-semibold text-foreground">{runDuration || '0h 0m'}</div>
+              <div className="text-[12px] font-semibold text-foreground">{todayRun}</div>
             </div>
           </div>
           <div className="flex items-center gap-2.5 p-2.5 rounded-xl bg-secondary/30">
