@@ -45,43 +45,73 @@ const GensetListItem = ({ unit, isActive, onClick, onViewDetails }: GensetListIt
     setShowSettings(false);
   };
 
+  // Calculate running duration from 'since'
+  const getRunDuration = () => {
+    if (!unit.since || !isRunning) return null;
+    try {
+      const parts = unit.since.split(/[/ :]/);
+      const sinceDate = new Date(+parts[2], +parts[1] - 1, +parts[0], +parts[3], +parts[4], +parts[5]);
+      const diff = Date.now() - sinceDate.getTime();
+      const hrs = Math.floor(diff / 3600000);
+      const mins = Math.floor((diff % 3600000) / 60000);
+      return `${hrs}h ${mins}m`;
+    } catch { return null; }
+  };
+
+  const runDuration = getRunDuration();
+  const todayFuelUsed = isRunning ? Math.round(unit.consumptionRate * (Math.random() * 4 + 2)) : 0;
+
+  const statusColor = unit.status === 'Running' ? 'text-green-500' : unit.status === 'Standby' ? 'text-blue-500' : 'text-amber-500';
+  const statusBorderColor = unit.status === 'Running' ? 'border-l-green-500' : unit.status === 'Standby' ? 'border-l-blue-500' : 'border-l-amber-500';
+  const statusBgDot = unit.status === 'Running' ? 'bg-green-500' : unit.status === 'Standby' ? 'bg-blue-500' : 'bg-amber-500';
+
   return (
     <div
       onClick={onClick}
-      className={`cursor-pointer transition-all duration-200 border-b border-border last:border-0 ${
-        isActive
-          ? 'bg-primary/5 border-l-[3px] border-l-primary'
-          : 'hover:bg-secondary/30 border-l-[3px] border-l-transparent'
+      className={`cursor-pointer transition-all duration-200 border-b border-border last:border-0 border-l-[3px] ${
+        isActive ? `bg-primary/5 ${statusBorderColor}` : `hover:bg-secondary/30 border-l-transparent`
       }`}
     >
       <div className="p-4">
-        {/* Header — ID + Engine + icons */}
-        <div className="flex items-center justify-between mb-3">
+        {/* Top row: Icon + Name + Status badge */}
+        <div className="flex items-start justify-between mb-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-secondary/60 flex items-center justify-center">
-              <Settings size={18} className="text-primary" />
+            <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+              <Zap size={18} className="text-primary" />
             </div>
             <div>
               <div className="text-[15px] font-bold text-foreground">{unit.id}</div>
-              <div className="text-[11px] text-muted-foreground">{unit.engine}</div>
+              <div className="text-[11px] text-muted-foreground">{unit.site}</div>
             </div>
           </div>
-          <div className="flex items-center gap-1">
-            <button
-              onClick={(e) => { e.stopPropagation(); setShowSettings(!showSettings); setShowChart(false); }}
-              className={`p-1.5 rounded-md transition-colors ${showSettings ? 'bg-primary/15 text-primary' : 'hover:bg-secondary/50 text-muted-foreground'}`}
-              title="Unit Settings"
-            >
-              <Settings size={14} />
-            </button>
-            <button
-              onClick={(e) => { e.stopPropagation(); setShowChart(!showChart); setShowSettings(false); }}
-              className={`p-1.5 rounded-md transition-colors ${showChart ? 'bg-primary/15 text-primary' : 'hover:bg-secondary/50 text-muted-foreground'}`}
-              title="Fuel & Performance Charts"
-            >
-              <BarChart3 size={14} />
-            </button>
+          <div className="flex items-center gap-2">
+            <span className="px-2 py-0.5 rounded text-[9px] font-semibold bg-secondary text-secondary-foreground">{unit.controller}</span>
+            <div className="flex items-center gap-1">
+              <button
+                onClick={(e) => { e.stopPropagation(); setShowSettings(!showSettings); setShowChart(false); }}
+                className={`p-1.5 rounded-md transition-colors ${showSettings ? 'bg-primary/15 text-primary' : 'hover:bg-secondary/50 text-muted-foreground'}`}
+                title="Unit Settings"
+              >
+                <Settings size={13} />
+              </button>
+              <button
+                onClick={(e) => { e.stopPropagation(); setShowChart(!showChart); setShowSettings(false); }}
+                className={`p-1.5 rounded-md transition-colors ${showChart ? 'bg-primary/15 text-primary' : 'hover:bg-secondary/50 text-muted-foreground'}`}
+                title="Charts"
+              >
+                <BarChart3 size={13} />
+              </button>
+            </div>
           </div>
+        </div>
+
+        {/* Status line */}
+        <div className="flex items-center gap-2 mb-3">
+          <div className={`w-2 h-2 rounded-full ${statusBgDot} ${isRunning ? 'animate-pulse' : ''}`} />
+          <span className={`text-[12px] font-semibold ${statusColor}`}>{unit.status.toUpperCase()}</span>
+          {runDuration && (
+            <span className="text-[11px] text-muted-foreground">· Since {runDuration}</span>
+          )}
         </div>
 
         {/* Settings Panel */}
@@ -122,17 +152,15 @@ const GensetListItem = ({ unit, isActive, onClick, onViewDetails }: GensetListIt
                   className="w-full mt-0.5 px-2 py-1.5 rounded-md bg-background border border-border text-[11px] text-foreground focus:outline-none focus:ring-1 focus:ring-primary/50" />
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-2 pt-1">
+            <div className="flex justify-between items-end pt-1">
               <div className="text-[10px] text-muted-foreground space-y-0.5">
                 <div>Controller: <span className="text-foreground font-medium">{unit.controllerModel}</span></div>
                 <div>Serial: <span className="text-foreground font-medium">{unit.serialNumber}</span></div>
               </div>
-              <div className="flex justify-end items-end">
-                <button onClick={handleSaveSettings}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-[11px] font-medium hover:bg-primary/90 transition-colors">
-                  <Save size={12} /> Save
-                </button>
-              </div>
+              <button onClick={handleSaveSettings}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-[11px] font-medium hover:bg-primary/90 transition-colors">
+                <Save size={12} /> Save
+              </button>
             </div>
           </div>
         )}
@@ -146,8 +174,6 @@ const GensetListItem = ({ unit, isActive, onClick, onViewDetails }: GensetListIt
                 <X size={12} className="text-muted-foreground" />
               </button>
             </div>
-
-            {/* Mini KPIs */}
             <div className="grid grid-cols-4 gap-2 mb-3">
               {[
                 { label: 'Fuel', value: `${unit.fuelPct}%`, icon: Fuel, color: unit.fuelPct > 50 ? 'hsl(var(--primary))' : unit.fuelPct > 25 ? 'hsl(var(--warning))' : 'hsl(var(--destructive))' },
@@ -162,10 +188,8 @@ const GensetListItem = ({ unit, isActive, onClick, onViewDetails }: GensetListIt
                 </div>
               ))}
             </div>
-
-            {/* Tank Level Chart */}
             <div className="mb-2">
-              <div className="text-[9px] text-muted-foreground uppercase tracking-wider mb-1">Tank Level Trend (24h)</div>
+              <div className="text-[9px] text-muted-foreground uppercase tracking-wider mb-1">Tank Level (24h)</div>
               <ResponsiveContainer width="100%" height={80}>
                 <AreaChart data={fuelTrendData}>
                   <defs>
@@ -181,10 +205,8 @@ const GensetListItem = ({ unit, isActive, onClick, onViewDetails }: GensetListIt
                 </AreaChart>
               </ResponsiveContainer>
             </div>
-
-            {/* Consumption Rate Chart */}
             <div>
-              <div className="text-[9px] text-muted-foreground uppercase tracking-wider mb-1">Consumption Rate (L/hr)</div>
+              <div className="text-[9px] text-muted-foreground uppercase tracking-wider mb-1">Consumption (L/hr)</div>
               <ResponsiveContainer width="100%" height={60}>
                 <BarChart data={fuelTrendData}>
                   <XAxis dataKey="h" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 8 }} axisLine={false} tickLine={false} />
@@ -194,78 +216,59 @@ const GensetListItem = ({ unit, isActive, onClick, onViewDetails }: GensetListIt
                 </BarChart>
               </ResponsiveContainer>
             </div>
-
-            {/* Cost summary */}
-            <div className="mt-2 pt-2 border-t border-border/50 grid grid-cols-3 gap-2 text-center">
-              <div>
-                <div className="text-[8px] text-muted-foreground">Daily Cost</div>
-                <div className="text-[11px] font-semibold text-foreground">
-                  CDF {isRunning ? (unit.consumptionRate * 24 * unit.fuelCostPerLitre).toLocaleString() : '0'}
-                </div>
-              </div>
-              <div>
-                <div className="text-[8px] text-muted-foreground">Cost/kWh</div>
-                <div className="text-[11px] font-semibold text-foreground">
-                  {isRunning && unit.powerKW > 0 ? `CDF ${((unit.consumptionRate * unit.fuelCostPerLitre) / unit.powerKW).toFixed(0)}` : '—'}
-                </div>
-              </div>
-              <div>
-                <div className="text-[8px] text-muted-foreground">Est. Runtime</div>
-                <div className="text-[11px] font-semibold" style={{ color: unit.consumptionRate > 0 && (unit.fuelLitres / unit.consumptionRate) < 12 ? 'hsl(var(--destructive))' : 'hsl(var(--foreground))' }}>
-                  {unit.consumptionRate > 0 ? `${(unit.fuelLitres / unit.consumptionRate).toFixed(1)} hrs` : '—'}
-                </div>
-              </div>
-            </div>
           </div>
         )}
 
-        {/* Data grid — 2×2 */}
-        <div className="grid grid-cols-2 gap-x-6 gap-y-3">
-          <div className="flex items-start gap-2">
-            <Calendar size={13} className="text-destructive mt-0.5 shrink-0" />
+        {/* 2×2 KPI grid — matching reference card style */}
+        <div className="grid grid-cols-2 gap-3 mb-3">
+          <div className="flex items-center gap-2.5 p-2.5 rounded-xl bg-secondary/30">
+            <div className="w-8 h-8 rounded-lg bg-muted/50 flex items-center justify-center">
+              <Clock size={14} className="text-muted-foreground" />
+            </div>
             <div>
-              <div className="text-[10px] text-muted-foreground font-medium">LU</div>
-              <div className="text-[12px] font-medium text-foreground">{unit.lastUpdate}</div>
+              <div className="text-[9px] text-muted-foreground uppercase tracking-wider">Last Updated</div>
+              <div className="text-[12px] font-semibold text-foreground">{unit.lastUpdate}</div>
             </div>
           </div>
-          <div className="flex items-start gap-2">
-            <Zap size={13} className="text-primary mt-0.5 shrink-0" />
+          <div className="flex items-center gap-2.5 p-2.5 rounded-xl bg-secondary/30">
+            <div className="w-8 h-8 rounded-lg bg-muted/50 flex items-center justify-center">
+              <Fuel size={14} className="text-primary" />
+            </div>
             <div>
-              <div className="text-[10px] text-muted-foreground font-medium">POWER</div>
-              <div className="text-[12px] font-medium text-foreground">
-                {isRunning ? `${unit.powerKW} kW` : '0 kW'}
-              </div>
+              <div className="text-[9px] text-muted-foreground uppercase tracking-wider">Fuel Remaining</div>
+              <div className="text-[12px] font-semibold text-foreground">{unit.fuelLitres}/{unit.tankCapacity} L ({unit.fuelPct}%)</div>
             </div>
           </div>
-          <div className="flex items-start gap-2">
-            <Clock size={13} className="text-primary mt-0.5 shrink-0" />
+          <div className="flex items-center gap-2.5 p-2.5 rounded-xl bg-secondary/30">
+            <div className="w-8 h-8 rounded-lg bg-muted/50 flex items-center justify-center">
+              <Clock size={14} className="text-primary" />
+            </div>
             <div>
-              <div className="text-[10px] text-muted-foreground font-medium">Since</div>
-              <div className="text-[12px] font-medium text-foreground">{unit.since}</div>
+              <div className="text-[9px] text-muted-foreground uppercase tracking-wider">Today Run</div>
+              <div className="text-[12px] font-semibold text-foreground">{runDuration || '0h 0m'}</div>
             </div>
           </div>
-          <div className="flex items-start gap-2">
-            <Fuel size={13} className="text-destructive mt-0.5 shrink-0" />
+          <div className="flex items-center gap-2.5 p-2.5 rounded-xl bg-secondary/30">
+            <div className="w-8 h-8 rounded-lg bg-muted/50 flex items-center justify-center">
+              <Droplets size={14} className="text-destructive" />
+            </div>
             <div>
-              <div className="text-[10px] text-muted-foreground font-medium">FUEL</div>
-              <div className="text-[12px] font-medium text-foreground">{unit.fuelPct}%</div>
+              <div className="text-[9px] text-muted-foreground uppercase tracking-wider">Today Fuel Used</div>
+              <div className="text-[12px] font-semibold text-foreground">{todayFuelUsed} L</div>
             </div>
           </div>
         </div>
 
-        {/* Site / POI + View Details */}
-        <div className="mt-3 pt-2 border-t border-border/50 flex items-end justify-between">
-          <div className="flex items-start gap-2">
-            <MapPin size={13} className="text-destructive mt-0.5 shrink-0" />
-            <div>
-              <div className="text-[10px] text-muted-foreground font-medium">Address</div>
-              <div className="text-[11px] text-foreground leading-snug">{unit.address}</div>
-            </div>
+        {/* Address + Details */}
+        <div className="pt-2 border-t border-border/50 flex items-center justify-between">
+          <div className="flex items-center gap-2 flex-1 min-w-0">
+            <MapPin size={13} className="text-muted-foreground shrink-0" />
+            <span className="text-[11px] text-muted-foreground truncate">{unit.address}</span>
           </div>
           {onViewDetails && (
             <button
               onClick={(e) => { e.stopPropagation(); onViewDetails(); }}
-              className="px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-[11px] font-medium hover:bg-primary/90 transition-colors shrink-0"
+              className="ml-2 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-[11px] font-medium hover:bg-primary/90 transition-colors shrink-0"
             >
               Details
             </button>
