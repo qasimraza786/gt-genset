@@ -269,10 +269,10 @@ const Reports = () => {
                   </div>
                 </PopoverContent>
               </Popover>
-              <button onClick={handleExportPDF} className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-[12px] font-medium hover:bg-primary/90 transition-colors">
+              <button onClick={() => handleExportPDF(dateLabel)} className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-[12px] font-medium hover:bg-primary/90 transition-colors">
                 <Download size={14} /> PDF
               </button>
-              <button onClick={handleExportExcel} className="flex items-center gap-2 px-4 py-2 rounded-lg bg-accent text-accent-foreground text-[12px] font-medium hover:bg-accent/80 transition-colors border border-border">
+              <button onClick={() => handleExportExcel(dateLabel)} className="flex items-center gap-2 px-4 py-2 rounded-lg bg-accent text-accent-foreground text-[12px] font-medium hover:bg-accent/80 transition-colors border border-border">
                 <FileSpreadsheet size={14} /> Excel
               </button>
             </div>
