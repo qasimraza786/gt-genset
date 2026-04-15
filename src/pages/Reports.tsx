@@ -82,95 +82,98 @@ const fuelKPIData = gensets.map(g => ({
     : 0,
 }));
 
-const handleExportPDF = (dateLabel: string) => {
-  const doc = new jsPDF();
-  doc.setFontSize(18);
-  doc.text('Genset Fleet Report — DRC Congo', 14, 20);
-  doc.setFontSize(10);
-  doc.text(`Period: ${dateLabel}  |  Generated: ${format(new Date(), 'dd MMM yyyy HH:mm')}`, 14, 28);
 
-  autoTable(doc, {
-    startY: 35,
-    head: [['Unit', 'Site', 'Controller', 'Status', 'Run Hrs', 'Fuel Used (L)', 'kWh/L', 'SFC (g/kWh)', 'Load %', 'Cost (CDF)']],
-    body: gensets.map(g => [
-      g.id, g.site, g.controllerModel, g.status,
-      g.runHours.toLocaleString(), g.totalFuelUsed.toLocaleString(),
-      g.fuelEfficiency.toString(), g.specificFuelConsumption.toString(),
-      `${g.engineLoad}%`, (g.totalFuelUsed * g.fuelCostPerLitre).toLocaleString(),
-    ]),
-    styles: { fontSize: 8 },
-    headStyles: { fillColor: [30, 64, 175] },
-  });
-
-  const finalY = (doc as any).lastAutoTable?.finalY || 120;
-  doc.setFontSize(12);
-  doc.text('Fuel KPI Summary', 14, finalY + 12);
-  autoTable(doc, {
-    startY: finalY + 18,
-    head: [['Unit', 'Avg Consumption (L/hr)', 'SFC (g/kWh)', 'Efficiency (kWh/L)', 'Cost/kWh (CDF)']],
-    body: fuelKPIData.map(g => [g.name, gensets.find(u => u.id === g.name)?.avgConsumptionRate || 0, g.sfc, g.efficiency, g.costPerKWh]),
-    styles: { fontSize: 8 },
-    headStyles: { fillColor: [22, 163, 74] },
-  });
-
-  doc.save(`Fleet_Report_${format(new Date(), 'yyyyMMdd')}.pdf`);
-  toast.success('PDF report downloaded!');
-};
-
-const handleExportExcel = (dateLabel: string) => {
-  const fleetData = gensets.map(g => ({
-    'Unit ID': g.id,
-    'Site': g.site,
-    'Address': g.address,
-    'Controller': g.controllerModel,
-    'Engine': g.engine,
-    'Status': g.status,
-    'Mode': g.controllerMode,
-    'Run Hours': g.runHours,
-    'Engine Starts': g.engineStarts,
-    'Fuel Level (%)': g.fuelPct,
-    'Fuel (L)': g.fuelLitres,
-    'Tank Capacity (L)': g.tankCapacity,
-    'Total Fuel Used (L)': g.totalFuelUsed,
-    'Avg Consumption (L/hr)': g.avgConsumptionRate,
-    'SFC (g/kWh)': g.specificFuelConsumption,
-    'Efficiency (kWh/L)': g.fuelEfficiency,
-    'Fuel Cost/L (CDF)': g.fuelCostPerLitre,
-    'Total Fuel Cost (CDF)': g.totalFuelUsed * g.fuelCostPerLitre,
-    'Power (kW)': g.powerKW,
-    'Rated (kW)': g.ratedKW,
-    'Load (%)': g.engineLoad,
-    'Voltage (V)': g.voltage,
-    'Frequency (Hz)': g.frequency,
-    'Power Factor': g.powerFactor,
-    'Total Energy (kWh)': g.totalEnergyKWh,
-    'Oil Pressure (bar)': g.oilPressure,
-    'Coolant Temp (°C)': g.coolantTemp,
-    'Battery (V)': g.batteryVoltage,
-    'RPM': g.rpm,
-    'Last Refill (L)': g.lastRefillLitres,
-    'Hrs to Service': g.hoursToService,
-  }));
-
-  const wb = XLSX.utils.book_new();
-  const ws = XLSX.utils.json_to_sheet(fleetData);
-  ws['!cols'] = Object.keys(fleetData[0]).map(() => ({ wch: 18 }));
-  XLSX.utils.book_append_sheet(wb, ws, 'Fleet Overview');
-
-  const fuelWs = XLSX.utils.json_to_sheet(fuelKPIData.map(g => ({
-    'Unit': g.name,
-    'SFC (g/kWh)': g.sfc,
-    'Efficiency (kWh/L)': g.efficiency,
-    'Avg Rate (L/hr)': g.avgRate,
-    'Cost/kWh (CDF)': g.costPerKWh,
-  })));
-  XLSX.utils.book_append_sheet(wb, fuelWs, 'Fuel KPIs');
-
-  XLSX.writeFile(wb, `Fleet_Report_${format(new Date(), 'yyyyMMdd')}.xlsx`);
-  toast.success('Excel report downloaded!');
-};
 
 const Reports = () => {
+  const { currencyCode, currencySymbol, formatCurrencyCompact, fuelPrice } = useCurrency();
+
+  const handleExportPDF = (dateLabel: string) => {
+    const doc = new jsPDF();
+    doc.setFontSize(18);
+    doc.text('Genset Fleet Report', 14, 20);
+    doc.setFontSize(10);
+    doc.text(`Period: ${dateLabel}  |  Generated: ${format(new Date(), 'dd MMM yyyy HH:mm')}`, 14, 28);
+
+    autoTable(doc, {
+      startY: 35,
+      head: [['Unit', 'Site', 'Controller', 'Status', 'Run Hrs', 'Fuel Used (L)', 'kWh/L', 'SFC (g/kWh)', 'Load %', `Cost (${currencyCode})`]],
+      body: gensets.map(g => [
+        g.id, g.site, g.controllerModel, g.status,
+        g.runHours.toLocaleString(), g.totalFuelUsed.toLocaleString(),
+        g.fuelEfficiency.toString(), g.specificFuelConsumption.toString(),
+        `${g.engineLoad}%`, (g.totalFuelUsed * g.fuelCostPerLitre).toLocaleString(),
+      ]),
+      styles: { fontSize: 8 },
+      headStyles: { fillColor: [30, 64, 175] },
+    });
+
+    const finalY = (doc as any).lastAutoTable?.finalY || 120;
+    doc.setFontSize(12);
+    doc.text('Fuel KPI Summary', 14, finalY + 12);
+    autoTable(doc, {
+      startY: finalY + 18,
+      head: [['Unit', 'Avg Consumption (L/hr)', 'SFC (g/kWh)', 'Efficiency (kWh/L)', `Cost/kWh (${currencyCode})`]],
+      body: fuelKPIData.map(g => [g.name, gensets.find(u => u.id === g.name)?.avgConsumptionRate || 0, g.sfc, g.efficiency, g.costPerKWh]),
+      styles: { fontSize: 8 },
+      headStyles: { fillColor: [22, 163, 74] },
+    });
+
+    doc.save(`Fleet_Report_${format(new Date(), 'yyyyMMdd')}.pdf`);
+    toast.success('PDF report downloaded!');
+  };
+
+  const handleExportExcel = (dateLabel: string) => {
+    const fleetData = gensets.map(g => ({
+      'Unit ID': g.id,
+      'Site': g.site,
+      'Address': g.address,
+      'Controller': g.controllerModel,
+      'Engine': g.engine,
+      'Status': g.status,
+      'Mode': g.controllerMode,
+      'Run Hours': g.runHours,
+      'Engine Starts': g.engineStarts,
+      'Fuel Level (%)': g.fuelPct,
+      'Fuel (L)': g.fuelLitres,
+      'Tank Capacity (L)': g.tankCapacity,
+      'Total Fuel Used (L)': g.totalFuelUsed,
+      'Avg Consumption (L/hr)': g.avgConsumptionRate,
+      'SFC (g/kWh)': g.specificFuelConsumption,
+      'Efficiency (kWh/L)': g.fuelEfficiency,
+      [`Fuel Cost/L (${currencyCode})`]: g.fuelCostPerLitre,
+      [`Total Fuel Cost (${currencyCode})`]: g.totalFuelUsed * g.fuelCostPerLitre,
+      'Power (kW)': g.powerKW,
+      'Rated (kW)': g.ratedKW,
+      'Load (%)': g.engineLoad,
+      'Voltage (V)': g.voltage,
+      'Frequency (Hz)': g.frequency,
+      'Power Factor': g.powerFactor,
+      'Total Energy (kWh)': g.totalEnergyKWh,
+      'Oil Pressure (bar)': g.oilPressure,
+      'Coolant Temp (°C)': g.coolantTemp,
+      'Battery (V)': g.batteryVoltage,
+      'RPM': g.rpm,
+      'Last Refill (L)': g.lastRefillLitres,
+      'Hrs to Service': g.hoursToService,
+    }));
+
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.json_to_sheet(fleetData);
+    ws['!cols'] = Object.keys(fleetData[0]).map(() => ({ wch: 18 }));
+    XLSX.utils.book_append_sheet(wb, ws, 'Fleet Overview');
+
+    const fuelWs = XLSX.utils.json_to_sheet(fuelKPIData.map(g => ({
+      'Unit': g.name,
+      'SFC (g/kWh)': g.sfc,
+      'Efficiency (kWh/L)': g.efficiency,
+      'Avg Rate (L/hr)': g.avgRate,
+      [`Cost/kWh (${currencyCode})`]: g.costPerKWh,
+    })));
+    XLSX.utils.book_append_sheet(wb, fuelWs, 'Fuel KPIs');
+
+    XLSX.writeFile(wb, `Fleet_Report_${format(new Date(), 'yyyyMMdd')}.xlsx`);
+    toast.success('Excel report downloaded!');
+  };
   const [activeReport, setActiveReport] = useState<ReportType>('fuel');
   const [datePreset, setDatePreset] = useState<DatePreset>('7days');
   const [customFrom, setCustomFrom] = useState<Date | undefined>(subDays(new Date(), 7));
