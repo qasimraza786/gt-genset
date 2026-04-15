@@ -104,20 +104,20 @@ const GensetListItem = ({ unit, isActive, onClick, onViewDetails }: GensetListIt
           </div>
           <div className="flex items-center gap-2">
             <span className="px-2 py-0.5 rounded text-[9px] font-semibold bg-secondary text-secondary-foreground">{unit.controller}</span>
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1 relative z-10">
               <button
-                onClick={(e) => { e.stopPropagation(); setShowSettings(!showSettings); setShowChart(false); }}
-                className={`p-1.5 rounded-md transition-colors ${showSettings ? 'bg-primary/15 text-primary' : 'hover:bg-secondary/50 text-muted-foreground'}`}
+                onClick={(e) => { e.stopPropagation(); e.preventDefault(); setShowSettings(prev => !prev); setShowChart(false); }}
+                className={`p-2 rounded-md transition-colors ${showSettings ? 'bg-primary/15 text-primary' : 'hover:bg-secondary/50 text-muted-foreground'}`}
                 title="Unit Settings"
               >
-                <Settings size={13} />
+                <Settings size={14} />
               </button>
               <button
-                onClick={(e) => { e.stopPropagation(); setShowChart(!showChart); setShowSettings(false); }}
-                className={`p-1.5 rounded-md transition-colors ${showChart ? 'bg-primary/15 text-primary' : 'hover:bg-secondary/50 text-muted-foreground'}`}
+                onClick={(e) => { e.stopPropagation(); e.preventDefault(); setShowChart(prev => !prev); setShowSettings(false); }}
+                className={`p-2 rounded-md transition-colors ${showChart ? 'bg-primary/15 text-primary' : 'hover:bg-secondary/50 text-muted-foreground'}`}
                 title="Charts"
               >
-                <BarChart3 size={13} />
+                <BarChart3 size={14} />
               </button>
             </div>
           </div>
