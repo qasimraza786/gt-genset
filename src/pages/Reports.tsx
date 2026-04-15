@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { useCurrency } from '@/contexts/CurrencyContext';
 import Sidebar from '@/components/dashboard/Sidebar';
 import Topbar from '@/components/dashboard/Topbar';
 import { FileText, Download, Calendar, Fuel, Zap, Clock, TrendingUp, ChevronDown, FileSpreadsheet, ShieldAlert } from 'lucide-react';
