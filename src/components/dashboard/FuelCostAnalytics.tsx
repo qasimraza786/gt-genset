@@ -1,8 +1,7 @@
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   BarChart, Bar, ComposedChart, Line, ReferenceLine, Legend } from 'recharts';
 import { DollarSign, TrendingUp, TrendingDown, Target, AlertTriangle, Fuel, BarChart3 } from 'lucide-react';
-
-const FUEL_PRICE_USD = 1.07; // $ per litre
+import { useCurrency } from '@/contexts/CurrencyContext';
 
 // Monthly budget vs actual (last 6 months)
 const monthlyBudgetData = [
@@ -56,7 +55,9 @@ const chartTooltipStyle = {
   color: 'hsl(var(--foreground))',
 };
 
-const FuelCostAnalytics = () => (
+const FuelCostAnalytics = () => {
+  const { currencySymbol, fuelPrice } = useCurrency();
+  return (
   <div className="space-y-4 animate-fade-up" style={{ animationDelay: '350ms' }}>
     {/* Header */}
     <div className="flex items-center gap-3">
@@ -73,32 +74,32 @@ const FuelCostAnalytics = () => (
     <div className="grid grid-cols-6 gap-3">
       {[
         {
-          label: 'MTD spend', value: `$${currentMonthSpend.toLocaleString()}`,
-          sub: `of $${currentMonthBudget.toLocaleString()} budget`,
+          label: 'MTD spend', value: `${currencySymbol} ${currentMonthSpend.toLocaleString()}`,
+          sub: `of ${currencySymbol} ${currentMonthBudget.toLocaleString()} budget`,
           color: currentMonthSpend > currentMonthBudget * (daysPassed / daysInMonth) * 1.1 ? 'hsl(var(--warning))' : 'hsl(var(--primary))',
           icon: DollarSign,
           progress: (currentMonthSpend / currentMonthBudget) * 100,
         },
         {
-          label: 'Projected month', value: `$${projectedMonthly.toLocaleString()}`,
+          label: 'Projected month', value: `${currencySymbol} ${projectedMonthly.toLocaleString()}`,
           sub: projectedVariance > 0 ? `${projectedVariancePct}% over budget` : `${Math.abs(Number(projectedVariancePct))}% under`,
           color: projectedVariance > 0 ? 'hsl(var(--destructive))' : 'hsl(var(--primary))',
           icon: Target,
         },
         {
-          label: 'Avg daily cost', value: `$${avgDailyCost.toLocaleString()}`,
+          label: 'Avg daily cost', value: `${currencySymbol} ${avgDailyCost.toLocaleString()}`,
           sub: `${daysPassed} days tracked`,
           color: 'hsl(var(--purple))',
           icon: BarChart3,
         },
         {
-          label: 'Cost per kWh', value: `$${currentCostPerKwh.toFixed(3)}`,
-          sub: costTrend > 0 ? `↑ $${costTrend.toFixed(3)} vs last week` : `↓ $${Math.abs(costTrend).toFixed(3)} vs last week`,
+          label: 'Cost per kWh', value: `${currencySymbol} ${currentCostPerKwh.toFixed(3)}`,
+          sub: costTrend > 0 ? `↑ ${currencySymbol} ${costTrend.toFixed(3)} vs last week` : `↓ ${currencySymbol} ${Math.abs(costTrend).toFixed(3)} vs last week`,
           color: costTrend > 0 ? 'hsl(var(--warning))' : 'hsl(var(--primary))',
           icon: costTrend > 0 ? TrendingUp : TrendingDown,
         },
         {
-          label: 'Fuel rate', value: `${FUEL_PRICE_USD}/L`,
+          label: 'Fuel rate', value: `${currencySymbol} ${fuelPrice}/L`,
           sub: 'Current procurement rate',
           color: 'hsl(var(--purple))',
           icon: Fuel,
@@ -135,7 +136,7 @@ const FuelCostAnalytics = () => (
         <div className="flex items-center justify-between mb-4">
           <div>
             <div className="text-[13px] font-medium text-foreground">Budget vs. actual</div>
-            <div className="text-[11px] text-muted-foreground">Last 6 months · USD</div>
+            <div className="text-[11px] text-muted-foreground">Last 6 months</div>
           </div>
         </div>
         <div className="flex items-center gap-3 mb-3">
@@ -151,9 +152,9 @@ const FuelCostAnalytics = () => (
             <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
             <XAxis dataKey="month" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }} axisLine={false} tickLine={false} />
             <YAxis tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 9 }} axisLine={false} tickLine={false} width={45}
-              tickFormatter={(v: number) => `$${v.toLocaleString()}`} />
+              tickFormatter={(v: number) => `${currencySymbol}${v.toLocaleString()}`} />
             <Tooltip contentStyle={chartTooltipStyle}
-              formatter={(value: number) => [`$${value.toLocaleString()}`, '']} />
+              formatter={(value: number) => [`${currencySymbol} ${value.toLocaleString()}`, '']} />
             <Bar dataKey="budget" name="Budget" fill="hsl(var(--info))" opacity={0.4} radius={[3, 3, 0, 0]} />
             <Bar dataKey="actual" name="Actual" fill="hsl(var(--warning))" opacity={0.75} radius={[3, 3, 0, 0]} />
           </BarChart>
@@ -176,11 +177,11 @@ const FuelCostAnalytics = () => (
         <div className="flex items-center justify-between mb-4">
           <div>
             <div className="text-[13px] font-medium text-foreground">Cost per kWh trend</div>
-            <div className="text-[11px] text-muted-foreground">8-week rolling · $/kWh</div>
+            <div className="text-[11px] text-muted-foreground">8-week rolling · {currencySymbol}/kWh</div>
           </div>
           <div className="text-right">
             <div className="text-[18px] font-medium" style={{ color: costTrend > 0 ? 'hsl(var(--warning))' : 'hsl(var(--primary))' }}>
-              ${currentCostPerKwh.toFixed(3)}
+              {currencySymbol} {currentCostPerKwh.toFixed(3)}
             </div>
             <div className="text-[10px] text-muted-foreground">per kWh</div>
           </div>
@@ -199,14 +200,14 @@ const FuelCostAnalytics = () => (
             <YAxis yAxisId="right" orientation="right" domain={[0.95, 1.15]} tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 9 }} axisLine={false} tickLine={false} width={35} />
             <Tooltip contentStyle={chartTooltipStyle} />
             <ReferenceLine yAxisId="left" y={0.065} stroke="hsl(var(--primary) / 0.3)" strokeDasharray="4 3"
-              label={{ value: 'Target: $0.065', fill: 'hsl(var(--muted-foreground))', fontSize: 9, position: 'left' }} />
+              label={{ value: `Target: ${currencySymbol}0.065`, fill: 'hsl(var(--muted-foreground))', fontSize: 9, position: 'left' }} />
             <Area yAxisId="left" type="monotone" dataKey="costPerKwh" name="Cost/kWh" stroke="hsl(var(--warning))" strokeWidth={2} fill="url(#costGrad)" animationDuration={1000} />
             <Line yAxisId="right" type="monotone" dataKey="fuelPrice" name="Fuel price/L" stroke="hsl(var(--purple))" strokeWidth={1.5} strokeDasharray="4 3" dot={false} animationDuration={1000} />
           </ComposedChart>
         </ResponsiveContainer>
         <div className="flex items-center gap-3 mt-2">
           <span className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-            <span className="w-3 h-0.5 rounded-full inline-block bg-warning" /> $/kWh
+            <span className="w-3 h-0.5 rounded-full inline-block bg-warning" /> {currencySymbol}/kWh
           </span>
           <span className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
             <span className="w-3 h-0.5 rounded-full inline-block bg-purple" style={{ borderTop: '1px dashed hsl(var(--purple))' }} /> Fuel price/L
@@ -222,7 +223,7 @@ const FuelCostAnalytics = () => (
             <div className="text-[11px] text-muted-foreground">January 2025 · {daysPassed} of {daysInMonth} days</div>
           </div>
           <div className="text-right">
-            <div className="text-[18px] font-medium text-foreground">$ {avgDailyCost.toLocaleString()}</div>
+            <div className="text-[18px] font-medium text-foreground">{currencySymbol} {avgDailyCost.toLocaleString()}</div>
             <div className="text-[10px] text-muted-foreground">avg/day</div>
           </div>
         </div>
@@ -231,9 +232,9 @@ const FuelCostAnalytics = () => (
             <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
             <XAxis dataKey="day" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }} axisLine={false} tickLine={false} />
             <YAxis tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 9 }} axisLine={false} tickLine={false} width={40}
-              tickFormatter={(v: number) => `$${v}`} />
+              tickFormatter={(v: number) => `${currencySymbol}${v}`} />
             <Tooltip contentStyle={chartTooltipStyle}
-              formatter={(value: number, name: string) => [name === 'cost' ? `$${value.toLocaleString()}` : `${value} L`, name === 'cost' ? 'Cost' : 'Litres']} />
+              formatter={(value: number, name: string) => [name === 'cost' ? `${currencySymbol} ${value.toLocaleString()}` : `${value} L`, name === 'cost' ? 'Cost' : 'Litres']} />
             <ReferenceLine y={currentMonthBudget / daysInMonth} stroke="hsl(var(--destructive) / 0.4)" strokeDasharray="4 3"
               label={{ value: 'Budget/day', fill: 'hsl(var(--muted-foreground))', fontSize: 9, position: 'right' }} />
             <Bar dataKey="cost" name="cost" fill="hsl(var(--primary))" opacity={0.6} radius={[3, 3, 0, 0]} animationDuration={1000} />
@@ -245,7 +246,7 @@ const FuelCostAnalytics = () => (
           <div className="flex items-center gap-2 mb-1">
             <Target size={12} className={projectedVariance > 0 ? 'text-destructive' : 'text-primary'} />
             <span className={`text-[11px] font-medium ${projectedVariance > 0 ? 'text-destructive' : 'text-primary'}`}>
-              Projected: ${`$${projectedMonthly.toLocaleString()}`}
+              Projected: {currencySymbol} {projectedMonthly.toLocaleString()}
             </span>
           </div>
           <div className="text-[10px] text-muted-foreground">
@@ -257,6 +258,7 @@ const FuelCostAnalytics = () => (
       </div>
     </div>
   </div>
-);
+  );
+};
 
 export default FuelCostAnalytics;

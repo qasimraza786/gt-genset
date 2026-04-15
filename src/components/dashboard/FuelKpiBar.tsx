@@ -1,11 +1,13 @@
 import { Fuel, TrendingDown, Clock, AlertTriangle, DollarSign, Gauge, Droplets, Activity } from 'lucide-react';
 import { GensetUnit } from '@/data/gensets';
+import { useCurrency } from '@/contexts/CurrencyContext';
 
 interface FuelKpiBarProps {
   gensets: GensetUnit[];
 }
 
 const FuelKpiBar = ({ gensets }: FuelKpiBarProps) => {
+  const { currencySymbol, formatCurrencyCompact } = useCurrency();
   const running = gensets.filter(g => g.status === 'Running');
   const totalFleetFuel = gensets.reduce((s, g) => s + g.fuelLitres, 0);
   const totalCapacity = gensets.reduce((s, g) => s + g.tankCapacity, 0);
@@ -15,12 +17,6 @@ const FuelKpiBar = ({ gensets }: FuelKpiBarProps) => {
   const unitsBelow50 = gensets.filter(g => g.fuelPct < 50).length;
   const dailyFleetCost = running.reduce((s, g) => s + (g.consumptionRate * 24 * g.fuelCostPerLitre), 0);
   const avgSFC = running.length > 0 ? Math.round(running.reduce((s, g) => s + g.specificFuelConsumption, 0) / running.length) : 0;
-
-  const formatCost = (val: number) => {
-    if (val >= 1_000_000) return `${(val / 1_000_000).toFixed(1)}M`;
-    if (val >= 1_000) return `${(val / 1_000).toFixed(0)}K`;
-    return val.toLocaleString();
-  };
 
   const kpis = [
     {
@@ -44,8 +40,8 @@ const FuelKpiBar = ({ gensets }: FuelKpiBarProps) => {
     },
     {
       icon: DollarSign, label: 'Daily Fuel Cost',
-      value: `CDF ${formatCost(Math.round(dailyFleetCost))}`,
-      sub: `CDF ${gensets[0]?.fuelCostPerLitre}/L avg`,
+      value: formatCurrencyCompact(Math.round(dailyFleetCost)),
+      sub: `${currencySymbol} ${gensets[0]?.fuelCostPerLitre}/L avg`,
       color: 'hsl(var(--warning))',
     },
     {
