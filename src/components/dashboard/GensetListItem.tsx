@@ -45,8 +45,8 @@ const GensetListItem = ({ unit, isActive, onClick, onViewDetails }: GensetListIt
     setShowSettings(false);
   };
 
-  // Calculate running duration from 'since'
-  const getRunDuration = () => {
+  // Running Since = continuous runtime from last start
+  const getRunningSince = () => {
     if (!unit.since || !isRunning) return null;
     try {
       const parts = unit.since.split(/[/ :]/);
@@ -58,8 +58,26 @@ const GensetListItem = ({ unit, isActive, onClick, onViewDetails }: GensetListIt
     } catch { return null; }
   };
 
-  const runDuration = getRunDuration();
-  const todayFuelUsed = isRunning ? Math.round(unit.consumptionRate * (Math.random() * 4 + 2)) : 0;
+  // Today Run = hours run today only (from midnight to now, capped by since time)
+  const getTodayRun = () => {
+    if (!isRunning) return '0h 0m';
+    try {
+      const parts = unit.since.split(/[/ :]/);
+      const sinceDate = new Date(+parts[2], +parts[1] - 1, +parts[0], +parts[3], +parts[4], +parts[5]);
+      const now = new Date();
+      const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const effectiveStart = sinceDate > todayMidnight ? sinceDate : todayMidnight;
+      const diff = now.getTime() - effectiveStart.getTime();
+      if (diff <= 0) return '0h 0m';
+      const hrs = Math.floor(diff / 3600000);
+      const mins = Math.floor((diff % 3600000) / 60000);
+      return `${hrs}h ${mins}m`;
+    } catch { return '0h 0m'; }
+  };
+
+  const runningSince = getRunningSince();
+  const todayRun = getTodayRun();
+  const todayFuelUsed = isRunning ? Math.round(unit.consumptionRate * parseFloat(getTodayRun().split('h')[0] || '0')) : 0;
 
   const statusColor = unit.status === 'Running' ? 'text-green-500' : unit.status === 'Standby' ? 'text-blue-500' : 'text-amber-500';
   const statusBorderColor = unit.status === 'Running' ? 'border-l-green-500' : unit.status === 'Standby' ? 'border-l-blue-500' : 'border-l-amber-500';
