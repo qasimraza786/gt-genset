@@ -186,7 +186,7 @@ const GensetDetailView = ({ unit, onBack }: GensetDetailViewProps) => {
         {/* Critical KPI tiles */}
         <div className="grid grid-cols-8 gap-2">
           {[
-            { label: 'Power Output', value: `${unit.powerKW} kW`, max: unit.ratedPowerKVA, icon: Zap, color: 'hsl(var(--primary))' },
+            { label: 'Power Output', value: `${unit.powerKW} kW`, max: 500, icon: Zap, color: 'hsl(var(--primary))' },
             { label: 'Engine Load', value: `${unit.engineLoad}%`, max: 100, icon: Gauge, color: unit.engineLoad > 85 ? 'hsl(var(--destructive))' : unit.engineLoad > 70 ? 'hsl(var(--warning))' : 'hsl(var(--primary))' },
             { label: 'Fuel Level', value: `${unit.fuelPct}%`, max: 100, icon: Fuel, color: unit.fuelPct < 25 ? 'hsl(var(--destructive))' : unit.fuelPct < 50 ? 'hsl(var(--warning))' : 'hsl(var(--primary))' },
             { label: 'Coolant Temp', value: `${unit.coolantTemp}°C`, max: 110, icon: Thermometer, color: unit.coolantTemp > 95 ? 'hsl(var(--destructive))' : unit.coolantTemp > 85 ? 'hsl(var(--warning))' : 'hsl(var(--primary))' },
