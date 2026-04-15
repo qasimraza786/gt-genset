@@ -199,7 +199,7 @@ const Reports = () => {
   const totalFuel = gensets.reduce((s, g) => s + g.totalFuelUsed, 0);
   const totalEnergy = gensets.reduce((s, g) => s + g.totalEnergyKWh, 0);
   const totalRunHours = gensets.reduce((s, g) => s + g.runHours, 0);
-  const totalCost = totalFuel * 3200;
+  const totalCost = totalFuel * fuelPrice;
   const avgSFC = gensets.filter(g => g.specificFuelConsumption > 0).reduce((s, g) => s + g.specificFuelConsumption, 0) / gensets.filter(g => g.specificFuelConsumption > 0).length;
   const avgEfficiency = gensets.filter(g => g.fuelEfficiency > 0).reduce((s, g) => s + g.fuelEfficiency, 0) / gensets.filter(g => g.fuelEfficiency > 0).length;
 
@@ -207,7 +207,7 @@ const Reports = () => {
     { key: 'fuel', label: 'Fuel Analytics', icon: Fuel, value: `${(totalFuel / 1000).toFixed(0)}k L`, sub: `Avg SFC: ${avgSFC.toFixed(0)} g/kWh` },
     { key: 'energy', label: 'Energy', icon: Zap, value: `${(totalEnergy / 1000).toFixed(0)}k kWh`, sub: `Avg Eff: ${avgEfficiency.toFixed(1)} kWh/L` },
     { key: 'runtime', label: 'Runtime', icon: Clock, value: `${totalRunHours.toLocaleString()} hrs`, sub: `${gensets.reduce((s, g) => s + g.engineStarts, 0).toLocaleString()} starts` },
-    { key: 'cost', label: 'Cost', icon: TrendingUp, value: `CDF ${(totalCost / 1e6).toFixed(1)}M`, sub: `CDF ${((totalCost / totalEnergy)).toFixed(1)}/kWh` },
+    { key: 'cost', label: 'Cost', icon: TrendingUp, value: formatCurrencyCompact(totalCost), sub: `${currencySymbol} ${((totalCost / totalEnergy)).toFixed(1)}/kWh` },
     { key: 'theft', label: 'Fuel Theft', icon: ShieldAlert, value: '3 Active', sub: 'Anomaly detection' },
   ];
 
