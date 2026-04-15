@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import Sidebar from '@/components/dashboard/Sidebar';
 import Topbar from '@/components/dashboard/Topbar';
 import {
@@ -10,6 +10,98 @@ import { gensets } from '@/data/gensets';
 import { toast } from 'sonner';
 
 type SettingsTab = 'general' | 'notifications' | 'modbus' | 'users' | 'display' | 'security';
+
+type ToggleProps = { on: boolean; onToggle: () => void };
+type SectionCardProps = { title: string; icon: any; children: ReactNode };
+type SettingRowProps = { label: string; desc?: string; children: ReactNode };
+type SelectInputProps = { value: string; onChange: (v: string) => void; options: { value: string; label: string }[] };
+type TextInputProps = {
+  value: string;
+  onChange: (v: string) => void;
+  suffix?: string;
+  placeholder?: string;
+  className?: string;
+  align?: 'left' | 'right';
+};
+type PasswordInputProps = {
+  value: string;
+  onChange: (v: string) => void;
+  show: boolean;
+  onToggleShow: () => void;
+  placeholder: string;
+};
+
+const Toggle = ({ on, onToggle }: ToggleProps) => (
+  <button
+    type="button"
+    onClick={onToggle}
+    className={`relative w-11 h-6 rounded-full transition-all duration-200 ${on ? 'bg-primary shadow-[0_0_8px_hsl(var(--primary)/0.4)]' : 'bg-muted'}`}
+  >
+    <div className={`absolute top-[3px] w-[18px] h-[18px] rounded-full bg-white shadow-md transition-all duration-200 ${on ? 'left-[23px]' : 'left-[3px]'}`} />
+  </button>
+);
+
+const SectionCard = ({ title, icon: Icon, children }: SectionCardProps) => (
+  <div className="bg-card border border-border rounded-xl overflow-hidden">
+    <div className="flex items-center gap-2.5 px-5 py-3.5 border-b border-border bg-secondary/30">
+      <Icon size={15} className="text-primary" />
+      <span className="text-[13px] font-semibold text-foreground">{title}</span>
+    </div>
+    <div className="p-5 space-y-0">{children}</div>
+  </div>
+);
+
+const SettingRow = ({ label, desc, children }: SettingRowProps) => (
+  <div className="flex items-center justify-between py-3.5 border-b border-border/40 last:border-0">
+    <div className="pr-4">
+      <div className="text-[13px] font-medium text-foreground">{label}</div>
+      {desc && <div className="text-[11px] text-muted-foreground mt-0.5 leading-relaxed">{desc}</div>}
+    </div>
+    <div className="shrink-0">{children}</div>
+  </div>
+);
+
+const SelectInput = ({ value, onChange, options }: SelectInputProps) => (
+  <select
+    value={value}
+    onChange={e => onChange(e.target.value)}
+    className="px-3 py-1.5 rounded-lg bg-secondary/50 border border-border text-[12px] text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
+  >
+    {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+  </select>
+);
+
+const TextInput = ({ value, onChange, suffix, placeholder, className: cls, align }: TextInputProps) => (
+  <div className="flex items-center gap-2">
+    <input
+      type="text"
+      value={value}
+      onChange={e => onChange(e.target.value)}
+      placeholder={placeholder}
+      className={`px-3 py-1.5 rounded-lg bg-secondary/50 border border-border text-[12px] text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all ${align === 'left' ? 'text-left' : 'text-right'} ${cls || 'w-24'}`}
+    />
+    {suffix && <span className="text-[11px] text-muted-foreground">{suffix}</span>}
+  </div>
+);
+
+const PasswordInput = ({ value, onChange, show, onToggleShow, placeholder }: PasswordInputProps) => (
+  <div className="relative">
+    <input
+      type={show ? 'text' : 'password'}
+      value={value}
+      onChange={e => onChange(e.target.value)}
+      placeholder={placeholder}
+      className="w-full px-3 py-2 pr-9 rounded-lg bg-secondary/50 border border-border text-[12px] text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
+    />
+    <button
+      type="button"
+      onClick={onToggleShow}
+      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+    >
+      {show ? <EyeOff size={14} /> : <Eye size={14} />}
+    </button>
+  </div>
+);
 
 const SettingsPage = () => {
   const [tab, setTab] = useState<SettingsTab>('general');
@@ -63,58 +155,6 @@ const SettingsPage = () => {
     { key: 'display', label: 'Display', icon: Palette, desc: 'UI preferences' },
     { key: 'security', label: 'Security', icon: Shield, desc: 'Password & auth' },
   ];
-
-  const Toggle = ({ on, onToggle }: { on: boolean; onToggle: () => void }) => (
-    <button onClick={onToggle}
-      className={`relative w-11 h-6 rounded-full transition-all duration-200 ${on ? 'bg-primary shadow-[0_0_8px_hsl(var(--primary)/0.4)]' : 'bg-muted'}`}>
-      <div className={`absolute top-[3px] w-[18px] h-[18px] rounded-full bg-white shadow-md transition-all duration-200 ${on ? 'left-[23px]' : 'left-[3px]'}`} />
-    </button>
-  );
-
-  const SectionCard = ({ title, icon: Icon, children }: { title: string; icon: any; children: React.ReactNode }) => (
-    <div className="bg-card border border-border rounded-xl overflow-hidden">
-      <div className="flex items-center gap-2.5 px-5 py-3.5 border-b border-border bg-secondary/30">
-        <Icon size={15} className="text-primary" />
-        <span className="text-[13px] font-semibold text-foreground">{title}</span>
-      </div>
-      <div className="p-5 space-y-0">{children}</div>
-    </div>
-  );
-
-  const SettingRow = ({ label, desc, children }: { label: string; desc?: string; children: React.ReactNode }) => (
-    <div className="flex items-center justify-between py-3.5 border-b border-border/40 last:border-0">
-      <div className="pr-4">
-        <div className="text-[13px] font-medium text-foreground">{label}</div>
-        {desc && <div className="text-[11px] text-muted-foreground mt-0.5 leading-relaxed">{desc}</div>}
-      </div>
-      <div className="shrink-0">{children}</div>
-    </div>
-  );
-
-  const SelectInput = ({ value, onChange, options }: { value: string; onChange: (v: string) => void; options: { value: string; label: string }[] }) => (
-    <select value={value} onChange={e => onChange(e.target.value)}
-      className="px-3 py-1.5 rounded-lg bg-secondary/50 border border-border text-[12px] text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all">
-      {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-    </select>
-  );
-
-  const TextInput = ({ value, onChange, suffix, placeholder, className: cls, align }: { value: string; onChange: (v: string) => void; suffix?: string; placeholder?: string; className?: string; align?: 'left' | 'right' }) => (
-    <div className="flex items-center gap-2">
-      <input type="text" value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder}
-        className={`px-3 py-1.5 rounded-lg bg-secondary/50 border border-border text-[12px] text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all ${align === 'left' ? 'text-left' : 'text-right'} ${cls || 'w-24'}`} />
-      {suffix && <span className="text-[11px] text-muted-foreground">{suffix}</span>}
-    </div>
-  );
-
-  const PasswordInput = ({ value, onChange, show, onToggleShow, placeholder }: { value: string; onChange: (v: string) => void; show: boolean; onToggleShow: () => void; placeholder: string }) => (
-    <div className="relative">
-      <input type={show ? 'text' : 'password'} value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder}
-        className="w-full px-3 py-2 pr-9 rounded-lg bg-secondary/50 border border-border text-[12px] text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all" />
-      <button onClick={onToggleShow} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
-        {show ? <EyeOff size={14} /> : <Eye size={14} />}
-      </button>
-    </div>
-  );
 
   const handlePasswordChange = () => {
     if (!currentPassword || !newPassword || !confirmPassword) {
