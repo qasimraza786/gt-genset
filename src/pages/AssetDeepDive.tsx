@@ -65,6 +65,7 @@ function KpiCell({ label, value, icon: Icon, color, sparkData, delta }: {
 
 export default function AssetDeepDive() {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const unit = gensets.find(g => g.id === id) || gensets[0];
   const { formatCurrencyCompact, currencySymbol } = useCurrency();
 
