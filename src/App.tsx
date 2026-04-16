@@ -15,6 +15,8 @@ import SettingsPage from "./pages/SettingsPage.tsx";
 import AdminTenants from "./pages/AdminTenants.tsx";
 import AdminDevices from "./pages/AdminDevices.tsx";
 import AdminScheduledReports from "./pages/AdminScheduledReports.tsx";
+import RemoteControlPage from "./pages/RemoteControlPage.tsx";
+import BulkControlPage from "./pages/BulkControlPage.tsx";
 import NotFound from "./pages/NotFound.tsx";
 
 const queryClient = new QueryClient();
@@ -38,6 +40,8 @@ const App = () => (
             <Route path="/admin/tenants" element={<AdminTenants />} />
             <Route path="/admin/devices" element={<AdminDevices />} />
             <Route path="/admin/scheduled-reports" element={<AdminScheduledReports />} />
+            <Route path="/asset/:id/control" element={<RemoteControlPage />} />
+            <Route path="/control/bulk" element={<BulkControlPage />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>

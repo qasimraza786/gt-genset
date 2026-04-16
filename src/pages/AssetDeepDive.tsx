@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import Sidebar from '@/components/dashboard/Sidebar';
 import Topbar from '@/components/dashboard/Topbar';
 import ExportToolbar from '@/components/reports/ExportToolbar';
@@ -10,7 +10,7 @@ import { getLoadColor, getFuelColor, getCoolantColor } from '@/lib/thresholds';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line, ScatterChart, Scatter, ReferenceLine } from 'recharts';
 import {
   MapPin, Cpu, Settings2, Calendar, User, Bell, FileText, MessageCircle, Wrench,
-  Activity, Fuel, Zap, Clock, Thermometer, Droplets, Battery, Gauge, TrendingUp, TrendingDown, AlertTriangle
+  Activity, Fuel, Zap, Clock, Thermometer, Droplets, Battery, Gauge, TrendingUp, TrendingDown, AlertTriangle, Power
 } from 'lucide-react';
 import { format } from 'date-fns';
 
@@ -65,6 +65,7 @@ function KpiCell({ label, value, icon: Icon, color, sparkData, delta }: {
 
 export default function AssetDeepDive() {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const unit = gensets.find(g => g.id === id) || gensets[0];
   const { formatCurrencyCompact, currencySymbol } = useCurrency();
 
@@ -150,6 +151,10 @@ export default function AssetDeepDive() {
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-2">
+                  <button onClick={() => navigate(`/asset/${unit.id}/control`)}
+                    className="px-3 py-2 rounded-lg bg-green-600 text-white text-[12px] font-medium hover:bg-green-700 transition-colors flex items-center gap-1.5 shadow-sm">
+                    <Power size={13} /> Remote Control
+                  </button>
                   <button className="px-3 py-2 rounded-lg bg-primary text-primary-foreground text-[12px] font-medium hover:bg-primary/90 transition-colors flex items-center gap-1.5">
                     <Wrench size={13} /> Schedule Service
                   </button>
