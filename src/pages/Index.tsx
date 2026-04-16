@@ -7,7 +7,7 @@ import GensetListItem from '@/components/dashboard/GensetListItem';
 import GensetDetailView from '@/components/dashboard/GensetDetailView';
 import MapView from '@/components/dashboard/MapView';
 import FuelKpiBar from '@/components/dashboard/FuelKpiBar';
-import { useSimulatedGensets } from '@/hooks/useSimulatedGensets';
+import { useGensets } from '@/contexts/GensetContext';
 import { Search, AlertTriangle } from 'lucide-react';
 
 type FilterTab = 'All' | 'Running' | 'Standby' | 'Service' | 'Alarm';
@@ -21,7 +21,7 @@ const statusColors: Record<FilterTab, string> = {
 };
 
 const Index = () => {
-  const gensets = useSimulatedGensets(3000);
+  const { gensets } = useGensets();
   const [activeUnit, setActiveUnit] = useState('GEN-101');
   const [filterTab, setFilterTab] = useState<FilterTab>('All');
   const [searchQuery, setSearchQuery] = useState('');

@@ -8,7 +8,7 @@ import {
   MainsStatusBadge, LoadSourcePill, BreakerDiagram, TransferStepper,
   buildChecklist, getAvailableCommands, type TransferStep, type ChecklistItem,
 } from '@/components/dashboard/RemoteControlPanel';
-import { useSimulatedGensets } from '@/hooks/useSimulatedGensets';
+import { useGensets } from '@/contexts/GensetContext';
 import { toast } from 'sonner';
 import {
   Power, StopCircle, RotateCcw, Shield, AlertTriangle, CheckCircle2, XCircle,
@@ -34,7 +34,7 @@ interface AuditEntry {
 export default function RemoteControlPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const units = useSimulatedGensets(2000);
+  const { gensets: units, updateGensetStatus } = useGensets();
   const unit = units.find(g => g.id === id) || gensets.find(g => g.id === id) || gensets[0];
   const profile = getProfileForBrand(unit.controller);
 
@@ -151,6 +151,13 @@ export default function RemoteControlPage() {
       else if (pendingCommand === 'START') simulateStart();
 
       setTimeout(() => {
+        // Update global genset state based on command
+        if (pendingCommand === 'START' || pendingCommand === 'START_ON_LOAD') {
+          updateGensetStatus(unit.id, 'Running');
+        } else if (pendingCommand === 'STOP' || pendingCommand === 'EMERGENCY_STOP') {
+          updateGensetStatus(unit.id, 'Standby');
+        }
+
         logAudit(label, 'success');
         toast.success(`✓ ${label} confirmed`, { description: `${unit.id} — Controller acknowledged` });
         setFlowStep('idle');
@@ -158,7 +165,7 @@ export default function RemoteControlPage() {
         setPendingMode(null);
       }, pendingCommand === 'START_ON_LOAD' ? 14000 : pendingCommand === 'RETURN_TO_MAINS' ? 12000 : 4000);
     }, 2000);
-  }, [pendingCommand, pendingMode, unit.id]);
+  }, [pendingCommand, pendingMode, unit.id, updateGensetStatus]);
 
   const simulateStartOnLoad = () => {
     const steps = ['Cranking', 'Voltage stable', 'Gen available', 'MCB opening', 'Dead-band', 'GCB closing', 'Load on genset'];
