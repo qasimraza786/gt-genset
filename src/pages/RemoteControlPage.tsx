@@ -151,6 +151,13 @@ export default function RemoteControlPage() {
       else if (pendingCommand === 'START') simulateStart();
 
       setTimeout(() => {
+        // Update global genset state based on command
+        if (pendingCommand === 'START' || pendingCommand === 'START_ON_LOAD') {
+          updateGensetStatus(unit.id, 'Running');
+        } else if (pendingCommand === 'STOP' || pendingCommand === 'EMERGENCY_STOP') {
+          updateGensetStatus(unit.id, 'Standby');
+        }
+
         logAudit(label, 'success');
         toast.success(`✓ ${label} confirmed`, { description: `${unit.id} — Controller acknowledged` });
         setFlowStep('idle');
@@ -158,7 +165,7 @@ export default function RemoteControlPage() {
         setPendingMode(null);
       }, pendingCommand === 'START_ON_LOAD' ? 14000 : pendingCommand === 'RETURN_TO_MAINS' ? 12000 : 4000);
     }, 2000);
-  }, [pendingCommand, pendingMode, unit.id]);
+  }, [pendingCommand, pendingMode, unit.id, updateGensetStatus]);
 
   const simulateStartOnLoad = () => {
     const steps = ['Cranking', 'Voltage stable', 'Gen available', 'MCB opening', 'Dead-band', 'GCB closing', 'Load on genset'];
