@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ArrowLeft, Wrench, Fuel, TrendingUp, Clock, DollarSign, AlertTriangle, CheckCircle2, Loader2, ChevronDown, ChevronUp,
   Zap, Thermometer, Gauge, Battery, Activity, Wind, Settings, PlugZap, Droplets, CircleDot, Power, Radio, Shield } from 'lucide-react';
-import RemoteControlPanel from './RemoteControlPanel';
+import { useNavigate } from 'react-router-dom';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
   AreaChart, Area, BarChart, Bar, ComposedChart, ReferenceLine, Cell } from 'recharts';
 import { GensetUnit, PhaseData } from '@/data/gensets';

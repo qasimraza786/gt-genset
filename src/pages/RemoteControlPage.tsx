@@ -44,7 +44,8 @@ export default function RemoteControlPage() {
   const engineStatus: EngineStatus = unit.engineState === 'Running' ? 'RUNNING' : unit.engineState === 'Cranking' ? 'RUNNING' : unit.engineState === 'Cooling' ? 'COOLING' : 'STOPPED';
   const mcbState: BreakerState = unit.leds.mainsBreaker ? 'CLOSED' : 'OPEN';
   const gcbState: BreakerState = unit.leds.genBreaker ? 'CLOSED' : 'OPEN';
-  const loadSource: LoadSource = gcbState === 'CLOSED' && engineStatus === 'RUNNING' ? 'GENSET' : mcbState === 'CLOSED' && mainsStatus === 'OK' ? 'MAINS' : 'NONE';
+  const mainsOk = mainsStatus === 'OK' as MainsStatus || mainsStatus === 'STABLE' as MainsStatus;
+  const loadSource: LoadSource = gcbState === 'CLOSED' && engineStatus === 'RUNNING' ? 'GENSET' : mcbState === 'CLOSED' && mainsOk ? 'MAINS' : 'NONE';
   const hasFault = unit.activeAlarms.some(a => a.severity === 'Critical');
 
   const available = useMemo(() => getAvailableCommands(mainsStatus, engineStatus, loadSource, currentMode, hasFault), [mainsStatus, engineStatus, loadSource, currentMode, hasFault]);
