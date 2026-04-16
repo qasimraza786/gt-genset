@@ -268,13 +268,13 @@ export default function RemoteControlPage() {
                 <div className="flex items-center gap-3">
                   <div className="text-center">
                     <div className={`w-14 h-8 rounded-lg border-2 flex items-center justify-center text-[10px] font-bold ${
-                      mcbState === 'CLOSED' ? 'border-primary bg-primary/10 text-primary' : mcbState === 'FAULT' ? 'border-destructive bg-destructive/10 text-destructive' : 'border-muted-foreground/30 bg-muted/20 text-muted-foreground'
+                      mcbState === 'CLOSED' ? 'border-primary bg-primary/10 text-primary' : 'border-muted-foreground/30 bg-muted/20 text-muted-foreground'
                     }`}>MCB</div>
                     <span className="text-[9px] text-muted-foreground mt-0.5 block">{mcbState}</span>
                   </div>
                   <div className="text-center">
                     <div className={`w-14 h-8 rounded-lg border-2 flex items-center justify-center text-[10px] font-bold ${
-                      gcbState === 'CLOSED' ? 'border-primary bg-primary/10 text-primary' : gcbState === 'FAULT' ? 'border-destructive bg-destructive/10 text-destructive' : 'border-muted-foreground/30 bg-muted/20 text-muted-foreground'
+                      gcbState === 'CLOSED' ? 'border-primary bg-primary/10 text-primary' : 'border-muted-foreground/30 bg-muted/20 text-muted-foreground'
                     }`}>GCB</div>
                     <span className="text-[9px] text-muted-foreground mt-0.5 block">{gcbState}</span>
                   </div>
@@ -293,7 +293,7 @@ export default function RemoteControlPage() {
 
             {/* Breaker Diagram */}
             <div className="mt-3">
-              <BreakerDiagram mcb={mcbState} gcb={gcbState} mainsOk={mainsStatus === 'OK' || mainsStatus === 'STABLE'} genRunning={engineStatus === 'RUNNING'} />
+              <BreakerDiagram mcb={mcbState} gcb={gcbState} mainsOk={mainsOk} genRunning={engineStatus === 'RUNNING'} />
             </div>
           </div>
 

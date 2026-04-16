@@ -198,6 +198,7 @@ const MaintenanceRow = ({ record }: { record: MaintenanceRecord }) => {
 
 // === MAIN COMPONENT ===
 const GensetDetailView = ({ unit, onBack }: GensetDetailViewProps) => {
+  const navigate = useNavigate();
   const historicalData = useMemo(() => getHistoricalData(unit.id), [unit.id]);
   const maintenanceRecords = useMemo(() => getMaintenanceRecords(unit.id), [unit.id]);
   const fuelRecords = useMemo(() => getFuelRecords(unit.id), [unit.id]);
