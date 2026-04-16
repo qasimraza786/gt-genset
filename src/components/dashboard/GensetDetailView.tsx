@@ -413,6 +413,18 @@ const GensetDetailView = ({ unit, onBack }: GensetDetailViewProps) => {
               </div>
             </div>
           </div>
+
+          {/* Remote Control Quick Access */}
+          <div className="card-surface p-4 flex items-center justify-between">
+            <div>
+              <div className="text-[13px] font-semibold text-foreground">Remote Control Panel</div>
+              <div className="text-[11px] text-muted-foreground">Start/stop engine, switch modes, monitor breaker transfer live</div>
+            </div>
+            <button onClick={() => navigate(`/asset/${unit.id}/control`)}
+              className="px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-[12px] font-semibold hover:bg-primary/90 transition-colors flex items-center gap-1.5 shrink-0">
+              <Power size={14} /> Open Control Panel
+            </button>
+          </div>
         </TabsContent>
 
         {/* ===== FUEL TAB ===== */}
@@ -555,7 +567,8 @@ const GensetDetailView = ({ unit, onBack }: GensetDetailViewProps) => {
               ))}
             </div>
           </div>
-        </TabsContent>
+        </TabsContent>  
+        {/* REMOVED DUPLICATE - engine tab already has unit info above */}
 
         {/* ===== MAINTENANCE TAB ===== */}
         <TabsContent value="maintenance" className="space-y-4 mt-4">
