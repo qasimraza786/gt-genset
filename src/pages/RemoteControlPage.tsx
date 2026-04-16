@@ -461,7 +461,7 @@ export default function RemoteControlPage() {
           {/* ═══ SECTION 5: Breaker Diagram ═══ */}
           <div className="bg-card border border-border rounded-xl p-4 md:p-5">
             <div className="text-[11px] text-muted-foreground uppercase tracking-wider mb-3 font-semibold">Single-Line Breaker Diagram</div>
-            <BreakerDiagram mcb={mcbState} gcb={gcbState} mainsOk={mainsStatus === 'OK' || mainsStatus === 'STABLE'} genRunning={engineStatus === 'RUNNING'} />
+            <BreakerDiagram mcb={mcbState} gcb={gcbState} mainsOk={mainsOk} genRunning={engineStatus === 'RUNNING'} />
           </div>
 
           {/* Audit Log */}
