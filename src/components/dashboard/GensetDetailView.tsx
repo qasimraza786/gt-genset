@@ -659,17 +659,6 @@ const GensetDetailView = ({ unit, onBack }: GensetDetailViewProps) => {
             </div>
           </div>
         </TabsContent>
-
-        {/* ===== CONTROL TAB ===== */}
-        <TabsContent value="control" className="mt-4">
-          <div className="text-center py-8">
-            <p className="text-muted-foreground text-[13px] mb-3">Remote control has moved to a dedicated page for enhanced safety.</p>
-            <button onClick={() => navigate(`/asset/${unit.id}/control`)}
-              className="px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-[13px] font-semibold hover:bg-primary/90 transition-colors">
-              Open Remote Control →
-            </button>
-          </div>
-        </TabsContent>
       </Tabs>
     </div>
   );
