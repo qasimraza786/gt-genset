@@ -225,6 +225,10 @@ export default function RemoteControlPage() {
               {/* LEFT */}
               <div className="space-y-3 flex-1">
                 <div className="flex items-center gap-3 flex-wrap">
+                  <button onClick={() => navigate(`/reports/asset/${unit.id}`)}
+                    className="p-1.5 rounded-lg hover:bg-secondary/50 transition-colors" title="Close control panel">
+                    <X size={18} className="text-muted-foreground" />
+                  </button>
                   <h1 className="text-lg md:text-xl font-bold text-foreground">{unit.id}</h1>
                   <span className="flex items-center gap-1.5 text-[12px] text-muted-foreground"><MapPin size={12} /> {unit.site}</span>
                   {profile && (
