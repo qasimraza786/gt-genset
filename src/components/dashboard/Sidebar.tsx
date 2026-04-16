@@ -1,4 +1,4 @@
-import { LayoutDashboard, FileText, Bell, Wrench, Settings, Zap, Menu, X } from 'lucide-react';
+import { LayoutDashboard, FileText, Bell, Wrench, Settings, Zap, Menu, X, Users, Cpu, CalendarClock, ChevronDown, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -10,12 +10,19 @@ const navItems = [
   { icon: Settings, label: 'Settings', path: '/settings' },
 ];
 
+const adminItems = [
+  { icon: Users, label: 'Tenants', path: '/admin/tenants' },
+  { icon: Cpu, label: 'Devices', path: '/admin/devices' },
+  { icon: CalendarClock, label: 'Scheduled Reports', path: '/admin/scheduled-reports' },
+];
+
 interface SidebarProps {
   activePage?: string;
 }
 
 const Sidebar = ({ activePage = 'Dashboard' }: SidebarProps) => {
   const [open, setOpen] = useState(false);
+  const [adminOpen, setAdminOpen] = useState(activePage === 'Admin');
   const navigate = useNavigate();
 
   return (
@@ -50,7 +57,7 @@ const Sidebar = ({ activePage = 'Dashboard' }: SidebarProps) => {
           </button>
         </div>
 
-        <nav className="flex-1 mt-2 space-y-0.5 px-3">
+        <nav className="flex-1 mt-2 space-y-0.5 px-3 overflow-y-auto">
           {navItems.map(item => {
             const isActive = item.label === activePage;
             return (
@@ -66,6 +73,26 @@ const Sidebar = ({ activePage = 'Dashboard' }: SidebarProps) => {
               </button>
             );
           })}
+
+          {/* Admin Section */}
+          <div className="pt-4 mt-4 border-t border-border">
+            <button onClick={() => setAdminOpen(!adminOpen)}
+              className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[11px] font-semibold text-muted-foreground uppercase tracking-wider hover:text-foreground transition-colors">
+              {adminOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+              Admin
+            </button>
+            {adminOpen && adminItems.map(item => {
+              const isActive = item.label === activePage || (activePage === 'Admin');
+              return (
+                <button key={item.label}
+                  onClick={() => { navigate(item.path); setOpen(false); }}
+                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] font-medium text-muted-foreground hover:text-foreground transition-colors pl-8">
+                  <item.icon size={16} />
+                  {item.label}
+                </button>
+              );
+            })}
+          </div>
         </nav>
 
         <div className="px-5 py-5 border-t border-border">
