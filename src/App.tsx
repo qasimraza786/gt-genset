@@ -4,6 +4,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { CurrencyProvider } from "@/contexts/CurrencyContext";
+import { GensetProvider } from "@/contexts/GensetContext";
 import Index from "./pages/Index.tsx";
 import Reports from "./pages/Reports.tsx";
 import ReportViewer from "./pages/ReportViewer.tsx";
@@ -24,6 +25,7 @@ const queryClient = new QueryClient();
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <CurrencyProvider>
+    <GensetProvider>
       <TooltipProvider>
         <Toaster />
         <Sonner />
@@ -46,6 +48,7 @@ const App = () => (
           </Routes>
         </BrowserRouter>
       </TooltipProvider>
+    </GensetProvider>
     </CurrencyProvider>
   </QueryClientProvider>
 );
