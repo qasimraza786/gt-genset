@@ -1,5 +1,7 @@
 import { useState, useMemo } from 'react';
 import Sidebar from '@/components/dashboard/Sidebar';
+import { getLoadColor, getFuelColor, getCoolantColor } from '@/lib/thresholds';
+import { Fuel, Thermometer, Zap, Clock } from 'lucide-react';
 import Topbar from '@/components/dashboard/Topbar';
 import GensetListItem from '@/components/dashboard/GensetListItem';
 import GensetDetailView from '@/components/dashboard/GensetDetailView';
@@ -124,33 +126,87 @@ const Index = () => {
               <>
                 <MapView units={gensets} activeUnit={activeUnit} onSelectUnit={handleSelectUnit} />
 
-                {/* Simplified floating info card */}
+                {/* Floating insight card */}
                 <div className="absolute bottom-4 left-4 right-4 bg-card/95 backdrop-blur-sm border border-border rounded-xl shadow-lg p-4 z-[1000]">
-                  <div className="flex items-center justify-between">
+                  {/* Row 1: ID + Status + Alarms + Button */}
+                  <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-3">
                       <div className={`w-3 h-3 rounded-full ${unit?.status === 'Running' ? 'bg-green-500 animate-pulse' : unit?.status === 'Standby' ? 'bg-blue-500' : 'bg-amber-500'}`} />
                       <div>
-                        <div className="text-[15px] font-bold text-foreground">{unit?.id}</div>
+                        <div className="text-[14px] font-bold text-foreground">{unit?.id}</div>
                         <div className="text-[11px] text-muted-foreground">{unit?.site}</div>
                       </div>
                     </div>
-                    <div className="flex items-center gap-4 text-[12px]">
-                      <div className="text-center">
-                        <div className="text-muted-foreground text-[10px]">Load</div>
-                        <div className="font-semibold text-foreground">{unit?.engineLoad}%</div>
-                      </div>
+                    <div className="flex items-center gap-2">
                       {unit?.activeAlarms.length > 0 && (
                         <div className="flex items-center gap-1 px-2 py-1 rounded-lg bg-destructive/10 text-destructive">
                           <AlertTriangle size={12} />
-                          <span className="text-[11px] font-semibold">{unit.activeAlarms.length}</span>
+                          <span className="text-[11px] font-semibold">{unit.activeAlarms.length} Alarm{unit.activeAlarms.length > 1 ? 's' : ''}</span>
                         </div>
                       )}
                       <button
                         onClick={() => setShowDetail(true)}
-                        className="ml-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-[12px] font-medium hover:bg-primary/90 transition-colors"
+                        className="ml-1 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-[12px] font-medium hover:bg-primary/90 transition-colors"
                       >
                         View Details
                       </button>
+                    </div>
+                  </div>
+
+                  {/* Row 2: Key insight KPIs */}
+                  <div className="grid grid-cols-6 gap-3">
+                    {/* Load */}
+                    <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-secondary/50">
+                      <Zap size={14} style={{ color: getLoadColor(unit?.engineLoad || 0) }} />
+                      <div>
+                        <div className="text-[9px] text-muted-foreground uppercase tracking-wider">Load</div>
+                        <div className="text-[14px] font-semibold text-foreground">{unit?.engineLoad}%</div>
+                      </div>
+                    </div>
+
+                    {/* Power */}
+                    <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-secondary/50">
+                      <Zap size={14} className="text-primary" />
+                      <div>
+                        <div className="text-[9px] text-muted-foreground uppercase tracking-wider">Power</div>
+                        <div className="text-[14px] font-semibold text-foreground">{unit?.powerKW} kW</div>
+                      </div>
+                    </div>
+
+                    {/* Fuel */}
+                    <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-secondary/50">
+                      <Fuel size={14} style={{ color: getFuelColor(unit?.fuelPct || 0) }} />
+                      <div>
+                        <div className="text-[9px] text-muted-foreground uppercase tracking-wider">Fuel</div>
+                        <div className="text-[14px] font-semibold" style={{ color: getFuelColor(unit?.fuelPct || 0) }}>{unit?.fuelPct}%</div>
+                      </div>
+                    </div>
+
+                    {/* Coolant */}
+                    <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-secondary/50">
+                      <Thermometer size={14} style={{ color: getCoolantColor(unit?.coolantTemp || 0) }} />
+                      <div>
+                        <div className="text-[9px] text-muted-foreground uppercase tracking-wider">Coolant</div>
+                        <div className="text-[14px] font-semibold" style={{ color: getCoolantColor(unit?.coolantTemp || 0) }}>{unit?.coolantTemp}°C</div>
+                      </div>
+                    </div>
+
+                    {/* Runtime */}
+                    <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-secondary/50">
+                      <Clock size={14} className="text-muted-foreground" />
+                      <div>
+                        <div className="text-[9px] text-muted-foreground uppercase tracking-wider">Hours</div>
+                        <div className="text-[14px] font-semibold text-foreground">{unit?.runHours?.toLocaleString()}</div>
+                      </div>
+                    </div>
+
+                    {/* Frequency */}
+                    <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-secondary/50">
+                      <Zap size={14} className="text-muted-foreground" />
+                      <div>
+                        <div className="text-[9px] text-muted-foreground uppercase tracking-wider">Freq</div>
+                        <div className="text-[14px] font-semibold text-foreground">{unit?.frequency} Hz</div>
+                      </div>
                     </div>
                   </div>
                 </div>
