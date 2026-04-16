@@ -1,4 +1,4 @@
-import { LayoutDashboard, FileText, Bell, Wrench, Settings, Zap, Menu, X, Users, Cpu, CalendarClock, ChevronDown, ChevronRight } from 'lucide-react';
+import { LayoutDashboard, FileText, Bell, Wrench, Settings, Zap, Menu, X, Users, Cpu, CalendarClock, ChevronDown, ChevronRight, Shield } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
