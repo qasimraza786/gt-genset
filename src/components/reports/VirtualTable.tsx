@@ -1,5 +1,6 @@
-import { FixedSizeList as List } from 'react-window';
 import { useRef } from 'react';
+// @ts-ignore
+import { FixedSizeList as List } from 'react-window';
 
 interface Column {
   key: string;
