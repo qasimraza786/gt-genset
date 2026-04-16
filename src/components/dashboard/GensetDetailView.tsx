@@ -253,7 +253,7 @@ const GensetDetailView = ({ unit, onBack }: GensetDetailViewProps) => {
             { value: 'fuel', label: 'Fuel', icon: Fuel },
             { value: 'engine', label: 'Engine', icon: Settings },
             { value: 'maintenance', label: 'Maintenance', icon: Wrench },
-            { value: 'control', label: 'Control', icon: Shield },
+            
           ].map(t => (
             <TabsTrigger key={t.value} value={t.value}
               className="flex items-center gap-2 px-5 py-2.5 text-[12px] font-semibold rounded-lg border border-transparent transition-all
