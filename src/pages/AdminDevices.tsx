@@ -3,7 +3,7 @@ import Sidebar from '@/components/dashboard/Sidebar';
 import Topbar from '@/components/dashboard/Topbar';
 import { gensets } from '@/data/gensets';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Cpu, Upload, Settings2, Sim, Radio, Download, Plus, Camera, CheckCircle2, XCircle, AlertTriangle } from 'lucide-react';
+import { Cpu, Upload, Settings2, Smartphone, Radio, Download, Plus, Camera, CheckCircle2, XCircle, AlertTriangle } from 'lucide-react';
 import { toast } from 'sonner';
 
 const lifecycleStates = ['In Stock', 'Provisioned', 'Installed', 'Active', 'Inactive >7d', 'Service', 'Decommissioned'];
