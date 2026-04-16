@@ -1,5 +1,7 @@
 import { useState, useMemo } from 'react';
 import Sidebar from '@/components/dashboard/Sidebar';
+import { getLoadColor, getFuelColor, getCoolantColor } from '@/lib/thresholds';
+import { Fuel, Thermometer, Zap, Clock } from 'lucide-react';
 import Topbar from '@/components/dashboard/Topbar';
 import GensetListItem from '@/components/dashboard/GensetListItem';
 import GensetDetailView from '@/components/dashboard/GensetDetailView';
