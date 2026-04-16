@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ArrowLeft, Wrench, Fuel, TrendingUp, Clock, DollarSign, AlertTriangle, CheckCircle2, Loader2, ChevronDown, ChevronUp,
   Zap, Thermometer, Gauge, Battery, Activity, Wind, Settings, PlugZap, Droplets, CircleDot, Power, Radio, Shield } from 'lucide-react';
-import RemoteControlPanel from './RemoteControlPanel';
+import { useNavigate } from 'react-router-dom';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
   AreaChart, Area, BarChart, Bar, ComposedChart, ReferenceLine, Cell } from 'recharts';
 import { GensetUnit, PhaseData } from '@/data/gensets';
@@ -198,6 +198,7 @@ const MaintenanceRow = ({ record }: { record: MaintenanceRecord }) => {
 
 // === MAIN COMPONENT ===
 const GensetDetailView = ({ unit, onBack }: GensetDetailViewProps) => {
+  const navigate = useNavigate();
   const historicalData = useMemo(() => getHistoricalData(unit.id), [unit.id]);
   const maintenanceRecords = useMemo(() => getMaintenanceRecords(unit.id), [unit.id]);
   const fuelRecords = useMemo(() => getFuelRecords(unit.id), [unit.id]);
@@ -625,7 +626,13 @@ const GensetDetailView = ({ unit, onBack }: GensetDetailViewProps) => {
 
         {/* ===== CONTROL TAB ===== */}
         <TabsContent value="control" className="mt-4">
-          <RemoteControlPanel unit={unit} />
+          <div className="text-center py-8">
+            <p className="text-muted-foreground text-[13px] mb-3">Remote control has moved to a dedicated page for enhanced safety.</p>
+            <button onClick={() => navigate(`/asset/${unit.id}/control`)}
+              className="px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-[13px] font-semibold hover:bg-primary/90 transition-colors">
+              Open Remote Control →
+            </button>
+          </div>
         </TabsContent>
       </Tabs>
     </div>
