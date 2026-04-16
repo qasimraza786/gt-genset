@@ -1,6 +1,4 @@
 import { useRef } from 'react';
-// @ts-ignore
-import { FixedSizeList as List } from 'react-window';
 
 interface Column {
   key: string;
@@ -18,21 +16,8 @@ interface Props {
 }
 
 export default function VirtualTable({ columns, data, rowHeight = 40, height = 400 }: Props) {
-  const listRef = useRef<List>(null);
-
-  const Row = ({ index, style }: { index: number; style: React.CSSProperties }) => {
-    const row = data[index];
-    return (
-      <div style={style} className={`flex items-center border-b border-border/30 ${index % 2 === 0 ? '' : 'bg-secondary/10'} hover:bg-secondary/20 transition-colors`}>
-        {columns.map(col => (
-          <div key={col.key} style={{ width: col.width || 150 }}
-            className={`px-3 py-1 text-[11px] truncate ${col.align === 'right' ? 'text-right' : col.align === 'center' ? 'text-center' : 'text-left'} text-foreground`}>
-            {col.render ? col.render(row[col.key], row) : row[col.key]}
-          </div>
-        ))}
-      </div>
-    );
-  };
+  const containerRef = useRef<HTMLDivElement>(null);
+  const visibleCount = Math.ceil(height / rowHeight) + 2;
 
   const totalWidth = columns.reduce((s, c) => s + (c.width || 150), 0);
 
@@ -46,11 +31,19 @@ export default function VirtualTable({ columns, data, rowHeight = 40, height = 4
           </div>
         ))}
       </div>
-      <div className="overflow-x-auto">
+      <div ref={containerRef} className="overflow-y-auto overflow-x-auto" style={{ maxHeight: height }}>
         <div style={{ minWidth: totalWidth }}>
-          <List ref={listRef} height={Math.min(height, data.length * rowHeight)} itemCount={data.length} itemSize={rowHeight} width="100%">
-            {Row}
-          </List>
+          {data.map((row, index) => (
+            <div key={index} className={`flex items-center border-b border-border/30 ${index % 2 === 0 ? '' : 'bg-secondary/10'} hover:bg-secondary/20 transition-colors`}
+              style={{ height: rowHeight }}>
+              {columns.map(col => (
+                <div key={col.key} style={{ width: col.width || 150 }}
+                  className={`px-3 py-1 text-[11px] truncate ${col.align === 'right' ? 'text-right' : col.align === 'center' ? 'text-center' : 'text-left'} text-foreground`}>
+                  {col.render ? col.render(row[col.key], row) : row[col.key]}
+                </div>
+              ))}
+            </div>
+          ))}
         </div>
       </div>
     </div>
