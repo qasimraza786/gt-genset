@@ -14,6 +14,7 @@ const adminItems = [
   { icon: Users, label: 'Tenants', path: '/admin/tenants' },
   { icon: Cpu, label: 'Devices', path: '/admin/devices' },
   { icon: CalendarClock, label: 'Scheduled Reports', path: '/admin/scheduled-reports' },
+  { icon: Shield, label: 'Bulk Control', path: '/control/bulk' },
 ];
 
 interface SidebarProps {
