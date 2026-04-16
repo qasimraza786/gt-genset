@@ -245,7 +245,7 @@ const GensetDetailView = ({ unit, onBack }: GensetDetailViewProps) => {
 
       {/* Tabs */}
       <Tabs defaultValue="overview" className="w-full">
-        <TabsList className="w-full justify-start bg-transparent border-b border-border rounded-none h-auto p-0 gap-0">
+        <TabsList className="w-full justify-start bg-card/50 border border-border rounded-xl h-auto p-1.5 gap-1">
           {[
             { value: 'overview', label: 'Overview', icon: Gauge },
             { value: 'electrical', label: 'Electrical', icon: Zap },
@@ -255,8 +255,10 @@ const GensetDetailView = ({ unit, onBack }: GensetDetailViewProps) => {
             { value: 'control', label: 'Control', icon: Shield },
           ].map(t => (
             <TabsTrigger key={t.value} value={t.value}
-              className="flex items-center gap-1.5 px-4 py-2.5 text-[12px] font-medium rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none text-muted-foreground hover:text-foreground -mb-[1px]">
-              <t.icon size={14} /> {t.label}
+              className="flex items-center gap-2 px-5 py-2.5 text-[12px] font-semibold rounded-lg border border-transparent transition-all
+                data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:border-primary data-[state=active]:shadow-md
+                text-muted-foreground hover:text-foreground hover:bg-secondary/60">
+              <t.icon size={15} /> {t.label}
             </TabsTrigger>
           ))}
         </TabsList>
