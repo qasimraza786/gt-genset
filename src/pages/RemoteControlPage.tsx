@@ -8,7 +8,7 @@ import {
   MainsStatusBadge, LoadSourcePill, BreakerDiagram, TransferStepper,
   buildChecklist, getAvailableCommands, type TransferStep, type ChecklistItem,
 } from '@/components/dashboard/RemoteControlPanel';
-import { useSimulatedGensets } from '@/hooks/useSimulatedGensets';
+import { useGensets } from '@/contexts/GensetContext';
 import { toast } from 'sonner';
 import {
   Power, StopCircle, RotateCcw, Shield, AlertTriangle, CheckCircle2, XCircle,
@@ -34,7 +34,7 @@ interface AuditEntry {
 export default function RemoteControlPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const units = useSimulatedGensets(2000);
+  const { gensets: units, updateGensetStatus } = useGensets();
   const unit = units.find(g => g.id === id) || gensets.find(g => g.id === id) || gensets[0];
   const profile = getProfileForBrand(unit.controller);
 
