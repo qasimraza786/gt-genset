@@ -95,30 +95,58 @@ const KpiSelector = ({ unit }: KpiSelectorProps) => {
           const color = k.getColor(unit);
           const pct = k.getMax() ? Math.min((parseFloat(String(value)) / k.getMax()) * 100, 100) : 0;
           return (
-            <div key={k.key} className="card-surface p-2.5 rounded-xl relative group flex flex-col justify-between min-h-[72px]">
-              {editing && (
-                <button
-                  onClick={() => removeKpi(k.key)}
-                  className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-10"
-                >
-                  <X size={10} />
-                </button>
-              )}
-              <div className="flex items-center gap-1.5 mb-1 min-h-[16px]">
-                <k.icon size={12} className="shrink-0" style={{ color }} />
-                <span className="text-[9px] uppercase tracking-wider text-muted-foreground truncate leading-none flex-1">{k.label}</span>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <button className="shrink-0 opacity-0 group-hover:opacity-70 hover:!opacity-100 transition-opacity p-0.5 rounded-full hover:bg-secondary/50">
-                      <Info size={10} className="text-muted-foreground" />
+            <Tooltip key={k.key}>
+              <TooltipTrigger asChild>
+                <div className="card-surface p-2.5 rounded-xl relative group flex flex-col justify-between min-h-[72px] cursor-help">
+                  {editing && (
+                    <button
+                      onClick={() => removeKpi(k.key)}
+                      className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-10"
+                    >
+                      <X size={10} />
                     </button>
-                  </TooltipTrigger>
-                  <TooltipContent side="top" className="max-w-[280px] text-[11px] leading-relaxed p-3">
-                    <p className="font-semibold text-foreground mb-1">{k.label}</p>
-                    <p className="text-muted-foreground">{k.info}</p>
-                  </TooltipContent>
-                </Tooltip>
-              </div>
+                  )}
+                  <div className="flex items-center gap-1.5 mb-1 min-h-[16px]">
+                    <k.icon size={12} className="shrink-0" style={{ color }} />
+                    <span className="text-[9px] uppercase tracking-wider text-muted-foreground truncate leading-none flex-1 opacity-0 group-hover:opacity-100 transition-opacity">{k.label}</span>
+                  </div>
+                  <div className="text-[16px] font-bold leading-tight truncate" style={{ color }}>{value}</div>
+                  <div className="w-full mt-auto pt-1.5">
+                    <div className="h-1 rounded-full transition-all duration-700" style={{ width: `${pct}%`, background: color }} />
+                  </div>
+                </div>
+              </TooltipTrigger>
+              <TooltipContent side="top" className="max-w-[280px] text-[11px] leading-relaxed p-3">
+                <p className="font-semibold text-foreground mb-1">{k.label}</p>
+                <p className="text-muted-foreground">{k.info}</p>
+              </TooltipContent>
+            </Tooltip>
+          );
+        })}
+      </div>
+
+      {/* Add KPI panel */}
+      {editing && availableKpis.length > 0 && (
+        <div className="flex flex-wrap gap-1.5 p-2.5 rounded-xl border border-dashed border-border bg-secondary/20">
+          <span className="text-[9px] text-muted-foreground uppercase tracking-wider mr-2 self-center">Add:</span>
+          {availableKpis.map(k => (
+            <button
+              key={k.key}
+              onClick={() => addKpi(k.key)}
+              className="flex items-center gap-1 px-2 py-1 rounded-lg bg-card border border-border text-[10px] text-muted-foreground hover:text-foreground hover:border-primary/30 transition-colors"
+            >
+              <Plus size={10} />
+              <k.icon size={10} />
+              {k.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default KpiSelector;
               <div className="text-[16px] font-bold leading-tight truncate" style={{ color }}>{value}</div>
               <div className="w-full mt-auto pt-1.5">
                 <div className="h-1 rounded-full transition-all duration-700" style={{ width: `${pct}%`, background: color }} />
