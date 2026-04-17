@@ -147,34 +147,3 @@ const KpiSelector = ({ unit }: KpiSelectorProps) => {
 };
 
 export default KpiSelector;
-              <div className="text-[16px] font-bold leading-tight truncate" style={{ color }}>{value}</div>
-              <div className="w-full mt-auto pt-1.5">
-                <div className="h-1 rounded-full transition-all duration-700" style={{ width: `${pct}%`, background: color }} />
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Add KPI panel */}
-      {editing && availableKpis.length > 0 && (
-        <div className="flex flex-wrap gap-1.5 p-2.5 rounded-xl border border-dashed border-border bg-secondary/20">
-          <span className="text-[9px] text-muted-foreground uppercase tracking-wider mr-2 self-center">Add:</span>
-          {availableKpis.map(k => (
-            <button
-              key={k.key}
-              onClick={() => addKpi(k.key)}
-              className="flex items-center gap-1 px-2 py-1 rounded-lg bg-card border border-border text-[10px] text-muted-foreground hover:text-foreground hover:border-primary/30 transition-colors"
-            >
-              <Plus size={10} />
-              <k.icon size={10} />
-              {k.label}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-};
-
-export default KpiSelector;
