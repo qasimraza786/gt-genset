@@ -6,39 +6,57 @@
 
 @layer base {
   :root {
+    /* Global Tracking Brand Identity */
     --background: 210 20% 98%;
     --foreground: 222 25% 12%;
     --card: 0 0% 100%;
     --card-foreground: 222 25% 12%;
     --popover: 0 0% 100%;
     --popover-foreground: 222 25% 12%;
-    --primary: 160 90% 35%;
+
+    /* Primary = Brand Blue #3866FF */
+    --primary: 226 100% 61%;
     --primary-foreground: 0 0% 100%;
+
+    /* Success = Brand Green #32C96F */
+    --success: 144 60% 49%;
+    --success-foreground: 0 0% 100%;
+
     --secondary: 220 15% 94%;
     --secondary-foreground: 222 25% 25%;
     --muted: 220 14% 96%;
     --muted-foreground: 220 10% 45%;
-    --accent: 160 90% 35%;
+
+    /* Accent = Brand Green */
+    --accent: 144 60% 49%;
     --accent-foreground: 0 0% 100%;
+
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
     --warning: 36 90% 55%;
     --warning-foreground: 36 90% 15%;
-    --info: 210 80% 50%;
+    --info: 226 100% 61%;
     --info-foreground: 0 0% 100%;
     --purple: 252 60% 60%;
+
+    /* Brand secondary palette */
+    --brand-deep-blue: 205 86% 25%;
+    --brand-indigo: 242 49% 31%;
+    --brand-violet: 251 44% 32%;
+    --brand-periwinkle: 228 46% 43%;
+
     --border: 220 13% 88%;
     --input: 220 13% 88%;
-    --ring: 160 90% 35%;
+    --ring: 226 100% 61%;
     --radius: 14px;
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 220 10% 40%;
-    --sidebar-primary: 160 90% 35%;
+    --sidebar-primary: 226 100% 61%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 160 90% 35%;
+    --sidebar-accent: 226 100% 61%;
     --sidebar-accent-foreground: 0 0% 100%;
     --sidebar-border: 220 13% 90%;
-    --sidebar-ring: 160 90% 35%;
+    --sidebar-ring: 226 100% 61%;
   }
 }
 
