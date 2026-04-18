@@ -1,9 +1,6 @@
-import { LayoutDashboard, FileText, Bell, Wrench, Settings, Zap, Menu, X, Users, Cpu, CalendarClock, ChevronDown, ChevronRight, Shield, LogOut } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { LayoutDashboard, FileText, Bell, Wrench, Settings, Zap, Menu, X, Users, Cpu, CalendarClock, ChevronDown, ChevronRight, Shield } from 'lucide-react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '@/hooks/useAuth';
-import { supabase } from '@/integrations/supabase/client';
-import { toast } from 'sonner';
 
 const navItems = [
   { icon: LayoutDashboard, label: 'Dashboard', path: '/' },
@@ -27,28 +24,7 @@ interface SidebarProps {
 const Sidebar = ({ activePage = 'Dashboard' }: SidebarProps) => {
   const [open, setOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(activePage === 'Admin');
-  const [profile, setProfile] = useState<{ username: string; display_name: string | null } | null>(null);
   const navigate = useNavigate();
-  const { user, signOut } = useAuth();
-
-  useEffect(() => {
-    if (!user) return;
-    supabase
-      .from('profiles')
-      .select('username, display_name')
-      .eq('id', user.id)
-      .maybeSingle()
-      .then(({ data }) => setProfile(data));
-  }, [user]);
-
-  const handleSignOut = async () => {
-    await signOut();
-    toast.success('Signed out');
-    navigate('/auth', { replace: true });
-  };
-
-  const name = profile?.display_name || profile?.username || user?.email?.split('@')[0] || 'User';
-  const initials = name.slice(0, 2).toUpperCase();
 
   return (
     <>
@@ -122,19 +98,11 @@ const Sidebar = ({ activePage = 'Dashboard' }: SidebarProps) => {
 
         <div className="px-5 py-5 border-t border-border">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-primary/15 text-primary flex items-center justify-center text-xs font-semibold">{initials}</div>
-            <div className="flex-1 min-w-0">
-              <div className="text-[13px] text-foreground font-medium truncate">{name}</div>
-              <div className="text-[11px] text-muted-foreground truncate">{user?.email || 'Fleet Manager'}</div>
+            <div className="w-8 h-8 rounded-full bg-primary/20 text-primary flex items-center justify-center text-xs font-medium">AK</div>
+            <div>
+              <div className="text-[13px] text-foreground font-medium">Ahmed Khan</div>
+              <div className="text-[11px] text-muted-foreground">Fleet Manager</div>
             </div>
-            <button
-              onClick={handleSignOut}
-              className="p-2 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
-              aria-label="Sign out"
-              title="Sign out"
-            >
-              <LogOut size={16} />
-            </button>
           </div>
         </div>
       </aside>
