@@ -4,9 +4,9 @@ interface StatusBadgeProps {
 }
 
 const statusStyles: Record<string, { bg: string; color: string }> = {
-  Running: { bg: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--primary))' },
-  Normal: { bg: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--primary))' },
-  Cleared: { bg: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--primary))' },
+  Running: { bg: 'hsl(var(--success) / 0.15)', color: 'hsl(var(--success))' },
+  Normal: { bg: 'hsl(var(--success) / 0.15)', color: 'hsl(var(--success))' },
+  Cleared: { bg: 'hsl(var(--success) / 0.15)', color: 'hsl(var(--success))' },
   Standby: { bg: 'hsl(var(--warning) / 0.15)', color: 'hsl(var(--warning))' },
   'Service due': { bg: 'hsl(var(--warning) / 0.15)', color: 'hsl(var(--warning))' },
   Active: { bg: 'hsl(var(--warning) / 0.15)', color: 'hsl(var(--warning))' },
