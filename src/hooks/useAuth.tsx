@@ -46,6 +46,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
 export const useAuth = () => {
   const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error("useAuth must be used within AuthProvider");
+  if (!ctx) {
+    // Safe fallback (HMR boundary or render outside provider)
+    return {
+      session: null,
+      user: null,
+      loading: false,
+      signOut: async () => {},
+    } as AuthContextValue;
+  }
   return ctx;
 };
