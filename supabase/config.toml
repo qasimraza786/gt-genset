@@ -1,1 +1,4 @@
 project_id = "kqwdmrezekejkhntasgi"
+
+[functions.ingest-telemetry]
+verify_jwt = false
