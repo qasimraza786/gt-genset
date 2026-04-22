@@ -40,6 +40,30 @@ export default function AuthPage() {
     }
   };
 
+  const demo = async () => {
+    setBusy(true);
+    const demoEmail = 'demo@gensetfleet.app';
+    const demoPassword = 'demo-fleet-2026';
+    try {
+      let { error } = await supabase.auth.signInWithPassword({ email: demoEmail, password: demoPassword });
+      if (error) {
+        const { error: suErr } = await supabase.auth.signUp({
+          email: demoEmail,
+          password: demoPassword,
+          options: { emailRedirectTo: `${window.location.origin}/` },
+        });
+        if (suErr && !/registered/i.test(suErr.message)) throw suErr;
+        ({ error } = await supabase.auth.signInWithPassword({ email: demoEmail, password: demoPassword }));
+        if (error) throw error;
+      }
+      toast.success('Signed in as demo user');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Demo login failed');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const google = async () => {
     setBusy(true);
     const { error } = await supabase.auth.signInWithOAuth({
