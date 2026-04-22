@@ -226,7 +226,21 @@ export default function RemoteControlPage() {
         <Topbar />
         <div className="flex-1 overflow-y-auto p-4 md:p-6 space-y-4" style={{ scrollbarWidth: 'thin', scrollbarColor: 'hsl(var(--muted)) transparent' }}>
 
+          {/* Controller profile honesty banner */}
+          {profile && (
+            <div className="flex items-start gap-3 p-3 rounded-xl bg-warning/5 border border-warning/30">
+              <AlertTriangle size={16} className="text-warning mt-0.5 shrink-0" />
+              <div className="text-[11px] text-muted-foreground leading-relaxed">
+                <strong className="text-warning">Register map unverified.</strong> The {profile.brand} {profile.model} register
+                addresses bundled with this profile are placeholders. Calibrate against the vendor GenComm/Modbus manual and
+                validate 10 known-value reads before issuing commands in production.
+              </div>
+            </div>
+          )}
+
           {/* ═══ SECTION 1: Live Status Header ═══ */}
+          <div className="bg-card border border-border rounded-xl p-4 md:p-5 sticky top-0 z-20 backdrop-blur-sm bg-card/95">
+
           <div className="bg-card border border-border rounded-xl p-4 md:p-5 sticky top-0 z-20 backdrop-blur-sm bg-card/95">
             <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
               {/* LEFT */}
