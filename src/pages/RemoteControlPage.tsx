@@ -240,8 +240,6 @@ export default function RemoteControlPage() {
 
           {/* ═══ SECTION 1: Live Status Header ═══ */}
           <div className="bg-card border border-border rounded-xl p-4 md:p-5 sticky top-0 z-20 backdrop-blur-sm bg-card/95">
-
-          <div className="bg-card border border-border rounded-xl p-4 md:p-5 sticky top-0 z-20 backdrop-blur-sm bg-card/95">
             <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
               {/* LEFT */}
               <div className="space-y-3 flex-1">
