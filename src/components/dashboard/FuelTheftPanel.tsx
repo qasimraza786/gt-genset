@@ -43,24 +43,26 @@ const FuelTheftPanel = () => {
         </div>
       </div>
 
-      {/* How it works */}
-      <div className="card-surface p-4">
+      {/* How it works — honest disclaimer */}
+      <div className="card-surface p-4 border-l-4 border-l-warning">
         <div className="flex items-center gap-2 mb-2">
-          <TrendingDown size={14} className="text-destructive" />
-          <span className="text-[13px] font-semibold text-foreground">Detection Method</span>
+          <TrendingDown size={14} className="text-warning" />
+          <span className="text-[13px] font-semibold text-foreground">Fuel Anomaly Detection (±10% tolerance)</span>
         </div>
         <p className="text-[11px] text-muted-foreground leading-relaxed">
-          Fuel level is continuously monitored via Modbus (DSE reg 1027, ComAp reg 1100). The system calculates expected fuel consumption 
-          based on <strong>engine load × SFC × runtime</strong> and compares against actual tank level readings. 
-          If actual level drops more than <strong>±5%</strong> below expected (without a refill event), a theft/anomaly alert is triggered.
+          Standard controller fuel senders are resistive float gauges with <strong>±5–10% accuracy</strong> and 1% resolution.
+          This panel flags <strong>anomalies</strong> where actual tank level falls outside the expected band derived from
+          engine load × estimated burn rate × runtime. Small-volume theft (&lt;50 L on a 1000 L tank) is below the noise
+          floor and will not be detected. For litre-accurate theft detection, install a capacitive fuel probe
+          (Technoton DUT-E, Escort TD) wired to a separate ADC.
         </p>
       </div>
 
       {/* Events Table */}
       <div className="card-surface p-4">
         <div className="flex items-center gap-2 mb-3">
-          <AlertTriangle size={14} className="text-destructive" />
-          <span className="text-[13px] font-semibold text-foreground">Theft / Anomaly Events</span>
+          <AlertTriangle size={14} className="text-warning" />
+          <span className="text-[13px] font-semibold text-foreground">Anomaly Events</span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-[11px]">

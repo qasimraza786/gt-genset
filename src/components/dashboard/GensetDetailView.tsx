@@ -452,7 +452,7 @@ const GensetDetailView = ({ unit, onBack }: GensetDetailViewProps) => {
             <div className="col-span-9 grid grid-cols-3 gap-3">
               <MetricTile label="Burn Rate" value={unit.consumptionRate} unit="L/hr" icon={Droplets} color="hsl(var(--destructive))" />
               <MetricTile label="Avg Rate" value={unit.avgConsumptionRate} unit="L/hr" icon={Activity} color="hsl(var(--info))" />
-              <MetricTile label="SFC" value={unit.specificFuelConsumption} unit="g/kWh" icon={Gauge} />
+              <MetricTile label="Est. SFC" value={`~${unit.specificFuelConsumption}`} unit="g/kWh*" icon={Gauge} />
               <MetricTile label="Efficiency" value={unit.fuelEfficiency} unit="kWh/L" icon={TrendingUp} color="hsl(var(--primary))" />
               <MetricTile label="Lifetime Used" value={`${(unit.totalFuelUsed / 1000).toFixed(0)}k`} unit="L" icon={Fuel} />
               <MetricTile label="Daily Cost" value={dailyCost > 0 ? `${(dailyCost / 1000).toFixed(0)}K` : '—'} unit="CDF" icon={DollarSign} color="hsl(var(--warning))" />
