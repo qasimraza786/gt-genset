@@ -126,6 +126,15 @@ const Index = () => {
               <>
                 <MapView units={gensets} activeUnit={activeUnit} onSelectUnit={handleSelectUnit} />
 
+                {/* Map header — honest labelling (no live GPS over Modbus) */}
+                <div className="absolute top-3 left-3 z-[1000] flex items-center gap-2 px-3 py-1.5 rounded-lg bg-card/95 backdrop-blur-sm border border-border shadow-sm">
+                  <span className="w-2 h-2 rounded-full bg-info" />
+                  <div>
+                    <div className="text-[11px] font-semibold text-foreground leading-tight">Site Locations</div>
+                    <div className="text-[9px] text-muted-foreground leading-tight">Configured coordinates · not live GPS</div>
+                  </div>
+                </div>
+
                 {/* Floating insight card */}
                 <div className="absolute bottom-4 left-4 right-4 bg-card/95 backdrop-blur-sm border border-border rounded-xl shadow-lg p-4 z-[1000]">
                   {/* Row 1: ID + Status + Alarms + Button */}

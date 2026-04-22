@@ -140,18 +140,24 @@ export default function RemoteControlPage() {
   }, [flowStep, countdown]);
 
   const fireCommand = useCallback(() => {
-    setFlowStep('sending');
+    // State machine: pending → acknowledged → executed
+    setFlowStep('sending'); // = "pending: dispatched to gateway"
     setLastCommandTime(Date.now());
     const label = pendingMode ? `Mode → ${pendingMode}` : pendingCommand || '';
 
+    toast.info(`⏳ ${label} pending`, { description: `${unit.id} — awaiting gateway acknowledgement` });
+
+    // Step 1: gateway acknowledges receipt (~2s)
     setTimeout(() => {
-      setFlowStep('confirming');
+      setFlowStep('confirming'); // = "acknowledged: controller is executing"
+      toast.message(`◷ ${label} acknowledged`, { description: `${unit.id} — controller executing command` });
+
       if (pendingCommand === 'START_ON_LOAD') simulateStartOnLoad();
       else if (pendingCommand === 'RETURN_TO_MAINS') simulateReturnToMains();
       else if (pendingCommand === 'START') simulateStart();
 
+      // Step 2: controller writes back execution result
       setTimeout(() => {
-        // Update global genset state based on command
         if (pendingCommand === 'START' || pendingCommand === 'START_ON_LOAD') {
           updateGensetStatus(unit.id, 'Running');
         } else if (pendingCommand === 'STOP' || pendingCommand === 'EMERGENCY_STOP') {
@@ -159,7 +165,7 @@ export default function RemoteControlPage() {
         }
 
         logAudit(label, 'success');
-        toast.success(`✓ ${label} confirmed`, { description: `${unit.id} — Controller acknowledged` });
+        toast.success(`✓ ${label} executed`, { description: `${unit.id} — controller confirmed completion` });
         setFlowStep('idle');
         setPendingCommand(null);
         setPendingMode(null);
@@ -225,6 +231,18 @@ export default function RemoteControlPage() {
       <main className="flex-1 flex flex-col h-screen overflow-hidden">
         <Topbar />
         <div className="flex-1 overflow-y-auto p-4 md:p-6 space-y-4" style={{ scrollbarWidth: 'thin', scrollbarColor: 'hsl(var(--muted)) transparent' }}>
+
+          {/* Controller profile honesty banner */}
+          {profile && (
+            <div className="flex items-start gap-3 p-3 rounded-xl bg-warning/5 border border-warning/30">
+              <AlertTriangle size={16} className="text-warning mt-0.5 shrink-0" />
+              <div className="text-[11px] text-muted-foreground leading-relaxed">
+                <strong className="text-warning">Register map unverified.</strong> The {profile.brand} {profile.model} register
+                addresses bundled with this profile are placeholders. Calibrate against the vendor GenComm/Modbus manual and
+                validate 10 known-value reads before issuing commands in production.
+              </div>
+            </div>
+          )}
 
           {/* ═══ SECTION 1: Live Status Header ═══ */}
           <div className="bg-card border border-border rounded-xl p-4 md:p-5 sticky top-0 z-20 backdrop-blur-sm bg-card/95">

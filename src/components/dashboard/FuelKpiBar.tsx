@@ -50,11 +50,11 @@ const FuelKpiBar = ({ gensets }: FuelKpiBarProps) => {
       info: 'Projected 24-hour fuel cost based on current consumption rates. Calculated as Burn Rate × 24hrs × Fuel Price per Litre for each running unit.',
     },
     {
-      icon: Gauge, label: 'Avg SFC',
-      value: `${avgSFC} g/kWh`,
-      sub: avgSFC > 230 ? 'Above optimal' : 'Within range',
+      icon: Gauge, label: 'Est. SFC',
+      value: `~${avgSFC} g/kWh`,
+      sub: 'Estimated — flow meter required',
       color: avgSFC > 230 ? 'hsl(var(--warning))' : 'hsl(var(--primary))',
-      info: 'Specific Fuel Consumption — grams of fuel burned per kilowatt-hour generated. Optimal range: 190–230 g/kWh. Higher values indicate inefficiency or under-loading.',
+      info: 'ESTIMATED Specific Fuel Consumption. True g/kWh requires a fuel flow meter (DFM, VZO) on supply+return lines. Value shown is derived from tank-level deltas and engine load — accuracy ±10%.',
     },
     {
       icon: AlertTriangle, label: 'Fuel Alerts',
