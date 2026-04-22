@@ -40,6 +40,30 @@ export default function AuthPage() {
     }
   };
 
+  const demo = async () => {
+    setBusy(true);
+    const demoEmail = 'demo@gensetfleet.app';
+    const demoPassword = 'demo-fleet-2026';
+    try {
+      let { error } = await supabase.auth.signInWithPassword({ email: demoEmail, password: demoPassword });
+      if (error) {
+        const { error: suErr } = await supabase.auth.signUp({
+          email: demoEmail,
+          password: demoPassword,
+          options: { emailRedirectTo: `${window.location.origin}/` },
+        });
+        if (suErr && !/registered/i.test(suErr.message)) throw suErr;
+        ({ error } = await supabase.auth.signInWithPassword({ email: demoEmail, password: demoPassword }));
+        if (error) throw error;
+      }
+      toast.success('Signed in as demo user');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Demo login failed');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const google = async () => {
     setBusy(true);
     const { error } = await supabase.auth.signInWithOAuth({
@@ -78,6 +102,11 @@ export default function AuthPage() {
         <div className="my-4 flex items-center gap-3 text-xs text-muted-foreground">
           <div className="flex-1 h-px bg-border" /> or <div className="flex-1 h-px bg-border" />
         </div>
+
+        <button onClick={demo} disabled={busy}
+          className="w-full mb-2 py-2.5 rounded-lg bg-accent text-accent-foreground text-sm font-semibold hover:bg-accent/90 transition disabled:opacity-50">
+          🚀 Try Demo (instant access)
+        </button>
 
         <button onClick={google} disabled={busy}
           className="w-full py-2.5 rounded-lg border border-border text-sm font-medium text-foreground hover:bg-secondary/30 transition disabled:opacity-50">
