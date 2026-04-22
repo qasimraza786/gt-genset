@@ -103,6 +103,11 @@ export default function AuthPage() {
           <div className="flex-1 h-px bg-border" /> or <div className="flex-1 h-px bg-border" />
         </div>
 
+        <button onClick={demo} disabled={busy}
+          className="w-full mb-2 py-2.5 rounded-lg bg-accent text-accent-foreground text-sm font-semibold hover:bg-accent/90 transition disabled:opacity-50">
+          🚀 Try Demo (instant access)
+        </button>
+
         <button onClick={google} disabled={busy}
           className="w-full py-2.5 rounded-lg border border-border text-sm font-medium text-foreground hover:bg-secondary/30 transition disabled:opacity-50">
           Continue with Google
